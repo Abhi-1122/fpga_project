@@ -1,0 +1,463 @@
+% Fast-Updatable LUT Neural Networks — idea discussion (6 min)
+% Build: xelatex slides.tex (twice)
+\documentclass[aspectratio=169,10pt,t]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
+\usepackage[sfdefault]{FiraSans}
+\usepackage{FiraMono}
+\usepackage{booktabs,tikz,tcolorbox,fontawesome5,multicol,array}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit,backgrounds,shadows}
+\tcbuselibrary{skins}
+
+% ---------- palette ----------
+\definecolor{navy}{HTML}{1B2A41}
+\definecolor{teal}{HTML}{0F766E}
+\definecolor{tealL}{HTML}{CCFBF1}
+\definecolor{amber}{HTML}{D97706}
+\definecolor{amberL}{HTML}{FEF3C7}
+\definecolor{rose}{HTML}{BE123C}
+\definecolor{roseL}{HTML}{FFE4E6}
+\definecolor{slate}{HTML}{64748B}
+\definecolor{paper}{HTML}{F8FAFC}
+\definecolor{line}{HTML}{CBD5E1}
+
+\setbeamercolor{normal text}{fg=navy,bg=paper}
+\setbeamercolor{frametitle}{bg=navy,fg=white}
+\setbeamercolor{progress bar}{fg=amber,bg=line}
+\setbeamercolor{alerted text}{fg=rose}
+\setbeamercolor{example text}{fg=teal}
+\setbeamercolor{title separator}{fg=amber}
+\setbeamercolor{block title}{bg=tealL,fg=teal}
+\setbeamercolor{block body}{bg=white}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{itemize item}{\color{teal}\small$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{slate}\scriptsize$\bullet$}
+
+\newcommand{\hl}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\warn}[1]{\textcolor{rose}{\textbf{#1}}}
+\newcommand{\amb}[1]{\textcolor{amber}{\textbf{#1}}}
+\newcommand{\muted}[1]{\textcolor{slate}{#1}}
+\newcommand{\src}[1]{\textcolor{slate}{\scriptsize[#1]}}
+
+% \card{color}{icon}{title}{body}
+\newcommand{\card}[4]{%
+  \begin{tcolorbox}[enhanced,colback=white,colframe=#1,boxrule=0pt,leftrule=3pt,
+    arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fontupper=\footnotesize,halign=flush left]
+    {\color{#1}\small\textbf{#2~#3}}\par\smallskip #4
+  \end{tcolorbox}}
+
+\title{Fast-Updatable LUT Neural Networks}
+\subtitle{Nanosecond FPGA inference that can keep up with drifting data}
+\author{G Sai Abhishek \quad·\quad Harshil Singh}
+\institute{FPGA Course Project — Proposal Discussion}
+\date{}
+
+\begin{document}
+
+% =========================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.south west) rectangle (current page.north east);
+  \foreach \x in {0,...,6}{\foreach \y in {0,...,3}{
+    \pgfmathsetmacro{\o}{mod(\x*7+\y*3,5)==0 ? 0.55 : 0.12}
+    \fill[teal,opacity=\o] ($(current page.north east)+(-4.2+\x*0.55,-0.5-\y*0.55)$) rectangle ++(0.42,-0.42);}}
+  \node[anchor=west,text width=12.5cm,white] at ($(current page.west)+(1.0,0.55)$)
+    {{\Huge\bfseries Fast-Updatable\\[2pt] LUT Neural Networks}\\[10pt]
+     {\large\color{amber} Nanosecond FPGA inference that can keep up with drifting data}};
+  \draw[amber,line width=2pt] ($(current page.west)+(1.0,-1.25)$) -- ++(3.2,0);
+  \node[anchor=west,white] at ($(current page.west)+(1.0,-1.85)$)
+    {\large G Sai Abhishek \;·\; Harshil Singh};
+  \node[anchor=west,line] at ($(current page.west)+(1.0,-2.4)$)
+    {\small FPGA Course Project — Idea Discussion};
+\end{tikzpicture}
+\end{frame}
+
+% =========================================================
+\begin{frame}{LUT neural networks: precompute the neuron, store it in logic}
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=Stealth,scale=1.05]
+  \foreach \i in {0,...,5}
+    \node[circle,draw=slate,fill=white,inner sep=1.4pt] (in\i) at (0,1.5-\i*0.6) {};
+  \node[circle,draw=teal,fill=tealL,minimum size=0.9cm,font=\scriptsize\bfseries,text=teal] (n) at (1.5,0) {$f(\cdot)$};
+  \foreach \i in {0,...,5} \draw[->,slate] (in\i) -- (n);
+  \node[above=2pt of n,align=center,teal] {\tiny trained neuron\\[-1pt]\tiny (any function)};
+  \node[below=12pt of n,align=center,slate] {\tiny few, low-precision inputs};
+  \node[draw=navy,fill=white,inner sep=4pt,align=left,font=\tiny] (tt) at (3.85,0)
+   {input pattern $a$ $\to$ output\\input pattern $b$ $\to$ output\\input pattern $c$ $\to$ output\\\quad\vdots\\every pattern covered};
+  \draw[->,thick,amber] (n.east) -- node[above,align=center,amber]{\tiny enumerate} (tt.west);
+  \node[above=2pt of tt,navy,font=\scriptsize\bfseries] {logical LUT (truth table)};
+  \begin{scope}[shift={(5.9,-0.85)}]
+    \foreach \x in {0,...,3}{\foreach \y in {0,...,3}{
+      \fill[teal!70] (\x*0.38,\y*0.38) rectangle ++(0.3,0.3);}}
+  \end{scope}
+  \draw[->,thick,amber] (tt.east) -- node[above,amber]{\tiny synthesis} (5.85,0);
+  \node[navy,font=\scriptsize\bfseries,align=center] at (6.55,1.0) {physical LUTs};
+  \node[slate,align=center] at (6.55,-1.25) {\tiny how many depends\\[-2pt]\tiny on table contents};
+\end{tikzpicture}
+
+\vspace{8pt}
+\begin{tcolorbox}[enhanced,colback=tealL,colframe=tealL,arc=2pt,boxsep=2pt,left=5pt,right=5pt,fontupper=\small,halign=flush left]
+\textbf{No multipliers, no DSPs, no memory blocks.} One table lookup per layer, fully pipelined, so latency is extremely low and the area is small.
+\end{tcolorbox}
+
+\column{0.40\textwidth}
+\small\textbf{How the family evolved}\par\medskip
+\begin{tikzpicture}[font=\scriptsize]
+  \draw[line,very thick] (0.12,0.15) -- (0.12,-3.85);
+  \foreach \c/\n/\d [count=\i] in {
+    slate/LogicNets/{neuron $=$ truth table},
+    slate/{PolyLUT, NeuraLUT}/{richer functions inside wider tables},
+    amber/{NeuraLUT-Assemble, PolyLUT-Add}/{split wide tables, combine with adders},
+    teal/{KANELÉ, HGQ-LUT}/{one small table per edge, then sum},
+    teal/{DWN, DiffLUT-Net}/{each neuron is exactly one physical LUT}}{
+    \fill[\c] (0.12,-\i*0.8+0.6) circle (3pt);
+    \node[anchor=west,text width=4.6cm,align=flush left] at (0.35,-\i*0.8+0.6) {\textbf{\color{\c}\n}\\\d};}
+\end{tikzpicture}
+
+\medskip
+\scriptsize\amb{Trend:} narrower tables combined with simple adders.\\
+\muted{Recognised with best-paper awards at FPGA and FCCM.}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{The problem: the model \emph{is} the netlist}
+\small
+The trained truth tables are baked into the circuit, so \textbf{every retrain re-runs the whole hardware flow}.
+
+\bigskip
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,
+  st/.style={rounded corners=2pt,minimum height=0.8cm,text width=2.0cm,align=center,font=\small\bfseries}]
+  \node[st,fill=line,text=navy] (s1) at (0,0) {Train};
+  \node[st,fill=rose!60,text=white,right=0.35cm of s1] (s2) {Generate RTL};
+  \node[st,fill=rose!75,text=white,right=0.35cm of s2] (s3) {Synthesis};
+  \node[st,fill=rose!85,text=white,right=0.35cm of s3] (s4) {Place \& route};
+  \node[st,fill=rose,text=white,right=0.35cm of s4] (s5) {Bitstream};
+  \foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5} \draw[->,thick,slate] (\a) -- (\b);
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},rose,thick] (s2.south west) ++(0,-0.1) -- ($(s5.south east)+(0,-0.1)$)
+    node[midway,below=7pt,rose,font=\small\bfseries]{long tool runs, repeated after every retrain};
+  \draw[->,thick,slate,rounded corners] (s5.north) -- ++(0,0.45) -| node[pos=0.25,above,slate,font=\scriptsize]{new data $\to$ retrain $\to$ start over} (s1.north);
+\end{tikzpicture}
+
+\vspace{4pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\card{teal}{\faQuestionCircle}{Why it matters}{When data drifts (markets, network traffic, sensor conditions), models need \textbf{frequent} updates.}
+\column{0.32\textwidth}
+\card{amber}{\faCogs}{Why it's slow}{A new table changes how many physical LUTs are needed, which pins are wired and the timing. So the design is placed and routed again.}
+\column{0.32\textwidth}
+\card{rose}{\faExclamationTriangle}{Challenges}{Extra area to make the design updatable · tool support for editing LUTs · retraining might not help.}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{Idea: fix the wiring once, rewrite only the table contents}
+\small
+Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only truth-table contents change.
+
+\medskip
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=Stealth,
+  box/.style={draw=none,fill=white,rounded corners=2pt,minimum height=0.75cm,text width=2.05cm,align=center,drop shadow={opacity=0.15}},
+  once/.style={box,fill=line!50},
+  loop/.style={box,fill=tealL}]
+  \node[font=\scriptsize\bfseries,slate,anchor=west] at (-1.2,1.2) {ONCE};
+  \node[once] (a1) at (0.3,0.6) {Train model};
+  \node[once,right=0.45cm of a1] (a2) {Template RTL\\\tiny tables that fit any contents};
+  \node[once,right=0.45cm of a2] (a3) {Synth + place + route};
+  \node[once,right=0.45cm of a3,fill=navy,text=white] (a4) {\textbf{Routed template}\\\tiny frozen};
+  \foreach \a/\b in {a1/a2,a2/a3,a3/a4} \draw[->,slate,thick] (\a) -- (\b);
+
+  \node[font=\scriptsize\bfseries,teal,anchor=west] at (-1.2,-0.45) {EVERY UPDATE};
+  \node[loop] (b1) at (0.3,-1.15) {New data};
+  \node[loop,right=0.45cm of b1] (b2) {GPU fine-tune\\\tiny wiring frozen};
+  \node[loop,right=0.45cm of b2] (b3) {Regenerate\\tables};
+  \node[loop,right=0.45cm of b3,fill=teal,text=white] (b4) {\textbf{Patch LUT contents}\\\tiny no synth / P\&R};
+  \foreach \a/\b in {b1/b2,b2/b3,b3/b4} \draw[->,teal,thick] (\a) -- (\b);
+  \draw[->,navy,thick] (a4) -- (b4);
+  \draw[->,teal,thick,rounded corners] (b4.south) -- ++(0,-0.35) -| node[pos=0.25,below,teal]{\tiny deploy, observe drift, repeat} (b1.south);
+\end{tikzpicture}
+
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\card{teal}{\faBolt}{Goal}{Turn a model update from a \textbf{full recompile} into a \textbf{quick patch}. Training stays on the GPU, so how fast fine-tuning runs matters too.}
+\column{0.49\textwidth}
+\card{amber}{\faLock}{What must stay fixed}{Connectivity and pruning, adder widths, quantizer thresholds. The tools must not optimise away the placeholder tables.}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{Key insight: the cost depends on how wide each table is}
+\begin{columns}[c,onlytextwidth]
+\column{0.54\textwidth}
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \def\yu{0.42}
+  \draw[->,line,thick] (0,0) -- (0,8.6*\yu) node[above,slate]{template size};
+  \draw[->,line,thick] (0,0) -- (6.4,0) node[right,slate,align=left]{table\\width};
+  \foreach \k [count=\i] in {4,...,14}{
+    \pgfmathsetmacro{\e}{max(0,\k-6)}
+    \pgfmathsetmacro{\h}{max(0.15,\e)}
+    \ifnum\k<9 \def\c{teal}\else\ifnum\k<12 \def\c{amber}\else\def\c{rose}\fi\fi
+    \fill[\c] (\i*0.53-0.42,0.03) rectangle ++(0.36,\h*\yu);}
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},teal,thick] (0.1,-0.12) -- (2.6,-0.12)
+    node[midway,below=5pt,teal,font=\tiny\bfseries,align=center]{narrow\\KANELÉ · HGQ-LUT · DWN};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},rose,thick] (4.35,-0.12) -- (5.95,-0.12)
+    node[midway,below=5pt,rose,font=\tiny\bfseries,align=center]{wide\\LogicNets · PolyLUT · NeuraLUT};
+\end{tikzpicture}
+
+\column{0.44\textwidth}
+\small
+\textbf{Why.} A template that must fit \emph{any} contents has to store every table entry, and the number of entries \textbf{grows exponentially} with input width.
+
+\medskip
+\begin{itemize}\setlength\itemsep{4pt}
+\item \hl{Narrow tables:} the template is about what synthesis would build anyway, so it is nearly free.
+\item \warn{Wide tables:} synthesis normally exploits structure in the specific function. A template can't.
+\end{itemize}
+\vspace{4pt}
+\begin{tcolorbox}[enhanced,colback=amberL,colframe=amberL,arc=2pt,left=5pt,right=5pt,boxsep=2pt,fontupper=\small,halign=flush left]
+\textbf{Hypothesis:} networks built from small tables are \emph{naturally} updatable. Wide-table networks pay heavily.
+\end{tcolorbox}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{How could an update be delivered? A spectrum of options}
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=Stealth]
+  \draw[<->,thick,line] (0,0) -- (13.0,0);
+  \node[teal,font=\scriptsize\bfseries,anchor=north west] at (0,-0.12) {faster update};
+  \node[rose,font=\scriptsize\bfseries,anchor=north east] at (13.0,-0.12) {slower update};
+  \foreach \t/\x/\c/\name/\how/\cost in {
+    0/0.9/teal/{Runtime-writable LUTs}/{LUTRAM or CFGLUT5, written while running}/{limited LUT types, extra write logic},
+    1/3.7/teal/{Partial reconfiguration}/{rewrite only the affected frames via ICAP}/{needs a reconfiguration controller},
+    2/6.5/amber/{Patch the bitstream}/{flip LUT bits directly (RapidWright, prjuray)}/{tool support uncertain},
+    3/9.3/amber/{Edit routed design}/{change LUT contents in Vivado, re-emit bitstream}/{template overhead},
+    4/12.1/rose/{Full recompile}/{today's practice}/{fully optimised, but slow}}{
+    \fill[\c] (\x,0) circle (4pt);
+    \pgfmathsetmacro{\yy}{mod(\t,2)==0 ? 1.15 : -1.3}
+    \node[draw=\c,fill=white,rounded corners=2pt,text width=2.6cm,align=flush center,inner sep=3pt] (n\t) at (\x,\yy)
+      {\textcolor{\c}{\textbf{\name}}\\\how\\[1pt]\textcolor{slate}{\tiny\cost}};
+    \draw[\c] (\x,0) -- (n\t);}
+\end{tikzpicture}
+
+\vspace{0pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\card{teal}{\faBalanceScale}{The trade-off}{Faster updates usually cost area, clock speed or flexibility. Where is the sweet spot?}
+\column{0.49\textwidth}
+\card{navy}{\faProjectDiagram}{Architecture fit}{Which LUT-network families suit which option? Small-table designs may suit them all.}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{Reference papers and what we take from each}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\column{0.325\textwidth}
+\begin{tcolorbox}[enhanced,colback=white,colframe=teal,boxrule=0pt,toprule=3pt,arc=2pt,left=4pt,right=4pt,equal height group=refs,halign=flush left]
+{\color{teal}\small\textbf{\faMicrochip~LUT neural nets}}\par\smallskip
+\textbf{LogicNets} — neuron $=$ truth table\par\smallskip
+\textbf{PolyLUT / NeuraLUT} — richer functions in wide tables\par\smallskip
+\textbf{NeuraLUT-Assemble, SparseLUT} — split wide tables, add the results\par\smallskip
+\textbf{KANELÉ} — spline per edge; \amb{names hot-swapping tables as future work}\par\smallskip
+\textbf{HGQ-LUT} — fast, practical LUT-aware training\par\smallskip
+\textbf{DWN, DiffLUT-Net} — neuron $=$ one physical LUT
+\end{tcolorbox}
+\column{0.325\textwidth}
+\begin{tcolorbox}[enhanced,colback=white,colframe=amber,boxrule=0pt,toprule=3pt,arc=2pt,left=4pt,right=4pt,equal height group=refs,halign=flush left]
+{\color{amber}\small\textbf{\faSync~Updating circuits}}\par\smallskip
+\textbf{Ghent dynamic circuit specialisation} — rewrite LUT contents on a fixed routed circuit; \warn{reconfiguration time was the bottleneck}\par\smallskip
+\textbf{LUTNet} — hardwired vs.\ runtime-selected LUTs, for binary nets only\par\smallskip
+\textbf{Hoang et al.} — on-chip online learning for KANs; one algorithm, learning hardware on chip\par\smallskip
+\textbf{RapidWright, Vivado ECO, CFGLUT5} — tools and primitives for editing LUTs
+\end{tcolorbox}
+\column{0.325\textwidth}
+\begin{tcolorbox}[enhanced,colback=white,colframe=navy,boxrule=0pt,toprule=3pt,arc=2pt,left=4pt,right=4pt,equal height group=refs,halign=flush left]
+{\color{navy}\small\textbf{\faChartBar~Order-book prediction}}\par\smallskip
+\textbf{FI-2010, DeepLOB} — standard benchmark and model\par\smallskip
+\textbf{Order-flow imbalance} — a simple feature that can be updated incrementally\par\smallskip
+\textbf{LOBCAST} — models \warn{lose accuracy on new data}\par\smallskip
+\textbf{Sirignano \& Cont} — \hl{price formation looks stable over time}\par\smallskip
+\textbf{Briola et al.} — good accuracy $\neq$ tradable signal
+\end{tcolorbox}
+\end{columns}
+\vspace{2pt}
+\begin{tcolorbox}[enhanced,colback=navy,colframe=navy,arc=2pt,left=6pt,right=6pt,boxsep=2pt,fontupper=\small\color{white}]
+\textbf{\color{amber}Gap:} no prior work makes LUT neural networks updatable without recompiling, or studies what that costs.
+\end{tcolorbox}
+\end{frame}
+
+% =========================================================
+\begin{frame}{Application: order-book prediction under drift}
+\begin{columns}[T,onlytextwidth]
+\column{0.33\textwidth}
+\centering
+\begin{tikzpicture}[font=\tiny]
+  \foreach \q [count=\i] in {1.1,1.6,0.8,2.0,1.3}
+    \fill[rose!75] (0,\i*0.3+0.15) rectangle ++(\q,0.22);
+  \foreach \q [count=\i] in {1.4,0.9,1.9,1.2,1.7}
+    \fill[teal!80] (0,-\i*0.3+0.07) rectangle ++(\q,0.22);
+  \node[anchor=east,rose,font=\scriptsize\bfseries] at (-0.1,1.05) {asks};
+  \node[anchor=east,teal,font=\scriptsize\bfseries] at (-0.1,-0.75) {bids};
+  \draw[amber,very thick,dashed] (-0.6,0.31) -- (2.2,0.31) node[right,amber,font=\tiny\bfseries]{mid};
+  \node[navy,font=\scriptsize\bfseries,align=center] at (0.8,-1.85) {predict the next mid-price move:\\up / flat / down};
+\end{tikzpicture}
+
+\column{0.65\textwidth}
+\small
+\textbf{Why this setting:} it needs very fast inference \emph{and} its statistics shift over time.
+
+\smallskip
+\textbf{Pipeline:} streaming feature engine (order-flow imbalance, book imbalance; HLS) $\to$ LUT network.
+
+\smallskip
+\textbf{Data we are considering:}
+\begin{itemize}\setlength\itemsep{1pt}\scriptsize
+\item Public crypto order-book streams (Binance) as a drift testbed
+\item FI-2010 for comparison with published LOB work · LOBSTER equity data
+\item Possibly a second drifting domain (network intrusion, qubit readout)
+\end{itemize}
+
+\smallskip
+\begin{tcolorbox}[enhanced,colback=roseL,colframe=roseL,arc=2pt,left=5pt,right=5pt,boxsep=2pt,fontupper=\scriptsize,halign=flush left]
+\textbf{Honest caveats.} Public crypto data has gaps and coarse timestamps. For a venue reached over the internet, nanosecond inference doesn't matter much. The latency argument is strongest for co-located markets.
+\end{tcolorbox}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{Research questions and possible end objective \muted{\small(tentative)}}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\begin{tikzpicture}[every node/.style={align=left}]
+  \foreach \tag/\c/\txt [count=\i] in {
+    Feasible?/slate/{Can LUT contents be rewritten on a routed design and still give the exact same network?},
+    Cost?/teal/{What does updatability cost in area, speed and latency, across LUT-network families?},
+    Recover?/amber/{Can training be shaped so the network fits a cheaper template? What accuracy does that cost?},
+    Worth it?/navy/{On drifting data, do frequent fine-tunes actually beat a frozen model?}}{
+    \node[fill=\c,text=white,font=\scriptsize\bfseries,rounded corners=2pt,minimum width=1.5cm] (t\i) at (0,-\i*1.4) {\tag};
+    \node[anchor=west,text width=6.2cm,align=flush left,font=\small] at (0.85,-\i*1.4) {\txt};}
+\end{tikzpicture}
+
+\column{0.43\textwidth}
+\begin{tcolorbox}[enhanced,colback=white,colframe=teal,boxrule=0pt,leftrule=3pt,arc=2pt,left=6pt,fontupper=\small,halign=flush left]
+{\color{teal}\textbf{\faFlagCheckered~Possible end objective}}\par\smallskip
+\begin{itemize}\setlength\itemsep{3pt}\small
+\item A \textbf{deployment flow} that updates a LUT network without re-synthesis or re-routing
+\item A \textbf{clear picture} of what updatability costs, and which architectures suit it
+\item An \textbf{end-to-end demo} on drifting order-book data
+\end{itemize}
+\end{tcolorbox}
+\scriptsize\muted{Whichever way ``worth it?'' turns out, the answer is useful.}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{Open questions and what we plan to explore next}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+\textbf{\color{rose}\faQuestion~Open questions}
+\begin{itemize}\setlength\itemsep{4pt}\small
+\item Should we focus on the \textbf{naturally updatable} families (KANELÉ, HGQ-LUT, DWN) rather than all of them?
+\item Is a \textbf{design-flow study} enough, or is a live hardware update expected?
+\item How should we judge ``worth it'' on drifting data: \textbf{accuracy over time} or a trading-style metric?
+\item Is order-book prediction the right showcase, or is a domain with \textbf{stricter latency} (qubit readout, physics triggers) a better fit?
+\item Which \textbf{device and tool constraints} should we plan around?
+\end{itemize}
+
+\column{0.47\textwidth}
+\textbf{\color{teal}\faCompass~What we plan to explore next}\par\medskip
+\begin{tikzpicture}
+  \draw[line,very thick] (0.15,0.1) -- (0.15,-5.0);
+  \foreach \c/\h/\t [count=\i] in {
+    teal/Updating circuits/{how dynamic circuit specialisation handled reconfiguration cost},
+    amber/Inside the architectures/{how KANELÉ and HGQ-LUT build their tables, and what must stay fixed},
+    navy/Tooling/{what Vivado, RapidWright and partial reconfiguration allow after routing},
+    rose/Drift/{evidence for drift in order-book data, and other drifting domains}}{
+    \fill[\c] (0.15,-\i*1.3+1.0) circle (4pt);
+    \node[anchor=west,text width=5.6cm,align=flush left,font=\small] at (0.4,-\i*1.3+0.75) {\textbf{\color{\c}\h}\\\t};}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.south west) rectangle (current page.north east);
+  \node[white,font=\Huge\bfseries] at ($(current page.center)+(0,0.6)$) {Thank you};
+  \draw[amber,line width=2pt] ($(current page.center)+(-1.2,-0.15)$) -- ++(2.4,0);
+  \node[line,font=\large,align=center] at ($(current page.center)+(0,-0.9)$)
+    {Questions \& feedback on scope welcome\\[4pt]\small G Sai Abhishek · Harshil Singh};
+\end{tikzpicture}
+\end{frame}
+
+% =========================================================
+\appendix
+\begin{frame}{Backup: closest work, on-chip KAN learning vs.\ this idea}
+\small
+\begin{tabular}{>{\bfseries}p{3.0cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+ & Hoang et al.\ (on-chip learning) & This idea \\
+\midrule
+Where learning runs & On the FPGA, one sample at a time & On a GPU, any optimiser or batch size \\
+Hardware cost & Learning logic on chip & No learning hardware; only template overhead \\
+Update style & Continuous, tiny steps & Periodic, full retraining, deployed quickly \\
+Architectures & KANs & Any fixed-wiring LUT network \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\muted{Complementary rather than competing: per-sample adaptation vs.\ periodic retraining.}
+\end{frame}
+
+\begin{frame}{Backup: building a template that fits any contents}
+\small
+\begin{itemize}\setlength\itemsep{5pt}
+\item Implement once with \textbf{dense placeholder tables}, so every LUT input gets wired.
+\item Stop the tools from merging, simplifying or removing table LUTs (\texttt{DONT\_TOUCH}, no LUT combining).
+\item Tools may \textbf{swap LUT pins} while routing, so the mapping from logical to physical contents has to be handled.
+\item Logic outside the tables (adders, quantizer thresholds, saturation) stays \textbf{frozen or register-programmable}.
+\item Runtime-writable LUTs (LUTRAM) store the same amount per LUT as ordinary LUTs. The real differences are write logic, placement limits and clock speed.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{References}
+\tiny
+\begin{multicols}{2}
+\begin{itemize}\setlength\itemsep{1pt}
+\item Umuroglu et al., LogicNets, FPL.
+\item Andronic, Constantinides, PolyLUT, FPT.
+\item Andronic, Constantinides, NeuraLUT, FPL.
+\item Andronic, Constantinides, NeuraLUT-Assemble, FCCM.
+\item Lou, Wu, Leong, SparseLUT / PolyLUT-Add, IEEE TCAD.
+\item Hoang, Gupta, Harris, KANELÉ, ACM/SIGDA FPGA (Best Paper).
+\item Sun et al., HGQ-LUT, FCCM.
+\item Bacellar et al., Differentiable Weightless Neural Networks, ICML.
+\item Ye et al., DiffLUT-Net, arXiv.
+\item Cassidy et al., ReducedLUT, arXiv.
+\item Bruneel, Stroobandt, Run-time parameterizable configurations, FPL.
+\item Davidson et al., Dynamic circuit specialisation, IJRC.
+\item Kulkarni et al., Reconfiguring TLUTs for DCS, IJRC.
+\item Wang et al., LUTNet, FCCM.
+\item Hoang, Gupta, Harris, On-chip online learning in KANs, ICML.
+\item Lavin, Kaviani, RapidWright, FCCM.
+\item AMD UltraScale libraries guide (CFGLUT5), partial reconfiguration guide.
+\item Ntakaris et al., FI-2010 benchmark, J.\ Forecasting.
+\item Zhang, Zohren, Roberts, DeepLOB, IEEE TSP.
+\item Cont, Kukanov, Stoikov, Price impact of order book events, JFE.
+\item Prata et al., LOBCAST benchmark, AI Review.
+\item Sirignano, Cont, Universal features of price formation, Quant.\ Finance.
+\item Briola, Bartolucci, Aste, Deep LOB forecasting, arXiv.
+\item Binance L2 order book (crypto-lob-stream), Hugging Face.
+\item Moustafa, Slay, UNSW-NB15, MilCIS.
+\item Farooq et al., LUNA: LUT-based qubit readout, arXiv.
+\end{itemize}
+\end{multicols}
+\end{frame}
+
+\end{document}

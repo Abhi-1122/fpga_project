@@ -1,0 +1,31 @@
+### host node06.local 20:10:56
+ XML Parse & Device Load:     1.293s
+   Read Netlist & PhysDB:     0.463s
+TIMING read_dcp 1793 ms
+DESIGN part xcvu9p-flgb2104-2-i cells 2729
+TIMING read_bitstream 1463 ms
+TIMING configureArray 292 ms
+TIMING write_roundtrip 2373 ms
+PATCH lines 781 cells found 781
+TIMING update_781_cells(changed=781, no INIT prop=0) 83 ms
+TIMING write_patched 2325 ms
+DONE
+### compare with Vivado's patched bitstream (header may differ: ignore offsets <= 512)
+cmp: EOF on res_bit_om_ctl/tAtoB.bit after byte 80159268
+-- rw_roundtrip.bit vs Vivado tAtoB.bit: differing bytes beyond header: 909869
+cmp: EOF on res_bit_om_ctl/tA.bit after byte 80159268
+-- rw_roundtrip.bit vs template tA.bit : differing bytes beyond header: 909860
+cmp: EOF on res_bit_om_ctl/tAtoB.bit after byte 80159268
+-- rw_patched.bit vs Vivado tAtoB.bit: differing bytes beyond header: 909869
+cmp: EOF on res_bit_om_ctl/tA.bit after byte 80159268
+-- rw_patched.bit vs template tA.bit : differing bytes beyond header: 909860
+-- reference: Vivado tAtoB.bit vs tA.bit differ in 7686 bytes
+### done 20:11:07
+== RW patched vs RW roundtrip
+rw_patched.bit: 80159283 bytes   rw_roundtrip.bit: 80159283 bytes
+  differing bytes 0, bits 0
+== Vivado tAtoB vs tA
+tAtoB.bit: 80159268 bytes   tA.bit: 80159268 bytes
+  differing bytes 7699, bits 30479
+  first offsets: [97, 98, 99, 100, 101, 102, 103, 104]  last: [26717485, 26717486, 26717487]
+  frames (93 words) containing a difference: ~254

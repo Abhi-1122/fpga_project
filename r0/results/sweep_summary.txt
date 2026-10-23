@@ -1,0 +1,16 @@
+B1 table-width sweep: LUT6 count, normal synthesis (plain) vs content-independent template (n=8 data bits, post-synthesis, xcvu9p)
+k   | random: plain tmpl ratio | smooth(tanh): plain tmpl ratio
+  4 |            4     8  2.00x |            4     8  2.00x
+  5 |            4     8  2.00x |            4     8  2.00x
+  6 |            8     8  1.00x |            7     8  1.14x
+  7 |           16    16  1.00x |           14    16  1.14x
+  8 |           40    32  0.80x |           24    32  1.33x
+  9 |           72    72  1.00x |           46    72  1.57x
+ 10 |          144   136  0.94x |           77   136  1.77x
+ 11 |          288   272  0.94x |          126   272  2.16x
+ 12 |          584   544  0.93x |          191   544  2.85x
+
+real KANELÉ tables, 10 tables per width (first 10 files), template/plain LUT ratio:
+  OpenML L0 (k=6,n=7): plain mean 6.2, template 7.0, ratio of means 1.13x, per-table ratio min 1.00 median 1.08 max 1.40
+  OpenML L1 (k=7,n=6): plain mean 11.3, template 12.0, ratio of means 1.06x, per-table ratio min 1.00 median 1.05 max 1.20
+  CERNBox L0 (k=8,n=8): plain mean 24.1, template 32.0, ratio of means 1.33x, per-table ratio min 1.07 median 1.26 max 2.00

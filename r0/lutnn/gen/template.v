@@ -1,0 +1,80 @@
+module t6 (input clk, input [5:0] a, output reg [3:0] q);
+  reg [5:0] a_r; wire [3:0] t;
+  always @(posedge clk) begin a_r <= a; q <= t; end
+  wire [5:0] ai = {a_r[5:0]};
+  wire l0_0;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h774B102F58938DA6)) t6_b0_l0 (.O(l0_0), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  assign t[0] = l0_0;
+  wire l1_0;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'hD74FF215586ABD01)) t6_b1_l0 (.O(l1_0), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  assign t[1] = l1_0;
+  wire l2_0;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h27867034B37A6F5C)) t6_b2_l0 (.O(l2_0), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  assign t[2] = l2_0;
+  wire l3_0;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h8AAAB616CB98521E)) t6_b3_l0 (.O(l3_0), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  assign t[3] = l3_0;
+endmodule
+
+module t8 (input clk, input [7:0] a, output reg [3:0] q);
+  reg [7:0] a_r; wire [3:0] t;
+  always @(posedge clk) begin a_r <= a; q <= t; end
+  wire [5:0] ai = {a_r[5:0]};
+  wire l0_0;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h920ECEC92777210D)) t8_b0_l0 (.O(l0_0), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l0_1;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h6E387E5260FCBA27)) t8_b0_l1 (.O(l0_1), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l0_2;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h42EC6344F45CDEA0)) t8_b0_l2 (.O(l0_2), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l0_3;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h786C2DE948FD0855)) t8_b0_l3 (.O(l0_3), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire m7_0_0, m7_0_2, m8_0_0;
+  (* DONT_TOUCH = "true" *) MUXF7 t8_b0_f7_0 (.O(m7_0_0), .I0(l0_0), .I1(l0_1), .S(a_r[6]));
+  (* DONT_TOUCH = "true" *) MUXF7 t8_b0_f7_2 (.O(m7_0_2), .I0(l0_2), .I1(l0_3), .S(a_r[6]));
+  (* DONT_TOUCH = "true" *) MUXF8 t8_b0_f8_0 (.O(m8_0_0), .I0(m7_0_0), .I1(m7_0_2), .S(a_r[7]));
+  assign t[0] = m8_0_0;
+  wire l1_0;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'hD9EE2B8E77A3DAAD)) t8_b1_l0 (.O(l1_0), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l1_1;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h78B2C4CA6F14B48C)) t8_b1_l1 (.O(l1_1), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l1_2;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h4218809C4026C2E2)) t8_b1_l2 (.O(l1_2), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l1_3;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'hF37DAAEC546DB988)) t8_b1_l3 (.O(l1_3), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire m7_1_0, m7_1_2, m8_1_0;
+  (* DONT_TOUCH = "true" *) MUXF7 t8_b1_f7_0 (.O(m7_1_0), .I0(l1_0), .I1(l1_1), .S(a_r[6]));
+  (* DONT_TOUCH = "true" *) MUXF7 t8_b1_f7_2 (.O(m7_1_2), .I0(l1_2), .I1(l1_3), .S(a_r[6]));
+  (* DONT_TOUCH = "true" *) MUXF8 t8_b1_f8_0 (.O(m8_1_0), .I0(m7_1_0), .I1(m7_1_2), .S(a_r[7]));
+  assign t[1] = m8_1_0;
+  wire l2_0;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h2A72AFB372CD0BBE)) t8_b2_l0 (.O(l2_0), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l2_1;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h3F91EE99411A9E45)) t8_b2_l1 (.O(l2_1), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l2_2;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'hBA8DF502687E8EC9)) t8_b2_l2 (.O(l2_2), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l2_3;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h6A288EA6BE764A32)) t8_b2_l3 (.O(l2_3), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire m7_2_0, m7_2_2, m8_2_0;
+  (* DONT_TOUCH = "true" *) MUXF7 t8_b2_f7_0 (.O(m7_2_0), .I0(l2_0), .I1(l2_1), .S(a_r[6]));
+  (* DONT_TOUCH = "true" *) MUXF7 t8_b2_f7_2 (.O(m7_2_2), .I0(l2_2), .I1(l2_3), .S(a_r[6]));
+  (* DONT_TOUCH = "true" *) MUXF8 t8_b2_f8_0 (.O(m8_2_0), .I0(m7_2_0), .I1(m7_2_2), .S(a_r[7]));
+  assign t[2] = m8_2_0;
+  wire l3_0;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'hFC98DDC7BFA79F2A)) t8_b3_l0 (.O(l3_0), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l3_1;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'hFF3E9D3D52FC2358)) t8_b3_l1 (.O(l3_1), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l3_2;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'h189CFD6A9F09B49D)) t8_b3_l2 (.O(l3_2), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire l3_3;
+  (* DONT_TOUCH = "true" *) LUT6 #(.INIT(64'hEDCC0DBC2009AC06)) t8_b3_l3 (.O(l3_3), .I0(ai[0]), .I1(ai[1]), .I2(ai[2]), .I3(ai[3]), .I4(ai[4]), .I5(ai[5]));
+  wire m7_3_0, m7_3_2, m8_3_0;
+  (* DONT_TOUCH = "true" *) MUXF7 t8_b3_f7_0 (.O(m7_3_0), .I0(l3_0), .I1(l3_1), .S(a_r[6]));
+  (* DONT_TOUCH = "true" *) MUXF7 t8_b3_f7_2 (.O(m7_3_2), .I0(l3_2), .I1(l3_3), .S(a_r[6]));
+  (* DONT_TOUCH = "true" *) MUXF8 t8_b3_f8_0 (.O(m8_3_0), .I0(m7_3_0), .I1(m7_3_2), .S(a_r[7]));
+  assign t[3] = m8_3_0;
+endmodule
+
+module top (input clk, input [5:0] a_t6, output [3:0] q_t6, input [7:0] a_t8, output [3:0] q_t8);
+  t6 u_t6 (.clk(clk), .a(a_t6), .q(q_t6));
+  t8 u_t8 (.clk(clk), .a(a_t8), .q(q_t8));
+endmodule

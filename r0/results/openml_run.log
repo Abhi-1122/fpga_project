@@ -1,0 +1,95 @@
+### env: xcvu9p-flgb2104-2-i clk=1.0  host=node06.local  start=17:47:56
+### [1] golden RTL simulations (original KANELÉ RTL + xpm ROMs)
+golden_A: 20040 words, 15268 distinct
+golden_Brand: 20040 words, 17390 distinct
+golden_Bpert: 20040 words, 15338 distinct
+### [2] build TEMPLATE with model A (synth+opt+place+route+phys_opt)
+TIMING synth 25911 ms
+TEMPLATE_LUT6_CELLS 781
+TIMING opt 8792 ms
+TIMING place 118169 ms
+TIMING route 44253 ms
+TIMING phys_opt 29846 ms
+TIMING total_synth_to_phys_opt 232895 ms (cumulative)
+ROUTE routable=1209 fully_routed=1209 unrouted=0 errors=0
+WNS 0.012
+COMPARE template(A) post-route netlist vs golden A: IDENTICAL (20040 output words)
+### [3] PATCH routed template A -> Brand (no synth/place/route)
+TIMING open_checkpoint 20206 ms
+TIMING index_cells 15 ms
+PATCH_CELLS 781  indexed_LUT6 864
+TIMING patch_set_INIT 126 ms
+ROUTE routable=1209 fully_routed=1209 unrouted=0 errors=0
+WNS -0.299
+TIMING check_route_and_timing 1047 ms
+READBACK cells=781 mismatches=0
+LOCK_PINS still set on 781 / 781 cells
+TIMING write_checkpoint 502 ms
+TIMING write_funcsim 127 ms
+NET ROUTES: IDENTICAL before/after patch
+CELL LOC/BEL: IDENTICAL before/after patch
+UTILIZATION: IDENTICAL before/after patch
+COMPARE patched(Brand) post-route netlist vs golden Brand: IDENTICAL (20040 output words)
+COMPARE negative control: patched(Brand) vs golden A (must DIFFER): DIFFER (19957 of 20040 words)
+### [3] PATCH routed template A -> Bpert (no synth/place/route)
+TIMING open_checkpoint 19967 ms
+TIMING index_cells 16 ms
+PATCH_CELLS 781  indexed_LUT6 864
+TIMING patch_set_INIT 128 ms
+ROUTE routable=1209 fully_routed=1209 unrouted=0 errors=0
+WNS -0.299
+TIMING check_route_and_timing 1032 ms
+READBACK cells=781 mismatches=0
+LOCK_PINS still set on 781 / 781 cells
+TIMING write_checkpoint 495 ms
+TIMING write_funcsim 126 ms
+NET ROUTES: IDENTICAL before/after patch
+CELL LOC/BEL: IDENTICAL before/after patch
+UTILIZATION: IDENTICAL before/after patch
+COMPARE patched(Bpert) post-route netlist vs golden Bpert: IDENTICAL (20040 output words)
+COMPARE negative control: patched(Bpert) vs golden A (must DIFFER): DIFFER (18660 of 20040 words)
+### [4] TRADITIONAL full recompile with model Brand (KANELÉ's own flow, xpm ROMs)
+TIMING synth 42990 ms
+TEMPLATE_LUT6_CELLS 0
+TIMING opt 8630 ms
+TIMING place 112927 ms
+TIMING route 19988 ms
+TIMING phys_opt 98 ms
+TIMING total_synth_to_phys_opt 190516 ms (cumulative)
+ROUTE routable=1199 fully_routed=1199 unrouted=0 errors=0
+WNS 0.000
+COMPARE fresh-compile(Brand) post-route netlist vs golden Brand: IDENTICAL (20040 output words)
+### utilization / timing summary
+-- tmplA
+| CLB LUTs                | 1314 |   781 |          0 |   1182240 |  0.11 |
+| CLB Registers           |  926 |     0 |          0 |   2364480 |  0.04 |
+| CARRY8                  |   53 |     0 |          0 |    147780 |  0.04 |
+| F7 Muxes                |  240 |     0 |          0 |    591120 |  0.04 |
+| F8 Muxes                |    0 |     0 |          0 |    295560 |  0.00 |
+| CLB Registers                              |  926 |     0 |          0 |   2364480 |  0.04 |
+-- pBrand
+| CLB LUTs                | 1314 |   781 |          0 |   1182240 |  0.11 |
+| CLB Registers           |  926 |     0 |          0 |   2364480 |  0.04 |
+| CARRY8                  |   53 |     0 |          0 |    147780 |  0.04 |
+| F7 Muxes                |  240 |     0 |          0 |    591120 |  0.04 |
+| F8 Muxes                |    0 |     0 |          0 |    295560 |  0.00 |
+| CLB Registers                              |  926 |     0 |          0 |   2364480 |  0.04 |
+-- pBpert
+| CLB LUTs                | 1314 |   781 |          0 |   1182240 |  0.11 |
+| CLB Registers           |  926 |     0 |          0 |   2364480 |  0.04 |
+| CARRY8                  |   53 |     0 |          0 |    147780 |  0.04 |
+| F7 Muxes                |  240 |     0 |          0 |    591120 |  0.04 |
+| F8 Muxes                |    0 |     0 |          0 |    295560 |  0.00 |
+| CLB Registers                              |  926 |     0 |          0 |   2364480 |  0.04 |
+-- fBrand
+| CLB LUTs                | 1301 |     0 |          0 |   1182240 |  0.11 |
+| CLB Registers           |  926 |     0 |          0 |   2364480 |  0.04 |
+| CARRY8                  |   53 |     0 |          0 |    147780 |  0.04 |
+| F7 Muxes                |  240 |     0 |          0 |    591120 |  0.04 |
+| F8 Muxes                |    0 |     0 |          0 |    295560 |  0.00 |
+| CLB Registers                              |  926 |     0 |          0 |   2364480 |  0.04 |
+-- tmplA timing
+Setup :            0  Failing Endpoints,  Worst Slack        0.012ns,  Total Violation        0.000ns
+-- fBrand timing
+Setup :            0  Failing Endpoints,  Worst Slack        0.000ns,  Total Violation        0.000ns
+### done 18:00:23

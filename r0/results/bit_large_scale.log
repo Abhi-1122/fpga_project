@@ -1,0 +1,51 @@
+TIMING synth 846687 ms
+TIMING opt 35436 ms
+TIMING place 402787 ms
+TIMING route 424447 ms
+TIMING phys_opt 36756 ms
+TIMING implementation_total 1762536 ms (cumulative)
+ROUTE routable=67168 fully_routed=67168 unrouted=0 errors=0
+WNS 0.340
+TIMING write_bitstream 113492 ms
+TIMING full_flow_total 1908445 ms (cumulative)
+### [b] PATCH path: open routed template(A) -> set INIT (model Brand) -> write_bitstream
+TIMING open_checkpoint 57746 ms
+TIMING index_and_set_INIT 27973 ms
+TIMING write_bitstream 105670 ms
+TIMING patch_path_total 191723 ms
+### [c] fresh template compile with Brand baked in (reference for the patched bitstream)
+TIMING synth 824828 ms
+TIMING opt 34011 ms
+TIMING place 414061 ms
+TIMING route 388658 ms
+TIMING phys_opt 35568 ms
+TIMING implementation_total 1712972 ms (cumulative)
+ROUTE routable=67168 fully_routed=67168 unrouted=0 errors=0
+WNS 0.340
+TIMING write_bitstream 106273 ms
+TIMING full_flow_total 1850511 ms (cumulative)
+### [d] TRADITIONAL recompile with Brand (KANELÉ flow, xpm ROMs) + bitstream
+TIMING synth 854364 ms
+TIMING opt 30074 ms
+TIMING place 350652 ms
+TIMING route 241511 ms
+TIMING phys_opt 26556 ms
+TIMING implementation_total 1510353 ms (cumulative)
+ROUTE routable=82686 fully_routed=82686 unrouted=0 errors=0
+WNS 0.282
+TIMING write_bitstream 93150 ms
+TIMING full_flow_total 1638622 ms (cumulative)
+### bitstream comparison (raw .bin)
+80159108 oB.bin
+80159108 tA.bin
+80159108 tAtoB.bin
+80159108 tB.bin
+patched(A->B).bin == fresh template(B).bin : IDENTICAL
+template(A).bin vs patched(A->B).bin: DIFFER (819876 bytes differ = the LUT-content bits)
+### done 20:14:03
+sizes 80159108 80159108 equal size
+differing bytes: 819876  differing bits: 3291184  of total bits 641272864  (0.51323%)
+estimated frames containing a difference: 6121 (alignment offset 280)  = 2223.6 KB of frame data, total frames in stream ~215481
+first/last differing offset: 691637 26717327
+
+[exited with code 0]

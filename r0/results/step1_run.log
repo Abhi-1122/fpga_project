@@ -1,0 +1,33 @@
+### [1] build template with contents A (synth+place+route)
+TIMING synth 20622 ms
+TIMING opt 8722 ms
+TIMING place 93312 ms
+TIMING route 14563 ms
+TIMING total_synth_to_route 143389 ms (cumulative)
+ROUTE routable=15 fully_routed=15 unrouted=0 errors=0
+WNS 1.282
+### [2] patch routed design A -> B
+TIMING open_checkpoint 23427 ms
+TIMING patch_set_INIT 8 ms
+ROUTE routable=15 fully_routed=15 unrouted=0 errors=0
+WNS 1.282
+TIMING check_route_and_timing 893 ms
+TIMING write_checkpoint 1609 ms
+TIMING write_funcsim 78 ms
+### [3] placement/routing diff before vs after patch (CELL lines compare LOC/BEL, NET lines compare ROUTE)
+NET ROUTES IDENTICAL
+CELL LOC/BEL IDENTICAL
+UTILIZATION IDENTICAL
+### [4] exhaustive post-route simulation
+A (before patch): SWEEP DONE: 256 addresses x           2 tables, mismatches=0 RESULT: PASS 
+B (after patch) : SWEEP DONE: 256 addresses x           2 tables, mismatches=0 RESULT: PASS 
+negative control (patched netlist vs A refs, must FAIL): MISMATCH t6 addr=0 got=0 want=2 MISMATCH t6 addr=1 got=0 want=9 MISMATCH t8 addr=1 got=9 want=c MISMATCH t6 addr=2 got=0 want=d MISMATCH t8 addr=2 got=a want=7 MISMATCH t6 addr=3 got=0 want=c MISMATCH t8 addr=3 got=e want=f MISMATCH t6 addr=4 got=0 want=c MISMATCH t8 addr=4 got=6 want=4 SWEEP DONE: 256 addresses x           2 tables, mismatches=470 RESULT: FAIL 
+### [5] traditional full recompile of B (plain behavioural tables, normal flow)
+TIMING synth 20170 ms
+TIMING opt 8657 ms
+TIMING place 88578 ms
+TIMING route 14235 ms
+TIMING total_synth_to_route 137733 ms (cumulative)
+ROUTE routable=25 fully_routed=25 unrouted=0 errors=0
+WNS 0.938
+plain B recompile sim vs B refs: SWEEP DONE: 256 addresses x           2 tables, mismatches=0 RESULT: PASS 

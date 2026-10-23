@@ -1,0 +1,84 @@
+### env: xcvu9p-flgb2104-2-i clk=1.0 host=node03.local start=18:27:47
+golden_A: 20040 words, 18016 distinct
+golden_Brand: 20040 words, 12444 distinct
+golden_Bpert: 20040 words, 17957 distinct
+### [1] build DENSE-placeholder template (contents = random model Brand): synth+opt+place+route+phys_opt
+TIMING synth 61082 ms
+TEMPLATE_LUT6_CELLS 5416
+TIMING opt 11600 ms
+TIMING place 164073 ms
+TIMING route 72641 ms
+TIMING phys_opt 47220 ms
+TIMING total_synth_to_phys_opt 363620 ms (cumulative)
+ROUTE routable=3050 fully_routed=3050 unrouted=0 errors=0
+WNS -0.069
+COMPARE dense template(Brand) post-route netlist vs golden Brand: IDENTICAL (20040 output words)
+### [2] PATCH routed dense template -> A
+TIMING open_checkpoint 23818 ms
+WNS_BEFORE_PATCH -0.069
+TIMING index_cells 121 ms
+PATCH_CELLS 5416  indexed_LUT6 5744
+TIMING patch_set_INIT 1308 ms
+ROUTE routable=3050 fully_routed=3050 unrouted=0 errors=0
+WNS -0.069
+TIMING check_route_and_timing 522 ms
+READBACK cells=5416 mismatches=0
+LOCK_PINS still set on 5416 / 5416 cells
+TIMING write_checkpoint 1280 ms
+TIMING write_funcsim 360 ms
+NET ROUTES: IDENTICAL before/after patch
+CELL LOC/BEL: IDENTICAL before/after patch
+UTILIZATION: IDENTICAL before/after patch
+COMPARE patched(A) post-route netlist vs golden A: IDENTICAL (20040 output words)
+### [2] PATCH routed dense template -> Bpert
+TIMING open_checkpoint 23874 ms
+WNS_BEFORE_PATCH -0.069
+TIMING index_cells 153 ms
+PATCH_CELLS 5416  indexed_LUT6 5744
+TIMING patch_set_INIT 1636 ms
+ROUTE routable=3050 fully_routed=3050 unrouted=0 errors=0
+WNS -0.069
+TIMING check_route_and_timing 536 ms
+READBACK cells=5416 mismatches=0
+LOCK_PINS still set on 5416 / 5416 cells
+TIMING write_checkpoint 1270 ms
+TIMING write_funcsim 360 ms
+NET ROUTES: IDENTICAL before/after patch
+CELL LOC/BEL: IDENTICAL before/after patch
+UTILIZATION: IDENTICAL before/after patch
+COMPARE patched(Bpert) post-route netlist vs golden Bpert: IDENTICAL (20040 output words)
+### [3] TRADITIONAL full recompile (KANELÉ flow, xpm ROMs) with Brand
+TIMING synth 138989 ms
+TEMPLATE_LUT6_CELLS 0
+TIMING opt 10749 ms
+TIMING place 202743 ms
+TIMING route 66218 ms
+TIMING phys_opt 39056 ms
+TIMING total_synth_to_phys_opt 464610 ms (cumulative)
+ROUTE routable=8451 fully_routed=8451 unrouted=0 errors=0
+WNS -0.164
+COMPARE fresh-compile(Brand) post-route netlist vs golden Brand: IDENTICAL (20040 output words)
+### utilization
+-- tmplD
+| CLB LUTs                | 6767 |  5416 |          0 |   1182240 |  0.57 |
+| CLB Registers           | 2113 |     0 |          0 |   2364480 |  0.09 |
+| F7 Muxes                | 2708 |     0 |          0 |    591120 |  0.46 |
+| F8 Muxes                | 1354 |     0 |          0 |    295560 |  0.46 |
+-- dA
+| CLB LUTs                | 6767 |  5416 |          0 |   1182240 |  0.57 |
+| CLB Registers           | 2113 |     0 |          0 |   2364480 |  0.09 |
+| F7 Muxes                | 2708 |     0 |          0 |    591120 |  0.46 |
+| F8 Muxes                | 1354 |     0 |          0 |    295560 |  0.46 |
+-- dBpert
+| CLB LUTs                | 6767 |  5416 |          0 |   1182240 |  0.57 |
+| CLB Registers           | 2113 |     0 |          0 |   2364480 |  0.09 |
+| F7 Muxes                | 2708 |     0 |          0 |    591120 |  0.46 |
+| F8 Muxes                | 1354 |     0 |          0 |    295560 |  0.46 |
+-- fBrand
+| CLB LUTs                | 8097 |     0 |          0 |   1182240 |  0.68 |
+| CLB Registers           | 2113 |     0 |          0 |   2364480 |  0.09 |
+| F7 Muxes                |    0 |     0 |          0 |    591120 |  0.00 |
+| F8 Muxes                |    0 |     0 |          0 |    295560 |  0.00 |
+### done 18:54:14
+
+[exited with code 0]

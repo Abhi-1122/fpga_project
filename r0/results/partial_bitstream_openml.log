@@ -1,0 +1,26 @@
+### [a] dense template (contents Brand) full flow + bitstream (reference)
+TIMING synth 25988 ms
+TIMING opt 9380 ms
+TIMING place 101521 ms
+TIMING route 16172 ms
+TIMING phys_opt 285 ms
+TIMING implementation_total 159309 ms (cumulative)
+ROUTE routable=1318 fully_routed=1318 unrouted=0 errors=0
+WNS 1.278
+TIMING write_bitstream 59257 ms
+TIMING full_flow_total 219273 ms (cumulative)
+### [b] patch to Brand2, write FULL bitstream
+TIMING open_checkpoint 19919 ms
+TIMING index_and_set_INIT 146 ms
+TIMING write_bitstream 57878 ms
+TIMING patch_path_total 77968 ms
+### [c] patch to Brand2, write DIFFERENCE-BASED partial bitstream vs tA.bit
+TIMING open_and_patch 21071 ms
+TIMING write_difference_bitstream 41935 ms
+105080 dpr_diff.bin
+105240 dpr_diff.bit
+80159108 full.bin
+80159268 full.bit
+80159108 tA.bin
+80159268 tA.bit
+### done 20:24:02

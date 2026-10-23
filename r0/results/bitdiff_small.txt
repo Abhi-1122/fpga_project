@@ -1,0 +1,4 @@
+sizes 80159108 80159108 equal size
+differing bytes: 18074  differing bits: 71804  of total bits 641272864  (0.01120%)
+estimated frames containing a difference: 301 (alignment offset 276)  = 109.3 KB of frame data, total frames in stream ~215481
+first/last differing offset: 10835704 26717327

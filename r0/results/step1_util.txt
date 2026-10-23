@@ -1,0 +1,18 @@
+== tmplA
+| CLB LUTs                |   20 |    20 |          0 |   1182240 | <0.01 |
+|   LUT as Memory         |    0 |     0 |          0 |    591840 |  0.00 |
+| CLB Registers           |   22 |     0 |          0 |   2364480 | <0.01 |
+| F7 Muxes                |    8 |     0 |          0 |    591120 | <0.01 |
+| F8 Muxes                |    4 |     0 |          0 |    295560 | <0.01 |
+| LUT as Memory                              |    0 |     0 |          0 |    591840 |  0.00 |
+== plainB
+| CLB LUTs                |   20 |     0 |          0 |   1182240 | <0.01 |
+|   LUT as Memory         |    0 |     0 |          0 |    591840 |  0.00 |
+| CLB Registers           |   12 |     0 |          0 |   2364480 | <0.01 |
+| F7 Muxes                |    0 |     0 |          0 |    591120 |  0.00 |
+| F8 Muxes                |    0 |     0 |          0 |    295560 |  0.00 |
+| LUT as Memory                              |    0 |     0 |          0 |    591840 |  0.00 |
+
+Setup :            0  Failing Endpoints,  Worst Slack        1.282ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.096ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        0.725ns,  Total Violation        0.000ns

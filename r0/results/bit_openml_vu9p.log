@@ -1,0 +1,49 @@
+### env xcvu9p-flgb2104-2-i clk=4.0 host=node02.local 18:23:27
+### [a] template(A) full flow + bitstream
+TIMING synth 33565 ms
+TIMING opt 12293 ms
+TIMING place 135514 ms
+TIMING route 23208 ms
+TIMING phys_opt 415 ms
+TIMING implementation_total 212195 ms (cumulative)
+ROUTE routable=1318 fully_routed=1318 unrouted=0 errors=0
+WNS 1.575
+TIMING write_bitstream 73234 ms
+TIMING full_flow_total 286491 ms (cumulative)
+### [b] PATCH path: open routed template(A) -> set INIT (model Brand) -> write_bitstream
+TIMING open_checkpoint 25367 ms
+TIMING index_and_set_INIT 210 ms
+TIMING write_bitstream 71960 ms
+TIMING patch_path_total 97572 ms
+### [c] fresh template compile with Brand baked in (reference for the patched bitstream)
+TIMING synth 33203 ms
+TIMING opt 12100 ms
+TIMING place 136120 ms
+TIMING route 23324 ms
+TIMING phys_opt 431 ms
+TIMING implementation_total 212327 ms (cumulative)
+ROUTE routable=1318 fully_routed=1318 unrouted=0 errors=0
+WNS 1.278
+TIMING write_bitstream 73410 ms
+TIMING full_flow_total 286648 ms (cumulative)
+### [d] TRADITIONAL recompile with Brand (KANELÉ flow, xpm ROMs) + bitstream
+TIMING synth 58014 ms
+TIMING opt 12189 ms
+TIMING place 137944 ms
+TIMING route 23294 ms
+TIMING phys_opt 408 ms
+TIMING implementation_total 239069 ms (cumulative)
+ROUTE routable=1320 fully_routed=1320 unrouted=0 errors=0
+WNS 1.735
+TIMING write_bitstream 74123 ms
+TIMING full_flow_total 314131 ms (cumulative)
+### bitstream comparison (raw .bin)
+80159108 oB.bin
+80159108 tA.bin
+80159108 tAtoB.bin
+80159108 tB.bin
+patched(A->B).bin vs fresh template(B).bin : DIFFER (31699 bytes)
+template(A).bin vs patched(A->B).bin: DIFFER (7690 bytes differ = the LUT-content bits)
+### done 18:40:18
+
+[exited with code 0]

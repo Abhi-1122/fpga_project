@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+# regenerable synthetic nets (gen_scale.py / gen_sweep.py), up to 73 MB each
+r0/lutnn/gen_scale_*/
+r0/lutnn/gen_sweep/
+# Vivado outputs
+*.dcp
+*.bit
+*.bin
+*.jou
+*.log.bak
+.Xil/
