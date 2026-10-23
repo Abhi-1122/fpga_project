@@ -48,7 +48,7 @@ The patch path was 5.4x shorter than the second link (8.1x than the first). The 
 - v++ deletes the Vivado project directory on exit unless `--save-temps` is given, so the routed checkpoint of build 1 was lost. The link was repeated with `--save-temps` (build 2, same sources and options). Run 1 was executed on both builds; the patch was applied to build 2. The two builds' bitstreams are not byte-identical (they differ from byte 184 on); whether the placement differs was not analysed.
 - Fix-ups before the build: `pack.tcl` (printing bus interfaces failed; now prints a count), `kan_axis.v` (added `timescale` for xsim), host uses `run.set_arg` and skips the stream argument.
 - Skipped: hw_emu run, a card run of the xclbin made from the re-written unpatched bitstream (replaced by the byte comparison above), timing-variation study of the kernel time (0.273, 0.331 and 0.320 ms for three loads of nearly equal designs; no explanation was investigated).
-- Gate use: 5 submissions (1 failed host, 4 completed).
+- Gate use: 5 submissions in total: the course `vadd` example as a pipeline check (completed), then 4 for this design (1 failed host argument, runs 1, 1b and 2 completed).
 
 ## Files
 

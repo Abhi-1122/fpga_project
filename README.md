@@ -9,3 +9,4 @@ Patch the truth tables of a placed-and-routed LUT neural network instead of reco
 - `slides/`: presentation (Beamer)
 - `r0/lutnn/`: template generator, patch scripts, verification harness
 - `r0/results/`: R0 logs and tables
+- `r0/hw/`: Checkpoint 1 hardware run on the U50 (report: `r0/hw/hw_checkpoint1.md`)
