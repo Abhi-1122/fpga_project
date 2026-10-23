@@ -505,3 +505,14 @@ Partly.
 - **RapidWright 2026.1.1:** `updateUserStateBits` does not write LUT contents (patched output identical to its own round trip, 0 bytes differ), so bitstream-level patching is not available through it.
 - **Not done:** no run on a real FPGA (U50 host node08 drained; grader runs only GEMM), loading bitstreams, partial reconfiguration, LUTRAM/CFGLUT5 variants, real fine-tuning, KANELÉ baseline compiles of the trained models (deferred), RQ3 (drift benefit).
 - Cluster notes: run jobs with `-x node04,node05` (GPU nodes fail for Vivado jobs); set `LM_LICENSE_FILE=2100@rce.iiit.ac.in`; `rce.iiit.ac.in` only resolves on campus network/VPN.
+
+---
+
+## 16. Hardware run (Checkpoint 1, 23 Oct 2026). Full report: `r0/hw/hw_checkpoint1.md`, code and results in `r0/hw`
+
+- **The patched design ran on a real Alveo U50.** The OpenML KANELÉ template (781 pin-locked table LUT6, AXI-stream wrapper, HLS data movers, 300 MHz kernel clock) was built once with v++. Run 1 (template contents "Brand"): 0 mismatches in 65,536 words against the golden RTL simulation, 65,533 against model A. Run 2 (same routed design, 781 INITs rewritten to model A, bitstream swapped into the xclbin, no synthesis/place/route): 0 mismatches against golden A, 65,533 against Brand.
+- **Patch path 453 s versus link 2,441 s (5.4x; 3,694 s on the first build, 8.1x).** Open checkpoint 136 s, set INIT 0.5 s, write partial bitstream 316 s, xclbinutil 0.4 s. The partial-bitstream writing dominates; the INIT change itself is negligible.
+- **Routed-design checks:** INIT readback 781/781, 0 unrouted nets, WNS +0.055 ns at 300 MHz. Re-writing the unpatched checkpoint reproduced the v++ bitstream except 4 header (timestamp) bytes.
+- **Card metrics:** xclbin load 3.47 s, kernel 0.27-0.33 ms for 65,536 samples (about 200-240 Msample/s, includes XRT launch overhead).
+- **Not done / caveats:** v++ deletes the routed checkpoint unless `--save-temps` (the first build was lost, the link was repeated), hw_emu skipped, one card submission failed for a host argument error (gate names the xclbin `design.xclbin`). Difference-based (small) partial bitstreams were not tried on the card. Kernel-time variation between loads (0.27-0.33 ms) was not investigated.
+
