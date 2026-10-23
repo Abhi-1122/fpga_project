@@ -54,3 +54,26 @@ The patch path was 5.4x shorter than the second link (8.1x than the first). The 
 
 - Local: `r0/hw/` (sources, `patch_hw.tcl`, `host.cpp`, `sim.sh`, scripts), `r0/hw/results/` (gate result folders `run1_brand_template`, `run1b_brand_template_build2`, `run2_patchedA`, link and patch logs).
 - Cluster (`~/lutnn_r0/hw/`): `kan.xclbin`, `kan2.xclbin`, `kan2A.xclbin`, `patchedA.bit`, `unpatched.bit`, routed checkpoint `_x2/link/vivado/vpl/prj/prj.runs/impl_1/level0_wrapper_routed.dcp`.
+
+## Reproducing
+
+Run on the cluster in `~/lutnn_r0/hw/` (copy of `r0/hw/`). All Vivado/v++/xsim/g++ steps go through Slurm (`-A cs2401 -p debug -x node04,node05`), never the login node.
+
+1. Inputs and golden outputs: `python3 gen_io.py` (writes `in.bin`, `in.hex`); `sim.sh golden Brand 11`, `sim.sh golden Brand 22`, `sim.sh golden A 11`, `sim.sh tmpl 33`; `hex2bin.py` converts `out_*.hex` to `expected_*.bin`.
+2. Kernels: `hls.sh mm2s`, `hls.sh s2mm`, `pack.sh` (packages `kan_axis.v` + `tmpl_Brand` RTL into `kan_axis.xo`).
+3. Template build: `link2.sh` (v++ link with `lock.tcl` as the opt_design pre-hook and `--save-temps`, so the routed checkpoint is kept at `_x2/link/vivado/vpl/prj/prj.runs/impl_1/level0_wrapper_routed.dcp`).
+4. Host: build `host.cpp` on a compute node with the g++ command in `~/fpga-client/fpga-client/README.md`.
+5. Patch: `patch.sh A` (runs `patch_hw.tcl`: open checkpoint, set INIT from `patch_A.txt`, readback, route/timing check, `write_bitstream -cell level0_i/ulp`), then `xclbinutil -i kan2.xclbin --replace-section BITSTREAM:RAW:patchedA.bit -o kan2A.xclbin`. `patch.sh U` re-writes the unpatched design as a control.
+6. Card: `fpga-submit --check ...` first, then `fpga-submit kan2A.xclbin host --input in.bin --input expected_A.bin --input expected_Brand.bin -- design.xclbin inputs/expected_A.bin inputs/expected_Brand.bin` (the gate names the xclbin `design.xclbin`).
+
+## Improving the numbers (next steps, largest expected gain first)
+
+| Cost now | Idea | Expected effect | Notes |
+|---|---|---|---|
+| `write_bitstream` 316 s (70% of the patch path) | Patch the bitstream file directly: map each LUT INIT bit to its configuration-frame bit (learn it by patching single INIT bits and diffing bitstreams, `r0/lutnn/bitdiff.py`), then flip bits in the shipped `.bit` with a script | Patch path from minutes to seconds; no Vivado needed | Frame CRC/ECC must be recomputed or disabled; R0 found RapidWright cannot do this (`updateUserStateBits` changed 0 bits) |
+| same | Difference-based partial bitstream (`write_bitstream -reference_bitfile`) | R0 on xcvu9p: 103 KB in 42 s instead of 80 MB | Unknown whether XRT/the gate accepts it inside an xclbin |
+| `open_checkpoint` 136 s | Keep one Vivado session open with the routed checkpoint loaded and apply successive patches to it | Removes 136 s from every update after the first | Simple Tcl server or a loop reading patch files |
+| 41-61 min baseline, single runs | Repeat the template link and a traditional link of model A (original KANELÉ ROM design) 2-3 times, recording node and load | Turns 5.4-8.1x into a measured range with variance | The two identical links differed by 20 min |
+| Model size | Repeat with CERNBox (5,416 table LUTs) and the R0 synthetic scale nets | Shows how the ratio grows with model size | Patch path should stay nearly flat; link time should grow |
+| xclbin load 3.47 s | Load only the changed frames | Milliseconds if partial loading were possible | XRT loads whole xclbins; needs a different shell or ICAP access, likely not available through the gate |
+| Kernel 0.27-0.33 ms (ideal 0.218 ms at 300 MHz) | Larger N and more iterations to amortise launch overhead; `--kernel_frequency` above 300 MHz (the template met ~1 GHz on xcvu9p) | Higher measured throughput | Throughput is not the project's claim; low priority |
