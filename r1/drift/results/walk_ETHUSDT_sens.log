@@ -1,0 +1,3 @@
+ETHUSDT thr_bps 1.1054746 class share init [0.33594634 0.33345597 0.33059769]
+ETHUSDT 0 best epoch 4
+ETHUSDT 0 done {'never': 0.6168, 'ft_1d': 0.6243, 'ft_6h': 0.6237, 'ft_1h': 0.6156, 'ft_15m': 0.6155, 'ft_5m': 0.6119, 'retrain_1d': 0.6188, 'lr_never': 0.6223, 'lr_retrain_1d': 0.624}
