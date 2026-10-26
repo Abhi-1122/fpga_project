@@ -1,0 +1,11 @@
+XRT Build Version: 2.14.384 (2022.2)
+       Build Date: 2022-12-09 08:55:04
+          Hash ID: 090bb050d570d2b668477c3bd0f979dc3a34b9db
+Reading xclbin file into memory.  File: kan_cbt1.xclbin
+
+Section: 'BITSTREAM'(0) was successfully added.
+Size   : 30706688 bytes
+Format : RAW
+File   : 'patched_cbA.bit'
+Successfully wrote (30780098 bytes) to the output file: kan_cbA.xclbin
+Leaving xclbinutil.
