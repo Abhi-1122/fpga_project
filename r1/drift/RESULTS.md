@@ -134,7 +134,7 @@ Median GPU time per fine-tune (2 epochs on the trailing 24 h, RTX 3070 Ti, batch
 
 - About 5 min of data per hour, one chunk per hour: intervals below 1 h are not separable (above), the trailing 24 h window holds only about 24 chunks (about 4,000 samples), and 82 live days give 82 bootstrap units.
 - Trade-only features and a last-price "mid": the signal is mostly bid-ask bounce and flow imbalance.
-- One architecture and one hyper-parameter setting per policy (plus one sensitivity setting); fine-tune settings were not tuned per interval. A tuned recipe or a model with real regime-dependence could behave differently.
+- One architecture and one hyper-parameter setting per policy (plus one sensitivity setting); fine-tune settings were not tuned per interval. Each fine-tune runs 2 epochs over the trailing 24 h window, so shorter intervals also mean many more gradient steps on the same recent data (1,437 updates at 1 h vs 81 at 1 d for BTC). The loss at short intervals is therefore partly over-fitting to the recent window, not only an effect of update frequency. The gentler sensitivity setting reduces this but does not remove it. A tuned recipe or a model with real regime-dependence could behave differently.
 - Fixed bps threshold: the label drifts with volatility. An adaptive threshold would change the question (and is not template-compatible without extra logic).
 - RQ2 (template-aware training) and real FPGA tables from this model are out of scope.
 
