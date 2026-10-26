@@ -1,0 +1,5 @@
+2026-10-26T15:58:01Z  accepted         size=9328423
+2026-10-26T15:58:01Z  reserve          need=1610612736 ok=True
+2026-10-26T15:58:01Z  dequeued         waited=0.3
+2026-10-26T15:58:01Z  unpack.start     bwrap=built mem_cap=1073741824 timeout=120
+2026-10-26T15:58:02Z  unpack.end       exit_code=1 limits_hit=- peak_rss=0 signal=None status=error:sandbox-setup teardown=clean wall=0.508

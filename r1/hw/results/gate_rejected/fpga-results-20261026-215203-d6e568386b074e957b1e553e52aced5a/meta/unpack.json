@@ -1,0 +1,1 @@
+{"bwrap": "built", "exit_code": 1, "limits_hit": [], "mode": "unpack", "peak_rss": 0, "signal": null, "status": "error:sandbox-setup", "survivors": [], "teardown_clean": true, "wall_seconds": 0.508}
