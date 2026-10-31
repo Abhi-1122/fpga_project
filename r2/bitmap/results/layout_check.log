@@ -1,0 +1,24 @@
+t3/T0.bit: classes 1261 (template 1261), predicted classes equal, regenerated body 4428834 words byte-equal
+t3/Z.bit: classes 1262 (template 1261), predicted classes equal, regenerated body 4428307 words byte-equal
+t3/C00.bit: classes 1264 (template 1261), predicted classes equal, regenerated body 4428734 words byte-equal
+t3/C01.bit: classes 1264 (template 1261), predicted classes equal, regenerated body 4428734 words byte-equal
+t3/C02.bit: classes 1263 (template 1261), predicted classes equal, regenerated body 4428703 words byte-equal
+t3/C03.bit: classes 1263 (template 1261), predicted classes equal, regenerated body 4428703 words byte-equal
+t3/C04.bit: classes 1263 (template 1261), predicted classes equal, regenerated body 4428703 words byte-equal
+t3/C05.bit: classes 1262 (template 1261), predicted classes equal, regenerated body 4428625 words byte-equal
+t3/C06.bit: classes 1263 (template 1261), predicted classes equal, regenerated body 4428531 words byte-equal
+t3/C07.bit: classes 1262 (template 1261), predicted classes equal, regenerated body 4428453 words byte-equal
+t3/C08.bit: classes 1263 (template 1261), predicted classes equal, regenerated body 4428703 words byte-equal
+t3/C09.bit: classes 1263 (template 1261), predicted classes equal, regenerated body 4428385 words byte-equal
+t3/C10.bit: classes 1263 (template 1261), predicted classes equal, regenerated body 4428385 words byte-equal
+t3/C11.bit: classes 1262 (template 1261), predicted classes equal, regenerated body 4428625 words byte-equal
+t3/C12.bit: classes 1263 (template 1261), predicted classes equal, regenerated body 4428703 words byte-equal
+t3/C13.bit: classes 1262 (template 1261), predicted classes equal, regenerated body 4428307 words byte-equal
+t3/C14.bit: classes 1263 (template 1261), predicted classes equal, regenerated body 4428703 words byte-equal
+t3/C15.bit: classes 1262 (template 1261), predicted classes equal, regenerated body 4428307 words byte-equal
+t3/O.bit: classes 1263 (template 1261), predicted classes equal, regenerated body 4428703 words byte-equal
+t3/S50.bit: classes 1261 (template 1261), predicted classes equal, regenerated body 4428495 words byte-equal
+t3/S90.bit: classes 1262 (template 1261), predicted classes equal, regenerated body 4428427 words byte-equal
+t3/Rnd3.bit: classes 1261 (template 1261), predicted classes equal, regenerated body 4428834 words byte-equal
+t3/S1.bit: classes 1261 (template 1261), predicted classes equal, regenerated body 4428834 words byte-equal
+layout oracle: 23 of 23 streams reproduced exactly

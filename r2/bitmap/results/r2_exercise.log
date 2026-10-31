@@ -1,0 +1,10 @@
+Does the empirical rule R2 (patched frame with word0 low half FFFF never merges with a template frame of equal content) change the predicted classes?
+held-out A: R2 changes the result: False
+held-out Bpert: R2 changes the result: False
+held-out Brand2: R2 changes the result: False
+held-out H20: R2 changes the result: False
+held-out Brand: R2 changes the result: False
+validation V1: R2 changes the result: False
+validation V2: R2 changes the result: True
+validation V3: R2 changes the result: False
+validation V4: R2 changes the result: False

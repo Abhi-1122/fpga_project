@@ -1,0 +1,25 @@
+# independent reference check, Sun Nov  1 00:26:09 IST 2026
+== t3: BITSTREAM of bitpatch-built xclbin_bp/kan_t3A_bp.xclbin vs R1 Vivado-written /home/cs2401.13/lutnn_r1/hw/patched_t3A.bit (26 Oct, not produced by Track A)
+30488636 bp_t3.bit
+30488636 /home/cs2401.13/lutnn_r1/hw/patched_t3A.bit
+differing bytes (cmp -l | wc -l): 4
+cmp -l (offset[1-based] bp-byte r1-byte, octal):
+     186  61  62
+     187  60  63
+     189  64  62
+     190  64  63
+== cbt1: BITSTREAM of bitpatch-built xclbin_bp/kan_cbt1A_bp.xclbin vs R1 Vivado-written /home/cs2401.13/lutnn_r1/hw/patched_cbA.bit (26 Oct, not produced by Track A)
+30706688 bp_cbt1.bit
+30706688 /home/cs2401.13/lutnn_r1/hw/patched_cbA.bit
+differing bytes (cmp -l | wc -l): 4
+cmp -l (offset[1-based] bp-byte r1-byte, octal):
+     186  60  62
+     187  66  63
+     189  63  64
+     190  60  63
+== templates: work/tmpl_*.bit vs BITSTREAM section of the R1 template xclbins
+t3: work/tmpl_t3.bit byte-identical to BITSTREAM of kan_t3.xclbin (30488512 bytes)
+cbt1: work/tmpl_cbt1.bit byte-identical to BITSTREAM of kan_cbt1.xclbin (30706688 bytes)
+== header bytes at the differing offsets (0-based 186..189) in the two files of t3:
+bp_t3.bit: 26.d..21:10:44.e..7x....
+/home/cs2401.13/lutnn_r1/hw/patched_t3A.bit: 26.d..21:23:23.e..7x....

@@ -1,0 +1,19 @@
+difference bitstreams (write_bitstream -cell level0_i/ulp -reference_bitfile T0.bit, contents A)
+diffA.bit payload 2181476 bytes (% 16 = 4) stored SW_CRC 68108a2c recomputed 68108a2c OK
+diffA_cb.bit payload 2406728 bytes (% 16 = 8) stored SW_CRC c147cb91 recomputed c147cb91 OK
+== diffA.bit
+size 2181672 bytes; header 196 bytes; payload 2181476 bytes (header field e = 2181476)
+CRC check at payload word 79472: stored 8ec4d575 recomputed 8ec4d575 OK
+CRC check at payload word 117724: stored fea62b46 recomputed fea62b46 OK
+CRC check at payload word 230827: stored 514b9d6c recomputed 514b9d6c OK
+CRC check at payload word 283287: stored 571847e0 recomputed 571847e0 OK
+CRC check at payload word 380910: stored f47ae040 recomputed f47ae040 OK
+CRC check at payload word 502585: stored 049c94c4 recomputed 049c94c4 OK
+== diffA_cb.bit
+size 2406924 bytes; header 196 bytes; payload 2406728 bytes (header field e = 2406728)
+CRC check at payload word 83595: stored b1fe129d recomputed b1fe129d OK
+CRC check at payload word 122019: stored fea62b46 recomputed fea62b46 OK
+CRC check at payload word 244802: stored 839ae643 recomputed 839ae643 OK
+CRC check at payload word 290946: stored 571847e0 recomputed 571847e0 OK
+CRC check at payload word 432756: stored 666c23bf recomputed 666c23bf OK
+CRC check at payload word 558726: stored bea3c13c recomputed bea3c13c OK

@@ -1,0 +1,17 @@
+NODE node06.local  23:42:29 up 184 days,  4:46,  7 users,  load average: 1.19, 2.74, 3.50 Python 3.6.8
+t3 run 1 patch_s 1.692865188 xclbinutil_s .634537157 total_s 2.327402345
+t3 run 2 patch_s 1.440261261 xclbinutil_s .087527368 total_s 1.527788629
+t3 run 3 patch_s 1.437000218 xclbinutil_s .089426999 total_s 1.526427217
+t3 run 4 patch_s 1.436658693 xclbinutil_s .086181576 total_s 1.522840269
+t3 run 5 patch_s 1.438211507 xclbinutil_s .085988188 total_s 1.524199695
+ee5945a82a5532d7c8c1ef3946bf9fd950463133ec9e04d950dad99eae7eaa23  xclbin_bp/kan_t3A_bp.xclbin
+f1245ac6215ca74db48bf73ada169b07104730cf41a31db71b656acd9ba0bc60  xclbin_bp/bp_t3A.bit
+-rw-r--r-- 1 cs2401.13 cs2401 30562020 Oct 31 23:42 xclbin_bp/kan_t3A_bp.xclbin
+cbt1 run 1 patch_s 1.709779246 xclbinutil_s .636627486 total_s 2.346406732
+cbt1 run 2 patch_s 1.452865371 xclbinutil_s .087297701 total_s 1.540163072
+cbt1 run 3 patch_s 1.440231400 xclbinutil_s .086782821 total_s 1.527014221
+cbt1 run 4 patch_s 1.438164444 xclbinutil_s .086190707 total_s 1.524355151
+cbt1 run 5 patch_s 1.447832165 xclbinutil_s .085655569 total_s 1.533487734
+7d79d6db68c6d725e1b9135fc0b755d224543afbe6955a35dc8d7f600dce1c4d  xclbin_bp/kan_cbt1A_bp.xclbin
+b78ee7fb4c1448b231068e1db245d313e778b19739e109d62d7e836b7a1e50fb  xclbin_bp/bp_cbt1A.bit
+-rw-r--r-- 1 cs2401.13 cs2401 30780095 Oct 31 23:42 xclbin_bp/kan_cbt1A_bp.xclbin

@@ -1,0 +1,4 @@
+map /home/abhishekg/Documents/FPGA_Proj/r2/bitmap/maps/cbt1.npz: 5416 cells, 346624 logical INIT bits, 346624 mapped, 359680 distinct physical bits (13056 logical bits have two physical copies; max logical bits per physical bit 1), 600 LUT frames
+/home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_cernbox/patch_A.txt: 5416 cells named, 5416 in map, 5416 with all 64 bits mapped, 0 missing
+/home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_cernbox/patch_Brand.txt: 5416 cells named, 5416 in map, 5416 with all 64 bits mapped, 0 missing
+/home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_cernbox/patch_Bpert.txt: 5416 cells named, 5416 in map, 5416 with all 64 bits mapped, 0 missing

@@ -1,0 +1,13 @@
+cluster-built (python 3.6, bp_time.sh) bitstreams versus fresh Vivado write_bitstream:
+golden ho_cb/A.bit: 30706688 bytes, candidate bp_cbt1A.bit: 30706688 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:43:51\x00' vs b'21:06:30\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+golden ho_t3/A.bit: 30488636 bytes, candidate bp_t3A.bit: 30488636 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'22:54:52\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+and versus the R1 Vivado patch path output (26 Oct):
+header fields that differ: d: b'21:23:23\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in d)
