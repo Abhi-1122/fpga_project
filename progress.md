@@ -195,7 +195,7 @@ The pilot supports one narrow statement: on this dataset, with this model and on
 - the GPU update-cost measurement;
 - the dataset-defect finding.
 
-`r1/drift/RESULTS.md` now says "inconclusive on this data" (R2 Track B, B0). §17 of `CProj_research.md` still states "frequent updating did not help"; the suggested rewording is in `r2/drift/cproj_s17.diff`.
+`r1/drift/RESULTS.md` and §17 of `CProj_research.md` now say "inconclusive on this data" (R2 Track B, B0). R2 Track B (`r2/drift/RESULTS.md`) repeats the test on complete 1-second data.
 
 ### 4.4 The update takes minutes, not seconds
 
