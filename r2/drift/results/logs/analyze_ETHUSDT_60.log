@@ -1,0 +1,12 @@
+        sym  task     policy metric   value      lo      hi  d_vs_never    d_lo    d_hi
+0   ETHUSDT    60     hgb_7d    mcc  0.0957  0.0855  0.1060     -0.0070 -0.0099 -0.0041
+3   ETHUSDT    60  hgb_never    mcc  0.0997  0.0902  0.1093     -0.0030 -0.0038 -0.0022
+6   ETHUSDT    60      lr_1d    mcc  0.1100  0.0996  0.1203      0.0073  0.0041  0.0103
+9   ETHUSDT    60   lr_never    mcc  0.0852  0.0750  0.0958     -0.0175 -0.0210 -0.0138
+12  ETHUSDT    60      never    mcc  0.1027  0.0928  0.1127      0.0000  0.0000  0.0000
+                              what    value       lo       hi   first4   last4  mean_all
+0  never weekly MCC slope per week -0.00025 -0.00057  0.00005  0.08657  0.1469   0.08203
+  policy regime     mcc      lo      hi          n
+0  never    low  0.0469  0.0420  0.0521  2267834.0
+1  never    mid  0.0435  0.0412  0.0460  3431168.0
+2  never   high  0.0203  0.0193  0.0215  5360186.0

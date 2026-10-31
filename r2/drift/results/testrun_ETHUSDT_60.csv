@@ -1,0 +1,2 @@
+sym,task,split,policy,cfg,mcc,acc,secs,train_loss,live_loss
+ETHUSDT,60,test,never,"{""kind"": ""never""}",0.10269170023995411,0.4065889225622472,22.79232096672058,,1.061754822731018

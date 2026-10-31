@@ -91,7 +91,7 @@ Research questions:
   - a feature self-test corrupts all later trades and confirms earlier features stay bit-identical;
   - label threshold, quantiser, standardisation and connectivity are fitted on the initial window only;
   - training samples have labels complete before each update.
-- **Outcome:** no update policy beat the frozen model on this data; 17 of 18 update comparisons scored lower. Section 4.3 explains why this result is inconclusive and does not answer RQ3.
+- **Outcome:** inconclusive on this data. No update policy beat the frozen model (17 of 18 update comparisons scored lower), but the frozen model showed no decay (per-day MCC trend CIs contain 0), the 15 min and 1 h policies made identical updates because the data comes in hourly chunks, and only about 7% of trades were retained. Section 4.3 explains why this does not answer RQ3.
 
   | Policy (pooled MCC, 3 seeds) | BTC | ETH | SOL |
   |---|---|---|---|
@@ -195,7 +195,7 @@ The pilot supports one narrow statement: on this dataset, with this model and on
 - the GPU update-cost measurement;
 - the dataset-defect finding.
 
-`r1/drift/RESULTS.md` and §17 of `CProj_research.md` still state "frequent updating did not help". They need rewording to "inconclusive on this data".
+`r1/drift/RESULTS.md` now says "inconclusive on this data" (R2 Track B, B0). §17 of `CProj_research.md` still states "frequent updating did not help"; the suggested rewording is in `r2/drift/cproj_s17.diff`.
 
 ### 4.4 The update takes minutes, not seconds
 
