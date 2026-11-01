@@ -1,0 +1,1 @@
+RESULT: PASS load=3798.1 ms write_A=3.771 ms (sync 0.534) write_B=0.341 ms (sync 0.439) n=65536 mismatches_A=0 mismatches_B=0 control_AonB=65536 control_BonA=65536

@@ -1,0 +1,29 @@
+{
+ "name": "polylut_mlite_cernbox",
+ "arch": "polylut_mlite",
+ "data": "cernbox",
+ "src_sha256": null,
+ "kind": "poly",
+ "hidden": [
+  64,
+  32
+ ],
+ "bits_in": 3,
+ "bits_hid": 3,
+ "bits_out": 3,
+ "fan": 4,
+ "deg": 6,
+ "epochs": 1000,
+ "lr": 0.001,
+ "wd": 0.0,
+ "seed": 1697,
+ "bs": 1024,
+ "best_epoch": 304,
+ "val_acc_float32_fast": 0.7236269116401672,
+ "val_acc_int": 0.7236268747466559,
+ "val_acc_float64": 0.7236268747466559,
+ "float_int_agreement_val": 1.0,
+ "test_acc_int": 0.7207719824484956,
+ "out_scale_weight": 1.547834038734436,
+ "train_seconds": 4388.856544971466
+}

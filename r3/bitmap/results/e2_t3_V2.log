@@ -1,0 +1,23 @@
+== bitdiff.py t3 -> V2 (default: changed frames only)
+wrote /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_diffV2.bit (760576 bytes, 0.94 s) {'sections': 10, 'dropped_words': 4708927, 'runs': 15, 'pad_words': {1: 37690, 4: 52258, 6: 37751, 8: 42748}, 'crc_checks': 6, 'logical_flips': 18515, 'frames': 176, 'sw_crc': '5535d4f3', 'bytes': 760576}
+check 1/2 {'check1_frames_written': 176, 'check1_frames_compared': 77185, 'check1_mismatches': 0, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': True}
+check 4 (one flipped data word, CRCs consistent) {'check1_frames_written': 176, 'check1_frames_compared': 77185, 'check1_mismatches': 1, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': False}
+SELFTEST PASSED
+== keep-small variant (frame events of unchanged sections kept, as Vivado does)
+wrote /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_diffV2_keep.bit (1862892 bytes, 1.17 s) {'sections': 10, 'dropped_words': 4433348, 'runs': 15, 'pad_words': {1: 37690, 4: 52258, 6: 37751, 8: 42748}, 'crc_checks': 6, 'logical_flips': 18515, 'frames': 176, 'sw_crc': '5a4d47ed', 'bytes': 1862892}
+check 1/2 {'check1_frames_written': 176, 'check1_frames_compared': 77185, 'check1_mismatches': 0, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': True}
+check 4 (one flipped data word, CRCs consistent) {'check1_frames_written': 176, 'check1_frames_compared': 77185, 'check1_mismatches': 1, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': False}
+SELFTEST PASSED
+== check 3 vs Vivado -reference_bitfile
+  note: 203 frames of column-crossing runs could not be certified (placed at FAR + j)
+check 3: ours 176 frames, Vivado 5099 frames
+  addressed through the column-crossing model: ours 0, Vivado 271 frames
+  common addresses 176, equal content 176
+  only ours 0, only Vivado 4923 (of which equal to the template frame: 2086, different: 0, not addressable in the model: 2837)
+  padding blocks (words), template {1: 37690, 4: 52258, 6: 2778664, 8: 42748}, Vivado diff {1: 37690, 4: 52258, 6: 37751, 8: 42748}
+RESULT: OURS IS A SUBSET OF VIVADO, equal content, Vivado extra frames equal the template
+== sizes
+760576 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_diffV2.bit
+1862892 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_diffV2_keep.bit
+30488344 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_V2.bit
+2179496 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_vivdiffV2.bit

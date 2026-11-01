@@ -1,0 +1,11 @@
+NODE node01.local
+START 21:26:04
+xvhdl 0
+xvlog 0
+xelab 0 21:26:37
+TB DONE 65536
+65536 words
+5d9399d5f480c9908eb2ad4735188dc1  out.hex
+efd126c5393d7b3f7fe9bdfd58b8aace  /home/cs2401.13/lutnn_r3/bitmap/gen/expected_t3_A.bin
+END 21:27:17
+t3 sim flow reproduces R1 expected_A.bin

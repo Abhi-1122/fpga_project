@@ -1,0 +1,4 @@
+FAR writes (run starts + MFW targets): 44607
+stream layout used by r2/bitmap (col[16:7], minor[6:0]): max minor 127
+byteman XUSP layout (XUSP_Fabric.h:46-54: col shift 8, minor mask 0xFF): max minor 255 ; FARs with minor field >= 128: 7168 of 44607
+FARs with bit 7 set (odd column in the 16:7 layout): 7168

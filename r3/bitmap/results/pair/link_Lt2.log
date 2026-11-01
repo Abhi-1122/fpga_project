@@ -1,0 +1,336 @@
+WARNING: [v++ 60-1600] The option 'jobs' was used directly on the command line, where its usage is deprecated. To ensure input line works for supported operating systems or shells, v++ supports specification for some options in a configuration file. As an alternative, please use options 'hls.jobs', 'vivado.synth.jobs' in a configuration file. 
+Option Map File Used: '/home/Xilinx/2025.1/Vitis/data/vitis/vpp/optMap.xml'
+
+****** v++ v2025.1 (64-bit)
+  **** SW Build 6137779 on 2025-05-21-18:10:03
+  **** Start of session at: Sun Nov  1 21:36:06 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+INFO: [v++ 60-1306] Additional information associated with this v++ link can be found at:
+	Reports: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/reports/link
+	Log files: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/logs/link
+INFO: [v++ 60-1548] Creating build summary session with primary output /home/cs2401.13/lutnn_r3/bitmap/work/kan_Lt2.xclbin.link_summary, at Sun Nov  1 21:36:09 2026
+INFO: [v++ 60-1315] Creating rulecheck session with output '/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/reports/link/v++_link_kan_Lt2_guidance.html', at Sun Nov  1 21:36:09 2026
+INFO: [v++ 60-895]   Target platform: /home/Xilinx/opt/xilinx/platforms/xilinx_u50_gen3x16_xdma_5_202210_1/xilinx_u50_gen3x16_xdma_5_202210_1.xpfm
+INFO: [v++ 60-1578]   This platform contains Xilinx Shell Archive '/home/Xilinx/opt/xilinx/platforms/xilinx_u50_gen3x16_xdma_5_202210_1/hw/hw.xsa'
+INFO: [v++ 74-78] Compiler Version string: 2025.1
+INFO: [v++ 60-1302] Platform 'xilinx_u50_gen3x16_xdma_5_202210_1.xpfm' has been explicitly enabled for this release.
+INFO: [v++ 60-629] Linking for hardware target
+INFO: [v++ 60-423]   Target device: xilinx_u50_gen3x16_xdma_5_202210_1
+INFO: [v++ 60-1332] Run 'run_link' status: Not started
+INFO: [v++ 60-1443] [21:36:14] Run run_link: Step system_link: Started
+INFO: [v++ 60-1453] Command Line: system_link --xo /home/cs2401.13/lutnn_r1/hw/build/hls_mm2s/mm2s.xo --xo /home/cs2401.13/lutnn_r1/hw/build/hls_s2mm/s2mm.xo --xo /home/cs2401.13/lutnn_r3/bitmap/work/L_tmpl.xo -keep --config /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/syslinkConfig.ini --xpfm /home/Xilinx/opt/xilinx/platforms/xilinx_u50_gen3x16_xdma_5_202210_1/xilinx_u50_gen3x16_xdma_5_202210_1.xpfm --target hw --output_dir /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int --temp_dir /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link
+INFO: [v++ 60-1454] Run Directory: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/run_link
+INFO: [SYSTEM_LINK 82-70] Extracting xo v3 file /home/cs2401.13/lutnn_r1/hw/build/hls_mm2s/mm2s.xo
+INFO: [SYSTEM_LINK 82-70] Extracting xo v3 file /home/cs2401.13/lutnn_r1/hw/build/hls_s2mm/s2mm.xo
+INFO: [SYSTEM_LINK 82-70] Extracting xo v3 file /home/cs2401.13/lutnn_r3/bitmap/work/L_tmpl.xo
+INFO: [SYSTEM_LINK 82-53] Creating IP database /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/_sysl/.cdb/xd_ip_db.xml
+INFO: [SYSTEM_LINK 82-38] [21:36:17] build_xd_ip_db started: /home/Xilinx/2025.1/Vitis/bin/build_xd_ip_db -ip_search 0  -sds-pf /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/hw.hpfm -clkid 0 -ip /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/iprepo/xilinx_com_hls_s2mm_1_0,s2mm -ip /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/iprepo/xilinx_com_hls_mm2s_1_0,mm2s -ip /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/iprepo/iiit_ac_in_kernel_kan_axis_1_0,kan_axis -o /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/_sysl/.cdb/xd_ip_db.xml
+INFO: [SYSTEM_LINK 82-37] [21:36:17] build_xd_ip_db finished successfully
+Time (s): cpu = 00:00:00.22 ; elapsed = 00:00:00.38 . Memory (MB): peak = 508.445 ; gain = 0.000 ; free physical = 78972 ; free virtual = 417959
+INFO: [SYSTEM_LINK 82-51] Create system connectivity graph
+INFO: [SYSTEM_LINK 82-102] Applying explicit connections to the system connectivity graph: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/cfgraph/cfgen_cfgraph.xml
+INFO: [SYSTEM_LINK 82-38] [21:36:17] cfgen started: /home/Xilinx/2025.1/Vitis/bin/cfgen  -nk mm2s:1:mm2s_1 -nk s2mm:1:s2mm_1 -nk kan_axis:1:kan_axis_1 -sc mm2s_1.s:kan_axis_1.s_axis -sc kan_axis_1.m_axis:s2mm_1.s -dpa_mem_offload false -dpa_aie_mem_offload false -dmclkid 0 -r /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/_sysl/.cdb/xd_ip_db.xml -o /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/cfgraph/cfgen_cfgraph.xml
+INFO: [CFGEN 83-0] Kernel Specs: 
+INFO: [CFGEN 83-0]   kernel: mm2s, num: 1  {mm2s_1}
+INFO: [CFGEN 83-0]   kernel: s2mm, num: 1  {s2mm_1}
+INFO: [CFGEN 83-0]   kernel: kan_axis, num: 1  {kan_axis_1}
+INFO: [CFGEN 83-0] Stream Specs: 
+INFO: [CFGEN 83-0]   mm2s_1.s => kan_axis_1.s_axis
+INFO: [CFGEN 83-0]   kan_axis_1.m_axis => s2mm_1.s
+INFO: [CFGEN 83-2226] Inferring mapping for argument mm2s_1.in to HBM[0]
+INFO: [CFGEN 83-2226] Inferring mapping for argument s2mm_1.out to HBM[0]
+INFO: [SYSTEM_LINK 82-37] [21:36:21] cfgen finished successfully
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:04 . Memory (MB): peak = 508.445 ; gain = 0.000 ; free physical = 77129 ; free virtual = 416121
+INFO: [SYSTEM_LINK 82-52] Create top-level block diagram
+INFO: [SYSTEM_LINK 82-38] [21:36:21] cf2bd started: /home/Xilinx/2025.1/Vitis/bin/cf2bd  --linux --trace_buffer 1024 --input_file /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/cfgraph/cfgen_cfgraph.xml --ip_db /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/_sysl/.cdb/xd_ip_db.xml --cf_name dr --working_dir /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/_sysl/.xsd --temp_dir /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link --output_dir /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int --target_bd ulp.bd
+INFO: [CF2BD 82-31] Launching cf2xd: cf2xd -linux -trace-buffer 1024 -i /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/cfgraph/cfgen_cfgraph.xml -r /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/_sysl/.cdb/xd_ip_db.xml -o dr.xml
+INFO: [CF2BD 82-28] cf2xd finished successfully
+INFO: [CF2BD 82-31] Launching cf_xsd: cf_xsd -disable-address-gen -bd ulp.bd -dn dr -dp /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/sys_link/_sysl/.xsd
+INFO: [CF2BD 82-28] cf_xsd finished successfully
+INFO: [SYSTEM_LINK 82-37] [21:36:24] cf2bd finished successfully
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 508.445 ; gain = 0.000 ; free physical = 77664 ; free virtual = 416671
+INFO: [v++ 60-1441] [21:36:24] Run run_link: Step system_link: Completed
+Time (s): cpu = 00:00:08 ; elapsed = 00:00:10 . Memory (MB): peak = 528.070 ; gain = 0.000 ; free physical = 77928 ; free virtual = 416935
+INFO: [v++ 60-1443] [21:36:24] Run run_link: Step cf2sw: Started
+INFO: [v++ 60-1453] Command Line: cf2sw -sdsl /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/sdsl.dat -rtd /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/cf2sw.rtd -nofilter /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/cf2sw_full.rtd -xclbin /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/xclbin_orig.xml -o /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/xclbin_orig.1.xml
+INFO: [v++ 60-1454] Run Directory: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/run_link
+INFO: [v++ 60-1441] [21:36:27] Run run_link: Step cf2sw: Completed
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 528.070 ; gain = 0.000 ; free physical = 78376 ; free virtual = 417384
+INFO: [v++ 60-1443] [21:36:27] Run run_link: Step rtd2_system_diagram: Started
+INFO: [v++ 60-1453] Command Line: rtd2SystemDiagram
+INFO: [v++ 60-1454] Run Directory: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/run_link
+INFO: [v++ 60-1441] [21:36:27] Run run_link: Step rtd2_system_diagram: Completed
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.2 . Memory (MB): peak = 528.070 ; gain = 0.000 ; free physical = 78311 ; free virtual = 417318
+INFO: [v++ 60-1443] [21:36:27] Run run_link: Step vpl: Started
+INFO: [v++ 60-1453] Command Line: vpl -t hw -f xilinx_u50_gen3x16_xdma_5_202210_1 -s --remote_ip_cache /home/cs2401.13/lutnn_r3/bitmap/work/.ipcache --output_dir /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int --log_dir /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/logs/link --report_dir /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/reports/link --config /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/vplConfig.ini -k /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/kernel_info.dat --webtalk_flag Vitis --temp_dir /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link --no-info --iprepo /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/xo/ip_repo/iiit_ac_in_kernel_kan_axis_1_0 --iprepo /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/xo/ip_repo/xilinx_com_hls_s2mm_1_0 --iprepo /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/xo/ip_repo/xilinx_com_hls_mm2s_1_0 --messageDb /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/run_link/vpl.pb /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/dr.bd.tcl
+INFO: [v++ 60-1454] Run Directory: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/run_link
+
+****** vpl v2025.1 (64-bit)
+  **** SW Build 6137779 on 2025-05-21-18:10:03
+  **** Start of session at: Sun Nov  1 21:36:29 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+INFO: [VPL 60-839] Read in kernel information from file '/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/kernel_info.dat'.
+INFO: [VPL 74-78] Compiler Version string: 2025.1
+INFO: [VPL 60-423]   Target device: xilinx_u50_gen3x16_xdma_5_202210_1
+INFO: [VPL 60-1032] Extracting hardware platform to /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/vivado/vpl/.local/hw_platform
+[21:36:42] Run vpl: Step create_project: Started
+Creating Vivado project.
+[21:36:45] Run vpl: Step create_project: Completed
+[21:36:45] Run vpl: Step create_bd: Started
+[21:37:13] Run vpl: Step create_bd: Completed
+[21:37:13] Run vpl: Step update_bd: Started
+[21:37:13] Run vpl: Step update_bd: Completed
+[21:37:13] Run vpl: Step generate_target: Started
+[21:38:02] Run vpl: Step generate_target: Completed
+[21:38:02] Run vpl: Step config_hw_runs: Started
+[21:38:46] Run vpl: Step config_hw_runs: Completed
+[21:38:46] Run vpl: Step synth: Started
+[21:39:23] Block-level synthesis in progress, 0 of 118 jobs complete, 8 jobs running.
+[21:40:02] Block-level synthesis in progress, 0 of 118 jobs complete, 8 jobs running.
+[21:40:44] Block-level synthesis in progress, 0 of 118 jobs complete, 8 jobs running.
+[21:41:15] Block-level synthesis in progress, 7 of 118 jobs complete, 2 jobs running.
+[21:41:45] Block-level synthesis in progress, 10 of 118 jobs complete, 5 jobs running.
+[21:42:24] Block-level synthesis in progress, 10 of 118 jobs complete, 8 jobs running.
+[21:42:55] Block-level synthesis in progress, 11 of 118 jobs complete, 7 jobs running.
+[21:43:32] Block-level synthesis in progress, 14 of 118 jobs complete, 5 jobs running.
+[21:44:06] Block-level synthesis in progress, 16 of 118 jobs complete, 6 jobs running.
+[21:44:36] Block-level synthesis in progress, 17 of 118 jobs complete, 7 jobs running.
+[21:45:07] Block-level synthesis in progress, 21 of 118 jobs complete, 5 jobs running.
+[21:45:37] Block-level synthesis in progress, 23 of 118 jobs complete, 6 jobs running.
+[21:46:12] Block-level synthesis in progress, 24 of 118 jobs complete, 7 jobs running.
+[21:46:43] Block-level synthesis in progress, 27 of 118 jobs complete, 5 jobs running.
+[21:47:14] Block-level synthesis in progress, 29 of 118 jobs complete, 6 jobs running.
+[21:47:46] Block-level synthesis in progress, 29 of 118 jobs complete, 8 jobs running.
+[21:48:17] Block-level synthesis in progress, 32 of 118 jobs complete, 6 jobs running.
+[21:48:48] Block-level synthesis in progress, 35 of 118 jobs complete, 5 jobs running.
+[21:49:22] Block-level synthesis in progress, 37 of 118 jobs complete, 6 jobs running.
+[21:49:53] Block-level synthesis in progress, 40 of 118 jobs complete, 5 jobs running.
+[21:50:23] Block-level synthesis in progress, 41 of 118 jobs complete, 7 jobs running.
+[21:50:55] Block-level synthesis in progress, 43 of 118 jobs complete, 7 jobs running.
+[21:51:26] Block-level synthesis in progress, 46 of 118 jobs complete, 7 jobs running.
+[21:51:57] Block-level synthesis in progress, 50 of 118 jobs complete, 5 jobs running.
+[21:52:28] Block-level synthesis in progress, 52 of 118 jobs complete, 6 jobs running.
+[21:52:59] Block-level synthesis in progress, 55 of 118 jobs complete, 5 jobs running.
+[21:53:30] Block-level synthesis in progress, 59 of 118 jobs complete, 5 jobs running.
+[21:54:02] Block-level synthesis in progress, 62 of 118 jobs complete, 5 jobs running.
+[21:54:37] Block-level synthesis in progress, 62 of 118 jobs complete, 7 jobs running.
+[21:55:08] Block-level synthesis in progress, 63 of 118 jobs complete, 7 jobs running.
+[21:55:39] Block-level synthesis in progress, 67 of 118 jobs complete, 5 jobs running.
+[21:56:10] Block-level synthesis in progress, 69 of 118 jobs complete, 6 jobs running.
+[21:56:41] Block-level synthesis in progress, 72 of 118 jobs complete, 5 jobs running.
+[21:57:12] Block-level synthesis in progress, 76 of 118 jobs complete, 4 jobs running.
+[21:57:42] Block-level synthesis in progress, 79 of 118 jobs complete, 6 jobs running.
+[21:58:13] Block-level synthesis in progress, 86 of 118 jobs complete, 4 jobs running.
+[21:58:44] Block-level synthesis in progress, 93 of 118 jobs complete, 2 jobs running.
+[21:59:21] Block-level synthesis in progress, 94 of 118 jobs complete, 8 jobs running.
+[22:00:00] Block-level synthesis in progress, 94 of 118 jobs complete, 8 jobs running.
+[22:00:31] Block-level synthesis in progress, 100 of 118 jobs complete, 2 jobs running.
+[22:01:02] Block-level synthesis in progress, 103 of 118 jobs complete, 5 jobs running.
+[22:01:33] Block-level synthesis in progress, 107 of 118 jobs complete, 4 jobs running.
+[22:02:03] Block-level synthesis in progress, 115 of 118 jobs complete, 2 jobs running.
+[22:02:34] Block-level synthesis in progress, 117 of 118 jobs complete, 0 jobs running.
+[22:03:04] Block-level synthesis in progress, 117 of 118 jobs complete, 1 job running.
+[22:03:35] Block-level synthesis in progress, 118 of 118 jobs complete, 0 jobs running.
+[22:04:05] Top-level synthesis in progress.
+[22:04:36] Top-level synthesis in progress.
+[22:05:06] Top-level synthesis in progress.
+[22:05:30] Run vpl: Step synth: Completed
+[22:05:30] Run vpl: Step impl: Started
+[22:12:39] Finished 2nd of 6 tasks (FPGA linking synthesized kernels to platform). Elapsed time: 00h 36m 10s 
+
+[22:12:39] Starting logic optimization..
+[22:13:10] Phase 1 Initialization
+[22:13:10] Phase 1.1 Core Generation And Design Setup
+[22:13:10] Phase 1.2 Setup Constraints And Sort Netlist
+[22:13:10] Phase 2 Timer Update And Timing Data Collection
+[22:13:10] Phase 2.1 Timer Update
+[22:13:10] Phase 2.2 Timing Data Collection
+[22:13:10] Phase 3 Retarget
+[22:13:40] Phase 4 Constant propagation
+[22:13:40] Phase 5 Sweep
+[22:14:11] Phase 6 BUFG optimization
+[22:14:11] Phase 7 Shift Register Optimization
+[22:14:11] Phase 8 Post Processing Netlist
+[22:14:11] Phase 9 Finalization
+[22:14:11] Phase 9.1 Finalizing Design Cores and Updating Shapes
+[22:14:11] Phase 9.2 Verifying Netlist Connectivity
+[22:14:42] Finished 3rd of 6 tasks (FPGA logic optimization). Elapsed time: 00h 02m 02s 
+
+[22:14:42] Starting logic placement..
+[22:15:12] Phase 1 Placer Initialization
+[22:15:12] Phase 1.1 Placer Initialization Netlist Sorting
+[22:18:16] Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+[22:18:16] Phase 1.3 Build Placer Netlist Model
+[22:19:49] Phase 1.4 Constrain Clocks/Macros
+[22:20:19] Phase 2 Global Placement
+[22:20:19] Phase 2.1 Floorplanning
+[22:20:50] Phase 2.1.1 Partition Driven Placement
+[22:20:50] Phase 2.1.1.1 PBP: Partition Driven Placement
+[22:20:50] Phase 2.1.1.2 PBP: Clock Region Placement
+[22:21:21] Phase 2.1.1.3 PBP: Compute Congestion
+[22:21:21] Phase 2.1.1.4 PBP: UpdateTiming
+[22:21:53] Phase 2.1.1.5 PBP: Add part constraints
+[22:21:53] Phase 2.2 Physical Synthesis After Floorplan
+[22:21:53] Phase 2.3 Update Timing before SLR Path Opt
+[22:21:53] Phase 2.4 Post-Processing in Floorplanning
+[22:21:53] Phase 2.5 Global Place Phase1
+[22:27:32] Phase 2.6 Global Place Phase2
+[22:27:32] Phase 2.6.1 UpdateTiming Before Physical Synthesis
+[22:28:04] Phase 2.6.2 Physical Synthesis In Placer
+[22:29:36] Phase 3 Detail Placement
+[22:30:06] Phase 3.1 Commit Multi Column Macros
+[22:30:06] Phase 3.2 Commit Most Macros & LUTRAMs
+[22:31:08] Phase 3.3 Small Shape DP
+[22:31:08] Phase 3.3.1 Small Shape Clustering
+[22:31:08] Phase 3.3.2 Slice Area Swap
+[22:31:08] Phase 3.3.2.1 Slice Area Swap Initial
+[22:31:39] Phase 3.4 Place Remaining
+[22:31:39] Phase 3.5 Re-assign LUT pins
+[22:32:10] Phase 3.6 Pipeline Register Optimization
+[22:32:10] Phase 3.7 Fast Optimization
+[22:33:13] Phase 4 Post Placement Optimization and Clean-Up
+[22:33:13] Phase 4.1 Post Commit Optimization
+[22:34:18] Phase 4.1.1 Post Placement Optimization
+[22:34:18] Phase 4.1.1.1 BUFG Replication
+[22:34:18] Phase 4.1.1.2 Post Placement Timing Optimization
+[22:34:49] Phase 4.1.1.3 Replication
+[22:35:50] Phase 4.2 Post Placement Cleanup
+[22:35:50] Phase 4.3 Placer Reporting
+[22:35:50] Phase 4.3.1 Print Estimated Congestion
+[22:35:50] Phase 4.4 Final Placement Cleanup
+[22:37:54] Finished 4th of 6 tasks (FPGA logic placement). Elapsed time: 00h 23m 12s 
+
+[22:37:54] Starting logic routing..
+[22:37:54] Phase 1 Build RT Design
+[22:39:28] Phase 2 Router Initialization
+[22:39:28] Phase 2.1 Fix Topology Constraints
+[22:39:28] Phase 2.2 Pre Route Cleanup
+[22:39:28] Phase 2.3 Global Clock Net Routing
+[22:39:28] Phase 2.4 Update Timing
+[22:41:02] Phase 2.5 Update Timing for Bus Skew
+[22:41:02] Phase 2.5.1 Update Timing
+[22:41:02] Phase 2.6 Soft Constraint Pins - Fast Budgeting
+[22:41:33] Phase 3 Global Routing
+[22:41:33] Phase 4 Initial Routing
+[22:41:33] Phase 4.1 Initial Net Routing Pass
+[22:41:33] Phase 5 Rip-up And Reroute
+[22:41:33] Phase 5.1 Global Iteration 0
+[22:44:07] Phase 5.2 Global Iteration 1
+[22:44:38] Phase 5.3 Global Iteration 2
+[22:45:09] Phase 6 Delay and Skew Optimization
+[22:45:09] Phase 6.1 Delay CleanUp
+[22:45:09] Phase 6.2 Clock Skew Optimization
+[22:45:09] Phase 7 Post Hold Fix
+[22:45:09] Phase 7.1 Hold Fix Iter
+[22:45:40] Phase 7.2 Non Free Resource Hold Fix Iter
+[22:45:40] Phase 8 Leaf Clock Prog Delay Opt
+[22:46:11] Phase 9 Route finalize
+[22:46:11] Phase 10 Verifying routed nets
+[22:46:11] Phase 11 Depositing Routes
+[22:46:41] Phase 12 Resolve XTalk
+[22:46:41] Phase 13 Post Process Routing
+[22:46:41] Phase 14 Post Router Timing
+[22:46:41] Phase 14.1 Update Timing
+[22:47:12] Phase 15 Post-Route Event Processing
+[22:47:43] Finished 5th of 6 tasks (FPGA routing). Elapsed time: 00h 09m 48s 
+
+[22:47:43] Starting bitstream generation..
+[22:55:26] Creating bitmap...
+[22:58:21] Writing bitstream ./level0_i_ulp_my_rm_partial.bit...
+[22:58:21] Finished 6th of 6 tasks (FPGA bitstream generation). Elapsed time: 00h 10m 38s 
+Check VPL, containing 12 checks, has run: 0 errors, 2 advisory violations
+ADVISORY: [AUTO-FREQ-SCALING-08] For clock hbm_aclk, the auto scaled frequency 514.6 MHz exceeds the original specified frequency. The compiler will select the original specified frequency of 450.0 MHz.
+ADVISORY: [AUTO-FREQ-SCALING-08] For clock clk_kernel_00_unbuffered_net, the auto scaled frequency 304.5 MHz exceeds the original specified frequency. The compiler will select the original specified frequency of 300.0 MHz.
+[22:58:58] Run vpl: Step impl: Completed
+[22:58:58] Run vpl: FINISHED. Run Status: impl Complete!
+INFO: [v++ 60-1441] [22:58:59] Run run_link: Step vpl: Completed
+Time (s): cpu = 00:00:53 ; elapsed = 01:22:32 . Memory (MB): peak = 528.070 ; gain = 0.000 ; free physical = 96665 ; free virtual = 437960
+INFO: [v++ 60-1443] [22:58:59] Run run_link: Step rtdgen: Started
+INFO: [v++ 60-1453] Command Line: rtdgen
+INFO: [v++ 60-1454] Run Directory: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/run_link
+INFO: [v++ 60-991] clock name 'ulp_ucs/aclk_kernel_01' (clock ID '1') is being mapped to clock name 'KERNEL_CLK' in the xclbin
+INFO: [v++ 60-991] clock name 'ulp_ucs/aclk_kernel_00' (clock ID '0') is being mapped to clock name 'DATA_CLK' in the xclbin
+INFO: [v++ 60-991] clock name 'hbm_aclk' (clock ID '') is being mapped to clock name 'hbm_aclk' in the xclbin
+INFO: [v++ 60-1230] The compiler selected the following frequencies for the runtime controllable kernel clock(s) and scalable system clock(s): System (SYSTEM) clock: hbm_aclk = 450, Kernel (KERNEL) clock: ulp_ucs/aclk_kernel_01 = 500, Kernel (DATA) clock: ulp_ucs/aclk_kernel_00 = 300
+INFO: [v++ 60-1453] Command Line: cf2sw -a /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/address_map.xml -sdsl /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/sdsl.dat -xclbin /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/xclbin_orig.xml -rtd /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/kan_Lt2.rtd -o /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/kan_Lt2.xml
+INFO: [v++ 60-1652] Cf2sw returned exit code: 0
+INFO: [v++ 60-1441] [22:59:02] Run run_link: Step rtdgen: Completed
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 528.070 ; gain = 0.000 ; free physical = 96664 ; free virtual = 437959
+INFO: [v++ 60-1443] [22:59:02] Run run_link: Step xclbinutil: Started
+INFO: [v++ 60-1453] Command Line: xclbinutil --add-section BITSTREAM:RAW:/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/partial.bit --force --target hw --key-value SYS:dfx_enable:true --add-section :JSON:/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/kan_Lt2.rtd --append-section :JSON:/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/appendSection.rtd --add-section CLOCK_FREQ_TOPOLOGY:JSON:/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/kan_Lt2_xml.rtd --add-section BUILD_METADATA:JSON:/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/kan_Lt2_build.rtd --add-section EMBEDDED_METADATA:RAW:/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/kan_Lt2.xml --add-section SYSTEM_METADATA:RAW:/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/systemDiagramModelSlrBaseAddress.json --key-value SYS:PlatformVBNV:xilinx_u50_gen3x16_xdma_5_202210_1 --output /home/cs2401.13/lutnn_r3/bitmap/work/kan_Lt2.xclbin
+INFO: [v++ 60-1454] Run Directory: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/run_link
+XRT Build Version: 2.14.384 (2022.2)
+       Build Date: 2022-12-09 08:55:04
+          Hash ID: 090bb050d570d2b668477c3bd0f979dc3a34b9db
+Creating a default 'in-memory' xclbin image.
+
+Section: 'BITSTREAM'(0) was successfully added.
+Size   : 32987176 bytes
+Format : RAW
+File   : '/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/partial.bit'
+
+Section: 'MEM_TOPOLOGY'(6) was successfully added.
+Format : JSON
+File   : 'mem_topology'
+
+Section: 'IP_LAYOUT'(8) was successfully added.
+Format : JSON
+File   : 'ip_layout'
+
+Section: 'CONNECTIVITY'(7) was successfully added.
+Format : JSON
+File   : 'connectivity'
+
+Section: 'CLOCK_FREQ_TOPOLOGY'(11) was successfully added.
+Size   : 410 bytes
+Format : JSON
+File   : '/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/kan_Lt2_xml.rtd'
+
+Section: 'BUILD_METADATA'(14) was successfully added.
+Size   : 3974 bytes
+Format : JSON
+File   : '/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/kan_Lt2_build.rtd'
+
+Section: 'EMBEDDED_METADATA'(2) was successfully added.
+Size   : 5567 bytes
+Format : RAW
+File   : '/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/kan_Lt2.xml'
+
+Section: 'SYSTEM_METADATA'(22) was successfully added.
+Size   : 34031 bytes
+Format : RAW
+File   : '/home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/int/systemDiagramModelSlrBaseAddress.json'
+
+Section: 'PARTITION_METADATA'(20) was successfully appended to.
+Format : JSON
+File   : 'partition_metadata'
+
+Section: 'IP_LAYOUT'(8) was successfully appended to.
+Format : JSON
+File   : 'ip_layout'
+Successfully wrote (33061014 bytes) to the output file: /home/cs2401.13/lutnn_r3/bitmap/work/kan_Lt2.xclbin
+Leaving xclbinutil.
+INFO: [v++ 60-1441] [22:59:03] Run run_link: Step xclbinutil: Completed
+Time (s): cpu = 00:00:00.13 ; elapsed = 00:00:00.82 . Memory (MB): peak = 528.070 ; gain = 0.000 ; free physical = 96633 ; free virtual = 437961
+INFO: [v++ 60-1443] [22:59:03] Run run_link: Step xclbinutilinfo: Started
+INFO: [v++ 60-1453] Command Line: xclbinutil --quiet --force --info /home/cs2401.13/lutnn_r3/bitmap/work/kan_Lt2.xclbin.info --input /home/cs2401.13/lutnn_r3/bitmap/work/kan_Lt2.xclbin
+INFO: [v++ 60-1454] Run Directory: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/link/run_link
+INFO: [v++ 60-1441] [22:59:04] Run run_link: Step xclbinutilinfo: Completed
+Time (s): cpu = 00:00:00.37 ; elapsed = 00:00:00.48 . Memory (MB): peak = 528.070 ; gain = 0.000 ; free physical = 96635 ; free virtual = 437962
+Check POST-VPL, containing 1 checks, has run: 0 errors
+INFO: [v++ 60-586] Created /home/cs2401.13/lutnn_r3/bitmap/work/kan_Lt2.ltx
+INFO: [v++ 60-586] Created kan_Lt2.xclbin
+INFO: [v++ 60-1307] Run completed. Additional information can be found in:
+	Guidance: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/reports/link/v++_link_kan_Lt2_guidance.html
+	Timing Report: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/reports/link/imp/impl_1_hw_bb_locked_timing_summary_routed.rpt
+	Vivado Log: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/logs/link/vivado.log
+	Steps Log File: /home/cs2401.13/lutnn_r3/bitmap/work/_x_Lt2/logs/link/link.steps.log
+
+INFO: [v++ 60-2343] Use the Vitis Unified IDE to visualize and navigate the reports. Run the following command. 
+    vitis --analyze /home/cs2401.13/lutnn_r3/bitmap/work/kan_Lt2.xclbin.link_summary 
+INFO: [v++ 60-791] Total elapsed time: 1h 22m 57s
+INFO: [v++ 60-1653] Closing dispatch client.

@@ -1,0 +1,20 @@
+== packet counts of tmpl_t3.bit by bitparse.packets (r2/bitmap)
+{'FDRI packets (type1 or type2)': 3878, 'CMD MFW': 1397, 'MFWR packets': 42128}
+== byteman .bitasm listing counts (tmpl_t3.bitasm)
+FDRI lines: 5791  Multiple Frame Write lines: 2636  Bad instruction lines: 106676  Invalid instruction lines: 1493464
+== mkcmds.py
+LUT frames 180 rows [0, 1] cols 18 46 blocktypes {0}
+data-only commands 2564 full-word commands 2923
+== bitpatch.py t3 -> A vs golden
+wrote ../bits/bp_t3A.bit (30488636 bytes) SW_CRC 9067921c {'logical_flips': 25077, 'frames_touched': 180, 'crc_segments_in_place': 0, 'tokens': 2765, 'tokens_reused': 2758, 'body_words_delta': 31, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 180, 'frames': 77185, 'changed_region_bytes': (1566824, 6455460)}}
+timing {'load': 0.199, 'flips': 0.006, 'frames_ecc': 0.032, 'layout_check': 0.21, 'write': 0.388, 'patch': 0.391, 'swcrc': 0.068, 'verify': 0.523, 'total': 1.194}
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+== cmpimg golden A vs bitpatch A (control, same comparator; byteman rows are in h3_2)
+18:do, litb = B.literal_frames(out)
+62626439c0c07f0fa5e598f08a998bb76b48294d1bbe5eb5cf4d4b4b6db76254  ../bits/A.bit
+f1245ac6215ca74db48bf73ada169b07104730cf41a31db71b656acd9ba0bc60  ../bits/bp_t3A.bit
+a3c98d5ea7aea0705d9a2086fdaa89f5545f57f292c3d21d5c69372ed4fe038f  ../bits/tmpl_t3.bit
+b395233985ce899e977cc99d128a831e4cc69a4aa87d4eca3b947a3fa97ce2ae  ../bits/xA_t3.bit
+c42ff64fe5c90de4d449a806ccd717153d0c8af28a703dd0c02f0b451dd53dea  byteman
+24752871a2616dfac36e2e96e27ef221b4413362

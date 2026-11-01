@@ -1,0 +1,5 @@
+BUILD OK swap_host
+GLIBC_2.18
+GLIBC_2.25
+GLIBC_2.28
+-rwxr-xr-x 1 cs2401.13 cs2401 45392 Nov  1 20:18 swap_host

@@ -1,0 +1,24 @@
+== cmpimg ../bits/A.bit ../bits/bp_t3A.bit
+ref : frames 77185 (literal 35055, multi-frame-write members 42130)
+ref : non-zero frames 51034 (literal 35051, members 15983)
+out : frames 77185, non-zero 51034
+non-zero frame contents in ref but not in out: 0 ; in out but not in ref: 0
+IMAGE EQUAL (non-zero multiset): True
+== cmpimg tmpl_t3.bit bm_tmpl_full.bit
+ref : frames 77185 (literal 35057, multi-frame-write members 42128)
+ref : non-zero frames 51034 (literal 35053, members 15981)
+out : frames 152200, non-zero 38684
+non-zero frame contents in ref but not in out: 24202 ; in out but not in ref: 11852
+IMAGE EQUAL (non-zero multiset): False
+== cmpimg ../bits/A.bit bm_A_data.bit
+ref : frames 77185 (literal 35055, multi-frame-write members 42130)
+ref : non-zero frames 51034 (literal 35051, members 15983)
+out : frames 152200, non-zero 38684
+non-zero frame contents in ref but not in out: 24382 ; in out but not in ref: 12032
+IMAGE EQUAL (non-zero multiset): False
+== cmpimg ../bits/A.bit bm_A_full.bit
+ref : frames 77185 (literal 35055, multi-frame-write members 42130)
+ref : non-zero frames 51034 (literal 35051, members 15983)
+out : frames 152200, non-zero 38684
+non-zero frame contents in ref but not in out: 24202 ; in out but not in ref: 11852
+IMAGE EQUAL (non-zero multiset): False

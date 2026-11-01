@@ -1,0 +1,7 @@
+CENSUS t3: template 30488512 bytes, 77185 frames in the 4 frame sections; LUT-INIT frames 180 (by section {2: 180}), logical INIT bits 49984
+CENSUS t3 patch A: INIT bits changed 25077, frames changed 180 of 180 LUT-INIT frames (100.0%), runs 15, frame data 66960 bytes, with run framing 73020 bytes = 0.240% of the full file, 0.233% of all frames
+CENSUS t3 patch Bpert: INIT bits changed 25102, frames changed 180 of 180 LUT-INIT frames (100.0%), runs 15, frame data 66960 bytes, with run framing 73020 bytes = 0.240% of the full file, 0.233% of all frames
+CENSUS t3 patch Brand2: INIT bits changed 25018, frames changed 180 of 180 LUT-INIT frames (100.0%), runs 15, frame data 66960 bytes, with run framing 73020 bytes = 0.240% of the full file, 0.233% of all frames
+CENSUS cbt1: template 30706688 bytes, 77256 frames in the 4 frame sections; LUT-INIT frames 600 (by section {1: 24, 2: 576}), logical INIT bits 346624
+CENSUS cbt1 patch A: INIT bits changed 173534, frames changed 600 of 600 LUT-INIT frames (100.0%), runs 50, frame data 223200 bytes, with run framing 243400 bytes = 0.793% of the full file, 0.777% of all frames
+CENSUS cbt1 patch Bpert: INIT bits changed 173508, frames changed 600 of 600 LUT-INIT frames (100.0%), runs 50, frame data 223200 bytes, with run framing 243400 bytes = 0.793% of the full file, 0.777% of all frames

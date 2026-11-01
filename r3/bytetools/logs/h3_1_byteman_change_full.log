@@ -1,0 +1,6 @@
+== data
+./byteman XUSP -w -i tmpl_t3.bit -stdin < run_$v.stdin  0.05s user 0.05s system 99% cpu 0.094 total
+-rw-rw-r-- 1 abhishekg abhishekg 56630092 Nov  1 22:09 bm_A_data.bit
+== full
+./byteman XUSP -w -i tmpl_t3.bit -stdin < run_$v.stdin  0.05s user 0.05s system 99% cpu 0.095 total
+-rw-rw-r-- 1 abhishekg abhishekg 56630092 Nov  1 22:09 bm_A_full.bit

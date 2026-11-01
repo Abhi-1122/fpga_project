@@ -1,0 +1,10 @@
+LUTRAM poly_w10 (inferred LUTRAM, 76 neurons, 77,824 table entries), RTL kernel rtw_axis + R1 mm2s/s2mm movers + a second mm2s as table-write stream.
+Sequence in host_rtw: load design.xclbin; write tables A (1,245,184 B); run 65,536 vectors; compare with expected_A.bin; write tables B; run; compare with expected_B.bin.
+
+PASS (exit 0), one line on stdout:
+  RESULT: PASS load=<ms> write_A=<ms> (sync <ms>) write_B=<ms> (sync <ms>) n=65536 mismatches_A=0 mismatches_B=0 control_AonB=<about 65536> control_BonA=<about 65536>
+metrics.txt: mismatches_A 0, mismatches_B 0, pass 1; control_* are the A-run output compared with expected_B and the B-run output compared with expected_A (expected to be nonzero, about 65,536; they show that the rewrite changed the function).
+FAIL (exit 1): RESULT: FAIL with mismatches_A or mismatches_B nonzero. Exit 3 = host error (printed "host error: ..."), for example a wrong kernel-instance name for the second mover, "mm2s:{mm2s_w}" and "mm2s:{mm2s_1}" in host_rtw.cpp; exit 2 = usage.
+Built: v++ link exit 0 (82:51 min wall, node01, WNS +0.054 ns at 300 MHz reported by the router), xclbin sha256 0dc067b9..., host_rtw compiled with g++ against XRT (sha256 48922474...). Compute-unit names in the xclbin IP_LAYOUT: mm2s:mm2s_1, mm2s:mm2s_w, s2mm:s2mm_1, rtw_axis:rtw_axis_1 (match host_rtw.cpp).
+Not yet run on the card: host_rtw.cpp and the xclbin have never been run on hardware. In simulation only the wrapper (results/d6/wrap_sim.log: 2000 vectors, mismatches_A=0 mismatches_B=0 control=2000, random gaps and backpressure) and the post-route RTL of the LUTRAM top (results/poly_w10_lutram) were checked; the packaged and linked design was not simulated. A failed load or an XRT error would show as host error / exit 3; a hang in rm.wait() would mean the write-stream mover or the wrapper is stalled (no timeout in the host).
+Upload: design.xclbin about 30 MB + in.bin 1 MiB + wr_A.bin, wr_B.bin 1.19 MiB each + expected_*.bin 256 KiB each, well under 256 MiB.

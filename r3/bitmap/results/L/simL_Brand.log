@@ -1,0 +1,7 @@
+NODE node01.local
+START 20:48:31
+xvlog 0
+xelab 0 21:17:06
+TB DONE 2048
+SIMCHECK words 2048 mismatches vs golden (first N inputs) 0 distinct outputs 2045
+END 21:24:49

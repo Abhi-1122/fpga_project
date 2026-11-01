@@ -1,0 +1,6 @@
+== bitdiff.py L -> T (trained L from Track F)
+wrote /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/L_diffT.bit (2075144 bytes, 1.61 s) {'sections': 10, 'dropped_words': 5345022, 'runs': 292, 'pad_words': {1: 37346, 4: 45002, 6: 37407, 8: 42404}, 'crc_checks': 6, 'logical_flips': 1460227, 'frames': 3504, 'sw_crc': 'd1a5ee4f', 'bytes': 2075144}
+check 1/2 {'check1_frames_written': 3504, 'check1_frames_compared': 77270, 'check1_mismatches': 0, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': True}
+check 4 (one flipped data word, CRCs consistent) {'check1_frames_written': 3504, 'check1_frames_compared': 77270, 'check1_mismatches': 1, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': False}
+SELFTEST PASSED
+2075144 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/L_diffT.bit

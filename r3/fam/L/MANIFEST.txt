@@ -1,0 +1,4 @@
+L_trained.npz: IR in r2/rq1 format (load with mk_model.load_ir: nin, popcount, src{l}, tab{l}, nb, real_bits). UNPRUNED (256,128,64,5 neurons); apply ir.prune.
+Recipe: FAITHFUL PolyLUT port (r3/fam/qnn.py, train.py): degree 6, fan-in 4, bits 3/3/4, AdamW lr 1e-3 betas (0.5,0.999), cosine warm restarts T0=100 ep, 1000 epochs, batch 1024; wiring = r2 TableNet seed 11.
+Data: R2 split (r2/rq1/jsc.py via data.py r2). Checkpoint: best validation epoch (776). src_sha256 equals r3/bitmap/L/arch.json (c090c97a50471b04b3534909ca7e207525841554b0022b682e127f21707c7bd4).
+Accuracies and agreement: L_trained.json. Float-vs-integer agreement on validation 1.0.

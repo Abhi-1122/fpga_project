@@ -1,0 +1,1 @@
+RESULT: PASS load=3577.3 ms kernel_median=0.330 ms n=65536 mismatches[expected_V2.bin]=0 mismatches[expected_Brand.bin]=65528

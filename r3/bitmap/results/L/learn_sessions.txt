@@ -1,0 +1,54 @@
+## manifest_train
+TIMING open_checkpoint 145517 ms
+INDEXED 48490 1158 ms
+RUN T0 base set_cells 0 set_ms 0 write_ms 365827 rc 0
+RUN Z train set_cells 45632 set_ms 26328 write_ms 327051 rc 0
+RUN C00 train set_cells 45632 set_ms 26038 write_ms 325067 rc 0
+RUN C01 train set_cells 45632 set_ms 26372 write_ms 327052 rc 0
+RUN C02 train set_cells 45632 set_ms 26957 write_ms 322920 rc 0
+RUN C03 train set_cells 45632 set_ms 26557 write_ms 306524 rc 0
+RUN C04 train set_cells 45632 set_ms 26201 write_ms 319854 rc 0
+RUN C05 train set_cells 45632 set_ms 26549 write_ms 318863 rc 0
+RUN C06 train set_cells 45632 set_ms 26279 write_ms 319779 rc 0
+RUN C07 train set_cells 45632 set_ms 26463 write_ms 323459 rc 0
+RUN C08 train set_cells 45632 set_ms 26640 write_ms 320746 rc 0
+RUN C09 train set_cells 45632 set_ms 26221 write_ms 319859 rc 0
+RUN C10 train set_cells 45632 set_ms 26055 write_ms 297757 rc 0
+RUN C11 train set_cells 45632 set_ms 25689 write_ms 295941 rc 0
+RUN C12 train set_cells 45632 set_ms 25653 write_ms 300270 rc 0
+RUN C13 train set_cells 45632 set_ms 25960 write_ms 298880 rc 0
+RUN C14 train set_cells 45632 set_ms 26231 write_ms 297753 rc 0
+RUN C15 train set_cells 45632 set_ms 25892 write_ms 297578 rc 0
+RUN C16 train set_cells 45632 set_ms 25331 write_ms 298702 rc 0
+RUN C17 train set_cells 45632 set_ms 24638 write_ms 298482 rc 0
+RUN C18 train set_cells 45632 set_ms 24680 write_ms 298414 rc 0
+RUN C19 train set_cells 45632 set_ms 24668 write_ms 297405 rc 0
+RUN C20 train set_cells 45632 set_ms 24614 write_ms 296147 rc 0
+RUN C21 train set_cells 45632 set_ms 24133 write_ms 298636 rc 0
+RUN O train set_cells 45632 set_ms 24303 write_ms 292678 rc 0
+RUN S50 train set_cells 45632 set_ms 25041 write_ms 290986 rc 0
+RUN S90 train set_cells 45632 set_ms 24336 write_ms 292054 rc 0
+RUN Rnd3 train set_cells 45632 set_ms 25351 write_ms 289485 rc 0
+RUN S1 train set_cells 45632 set_ms 25457 write_ms 298163 rc 0
+TIMING session_total 9810864 ms
+NODE node06.local 14:29:31 up 184 days, 19:33, 7 users, load average: 4.24, 3.47, 2.88
+## manifest_held
+TIMING open_checkpoint 178685 ms
+INDEXED 48490 1418 ms
+RUN HA heldout set_cells 45632 set_ms 41393 write_ms 436354 rc 0
+RUN HB heldout set_cells 45632 set_ms 41391 write_ms 382177 rc 0
+RUN HC heldout set_cells 45632 set_ms 41210 write_ms 377719 rc 0
+RUN V1 heldout set_cells 45632 set_ms 41208 write_ms 372772 rc 0
+RUN V2 heldout set_cells 45632 set_ms 42277 write_ms 378216 rc 0
+RUN V3 heldout set_cells 45632 set_ms 42397 write_ms 379374 rc 0
+RUN V4 heldout set_cells 45632 set_ms 41821 write_ms 377880 rc 0
+RUN H20 heldout set_cells 45632 set_ms 42216 write_ms 381788 rc 0
+RUN Brand heldout set_cells 45632 set_ms 42081 write_ms 382671 rc 0
+TIMING session_total 4037358 ms
+NODE node01.local 14:29:31 up 184 days, 19:34, 1 user, load average: 7.42, 9.02, 9.94
+## manifest_T
+TIMING open_checkpoint 183710 ms
+INDEXED 48490 1426 ms
+RUN T heldout set_cells 45632 set_ms 42267 write_ms 450583 rc 0
+TIMING session_total 690348 ms
+NODE node01.local 20:05:16 up 185 days, 1:10, 1 user, load average: 13.71, 14.88, 15.70

@@ -1,0 +1,15 @@
+samples 65536
+first_load_ms 3585.92
+first_kernel_ms_median 0.306725
+first_run0_ms 7.88652
+first_mismatches 0
+second_release_ms 0.242781
+second_load_ms 2374.33
+second_resetup_ms 9.60225
+second_run0_ms 8.52447
+last_first_output_to_first_second_output_ms 2392.7
+second_kernel_ms_median 0.313439
+second_mismatches 0
+second_mismatches_vs_first_expected 65533
+same_uuid 0
+pass 1

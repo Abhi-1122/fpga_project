@@ -1,0 +1,3 @@
+header fields that differ: d: b'20:16:44\x00' vs b'14:25:36\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in d)

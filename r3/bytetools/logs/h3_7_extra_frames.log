@@ -1,0 +1,4 @@
+non-zero frames in byteman image beyond the reference image multiset: 11852
+  of these, content equals the pad frame of some FDRI run of the template: 0
+  content equals a multi-frame-write buffer: 0
+  neither: 11852

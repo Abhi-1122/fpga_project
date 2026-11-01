@@ -1,0 +1,16 @@
+== bitdiff.py L -> A
+wrote /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/L_diffA.bit (2075144 bytes, 1.62 s) {'sections': 10, 'dropped_words': 5345022, 'runs': 292, 'pad_words': {1: 37346, 4: 45002, 6: 37407, 8: 42404}, 'crc_checks': 6, 'logical_flips': 1461001, 'frames': 3504, 'sw_crc': 'd60c1b1b', 'bytes': 2075144}
+check 1/2 {'check1_frames_written': 3504, 'check1_frames_compared': 77270, 'check1_mismatches': 0, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': True}
+check 4 (one flipped data word, CRCs consistent) {'check1_frames_written': 3504, 'check1_frames_compared': 77270, 'check1_mismatches': 1, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': False}
+SELFTEST PASSED
+== check 3 vs Vivado -reference_bitfile
+  note: 16 frames of column-crossing runs could not be certified (placed at FAR + j)
+check 3: ours 3504 frames, Vivado 8380 frames
+  addressed through the column-crossing model: ours 0, Vivado 16 frames
+  common addresses 3504, equal content 3504
+  only ours 0, only Vivado 4876 (of which equal to the template frame: 2166, different: 0, not addressable in the model: 2710)
+  padding blocks (words), template {1: 37346, 4: 45002, 6: 2775179, 8: 42404}, Vivado diff {1: 37346, 4: 45002, 6: 37407, 8: 42404}
+RESULT: OURS IS A SUBSET OF VIVADO, equal content, Vivado extra frames equal the template
+2075144 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/L_diffA.bit
+32987176 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/Lheld/HA.bit
+3893948 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/L_vivdiffA.bit

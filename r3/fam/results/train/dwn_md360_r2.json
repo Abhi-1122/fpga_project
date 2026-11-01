@@ -1,0 +1,17 @@
+{
+ "name": "dwn_md360_r2",
+ "arch": "dwn",
+ "data": "r2",
+ "z": 200,
+ "layers": 360,
+ "tau": 10.0,
+ "seed": 1,
+ "epochs": 32,
+ "bs": 100,
+ "best_epoch": 31,
+ "val_acc_float": 0.7598795294761658,
+ "val_acc_int": 0.7598795180722892,
+ "float_int_agreement_val": 1.0,
+ "test_acc_int": 0.7568072289156627,
+ "train_seconds": 4003.025105237961
+}

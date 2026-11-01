@@ -1,0 +1,3 @@
+first_load_ms 3585.92
+first_kernel_ms_median 0.306725
+first_mismatches 0

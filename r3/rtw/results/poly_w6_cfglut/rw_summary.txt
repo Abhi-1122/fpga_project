@@ -1,0 +1,14 @@
+TIMING synth 22966 ms
+TIMING opt 11246 ms
+TIMING place 93134 ms
+TIMING route 17442 ms
+TIMING phys_opt 98 ms
+TIMING total_synth_to_phys_opt 152210 ms (cumulative)
+ROUTE routable=322 fully_routed=322 unrouted=0 errors=0
+WNS 1.875
+PRIM FDRE 161
+PRIM GND 41
+PRIM MUXF7 90
+PRIM SRLC32E 180
+PRIM VCC 41
+TIMING write_funcsim 186 ms

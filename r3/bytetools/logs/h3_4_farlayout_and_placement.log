@@ -1,0 +1,4 @@
+FAR fields, byteman layout (block 26:24,row 23:18,col 17:8,minor 7:0): blocks [0, 1] rows [0, 1, 2, 3] max minor 255
+FAR fields, layout of r2 ANATOMY (block 25:23,row 22:17,col 16:7,minor 6:0): blocks [0, 2] rows [0, 2, 4, 6]
+FAR words with bit 17 set: 0 bit 23 set: 0 of 44607
+{('unique match: label col,minor == FAR col,minor', True): 2113, 'nonunique': 148, 'absent': 216, ('unique match: label col,minor == FAR col,minor', False): 2}

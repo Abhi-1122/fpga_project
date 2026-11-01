@@ -1,0 +1,8 @@
+Design: t3 (OpenML KANELE template, Brand) loaded first as design.xclbin, then next.xclbin = bitpatch.py-built full xclbin for model A (the one that passed on the card on 1 Nov).
+Command: ./submit.sh
+PASS looks like (stdout):
+  FIRST: uuid=... load=~3500 ms run0=... median=~0.3 ms mismatches=0
+  SECOND: uuid=... same_uuid_as_first=0 load=~3500 ms release=... resetup=... run0=... median=~0.3 ms mismatches=0 (vs first expected: ~65533)
+  RESULT: PASS first_mismatches=0 second_mismatches=0 swap_total=... ms (release + load + resetup + run0)     exit 0
+metrics.txt: last_first_output_to_first_second_output_ms = the downtime figure; second_load_ms, second_resetup_ms separately.
+FAIL: first_mismatches > 0 (template not loaded), second_mismatches > 0 (patched content not active: if "vs first expected" = 0 the old design is still running), or "host error: ..." exit 3.

@@ -1,0 +1,4 @@
+1. skeleton diff == vivado diff: True | diff == full (reg 30 aside): True | full == tmpl: True
+2. reg-30 packets diff: [(0, 0), (37690, 0), (0, 0), (172, 154), (0, 0), (52258, 0), (0, 0), (37751, 0), (0, 0), (42748, 0)] vivado: [(0, 0), (37690, 0), (0, 0), (172, 154), (0, 0), (52258, 0), (0, 0), (37751, 0), (0, 0), (42748, 0)]
+3. changed frames 180 in sections [2] | written 180 | all written are changed contents: True | all changed written: True
+4. frames equal to vivado diff at same address: 180 different: 0 runs not covered: 0 of 15
