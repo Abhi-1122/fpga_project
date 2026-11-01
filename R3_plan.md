@@ -220,3 +220,23 @@ For each track:
 3. Review the code for correctness: write-port semantics, CFGLUT5 shift order, CRC, wiring hash, leakage in training.
 4. Run the card folders.
 5. Commit per track; merge when all four pass. Then the main session writes `CProj_research.md` §19 and updates `progress.md`.
+
+---
+
+## Track H (added 1 Nov): byteman / bitman against `bitpatch.py`
+
+**Goal:** a direct, measured answer to "existing open-source bitstream tools already support UltraScale+. What does `bitpatch.py` add?"
+
+**H1. Get the tools** (read-only clones in the scratch directory given in the prompt). Build byteman from source with the local `g++`/`make`/`cmake`: no `sudo`, no system install, nothing in the repo. Find bitman's source (github or the authors' page). If no source or binary is public, record that with URLs and stop bitman there.
+
+**H2. Capability table, tested on the real files.** Use the R2 t3 template bitstream and `bitpatch.py`'s t3 → A output. Copy them from `~/lutnn_r2/bitmap/work/` and `~/lutnn_r2/bitmap/bp/`, or regenerate with `bitpatch.py` locally. Test each item and report yes, no or partial, with the command and output:
+1. recognises the xcu50 / VU35P device;
+2. parses the ULP partial bitstream, which is compressed and uses multi-frame writes;
+3. can read and write single frames or bits;
+4. knows the logical-to-physical LUT INIT mapping for this device, or needs an external map such as ours;
+5. recomputes ECC and CRC;
+6. writes a partial or difference bitstream.
+
+**H3. Equivalent update with each tool, if possible.** Produce t3 → A with the tool, using `r2/bitmap` maps for the bit positions if the tool has no LUT map. Decode the result with the independent `r2/bitmap/framedec.py`, compare its frame image with Vivado's or `bitpatch.py`'s, and time it (median of 5). Byte-identity is not required; an equal frame image is. Do not attempt card runs and do not prepare card folders.
+
+**H4. Write-up** in `r3/bytetools/RESULTS.md` (impersonal voice, claims ledger): the capability table, the timing, and one paragraph on what `bitpatch.py` adds and what it does not. Rules as in the ground rules: no `fpga-submit`, no git, no package installs; Slurm only if Vivado is needed, which it should not be.
