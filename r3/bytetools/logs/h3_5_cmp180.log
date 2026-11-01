@@ -1,0 +1,6 @@
+== V data
+LUT frames: 0 equal to reference, 180 differ only in ECC words 45/46, 0 differ elsewhere
+frames of byteman image outside the 180 that changed: 0
+== V full
+LUT frames: 180 equal to reference, 0 differ only in ECC words 45/46, 0 differ elsewhere
+frames of byteman image outside the 180 that changed: 0

@@ -1,0 +1,12 @@
+$ ./byteman XUSP -w -a tmpl_t3.bitasm rt_asm.bit
+The program was terminated with message: 
+	'Couldn't parse assembly command: "0X3001400E(BAD INSTRUCTION)"!'
+While trying to execute command: 
+	'-a tmpl_t3.bitasm rt_asm.bit'
+./byteman XUSP -w -a tmpl_t3.bitasm rt_asm.bit  0.00s user 0.00s system 30% cpu 0.008 total
+-rw-rw-r-- 1 abhishekg abhishekg     2434 Nov  1 22:04 rt_asm.bit
+-rw-r--r-- 1 abhishekg abhishekg 30488512 Nov  1 22:03 tmpl_t3.bit
+$ cmp rt_asm.bit tmpl_t3.bit | head
+rt_asm.bit tmpl_t3.bit differ: byte 146, line 1
+cmp: EOF on rt_asm.bit after byte 2434
+657

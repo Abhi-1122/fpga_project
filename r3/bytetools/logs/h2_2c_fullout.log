@@ -1,0 +1,21 @@
+$ ./byteman XUSP -w -i tmpl_t3.bit -o full bm_tmpl_full.bit
+./byteman XUSP -w -i tmpl_t3.bit -o full bm_tmpl_full.bit  0.03s user 0.04s system 99% cpu 0.072 total
+-rw-rw-r-- 1 abhishekg abhishekg 56630095 Nov  1 22:08 bm_tmpl_full.bit
+$ framedec bm_tmpl_full.bit
+Traceback (most recent call last):
+  File "/home/abhishekg/Documents/FPGA_Proj/r2/bitmap/framedec.py", line 10, in <module>
+    import bitparse as bp
+ModuleNotFoundError: No module named 'bitparse'
+$ framedec tmpl_t3.bit
+Traceback (most recent call last):
+  File "/home/abhishekg/Documents/FPGA_Proj/r2/bitmap/framedec.py", line 10, in <module>
+    import bitparse as bp
+ModuleNotFoundError: No module named 'bitparse'
+$ python3.12 framedec.py bm_tmpl_full.bit
+section frames 76100 decoded 76100 complete True
+section frames 76100 decoded 76100 complete True
+$ python3.12 framedec.py tmpl_t3.bit
+section frames 1154 decoded 1154 complete True
+section frames 1461 decoded 1461 complete True
+section frames 73416 decoded 73416 complete True
+section frames 1154 decoded 1154 complete True

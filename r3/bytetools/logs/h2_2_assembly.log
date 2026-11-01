@@ -1,0 +1,7 @@
+$ ./byteman XUSP -w -a tmpl_t3.bit tmpl_t3.bitasm
+./byteman XUSP -w -a tmpl_t3.bit tmpl_t3.bitasm  0.66s user 0.71s system 99% cpu 1.377 total
+-rw-rw-r-- 1 abhishekg abhishekg 148137218 Nov  1 22:07 tmpl_t3.bitasm
+2636
+106676
+1493464
+FDRI 5791 53318 47527

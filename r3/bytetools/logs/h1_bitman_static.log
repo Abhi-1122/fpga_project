@@ -1,0 +1,31 @@
+$ gh api repos/khoapham/bitman/contents --jq .[].name
+BitMan_tutorial_v02.pdf
+README.md
+bitman.exe
+bitman.h
+bitman.o
+bitman_linux
+bitman_linux.so
+devices.h
+libbitman.a
+
+$ git log (clone depth 1)
+Khoa Pham Fri Mar 27 11:27:33 2020 +0000 Update the executable binaries for BitMan on Linux
+$ strings -a bitman_linux | grep -i -E "xcu|vu3|u50|vu9|ultrascale" (device strings)
+found a Kintex Ultrascale device
+found a Zynq Ultrascale+ device
+Kintex Ultrascale
+XCVU9P
+Zynq Ultrascale+
+(count of lines matching xcu50|vu35p|vu37p|u50:)
+0
+$ grep -n -i -E "crc|ecc|compress|mfw|multiple" bitman.h README.md
+$ grep -n -E "WritePartial|Z7|_ZU|_V6" bitman.h
+28:void change_LUT_content(int BufferIndex, int RscCl, int RscRw, int lut_pos, int lut_value_h, int lut_value_l);
+29:void changeLutValueBit(int BufferIndex, int RscCl, int RscRw, int lut_pos, int bit_pos, int Bit);
+45:int WritePartialBitstream(char *PartialBitstreamFileName);
+46:int WritePartialBitstream_Z7(char *PartialBitstreamFileName);
+47:int WritePartialBitstream_ZU(char *PartialBitstreamFileName);
+48:int WritePartialBitstream_V6(char *PartialBitstreamFileName);
+
+listing of the DATE 2017 page: no code link (WebFetch 1 Nov 2026)
