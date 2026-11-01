@@ -1,0 +1,30 @@
+`timescale 1ns/1ps
+// AXI-stream wrapper around the LUTRAM `top` of model @MODEL@ (gen_lutram.py, P=1). Same structure as hw/kan_axis.v (free-running core of latency D,
+// credit-limited output FIFO) plus a table-write stream s_wr_axis: one 128-bit beat = one table entry, always accepted (tready = 1).
+// beat: [15:0] entry address, [31:16] table (neuron) select, [47:32] entry data, rest ignored. Beats are written to the RAMs on the cycle they are valid.
+module rtw_axis #(parameter D = @D@) (
+  input          ap_clk, input ap_rst_n,
+  input  [127:0] s_axis_tdata, input s_axis_tvalid, output s_axis_tready,
+  input  [127:0] s_wr_axis_tdata, input s_wr_axis_tvalid, output s_wr_axis_tready,
+  output [31:0]  m_axis_tdata, output m_axis_tvalid, input m_axis_tready);
+  reg  [@NIN@-1:0] din;
+  wire [@NOUT@-1:0] dout;
+  assign s_wr_axis_tready = 1'b1;
+  top dut (.clk(ap_clk), .din(din), .dout(dout), .wr_en(s_wr_axis_tvalid),
+           .wr_sel(s_wr_axis_tdata[16 +: @SW@]), .wr_addr(s_wr_axis_tdata[0 +: @AW@]), .wr_data(s_wr_axis_tdata[32 +: @DW@]));
+  reg [D:0] vp;                         // vp[k]: din accepted k+1 edges ago was valid
+  reg [@NOUT@-1:0] mem [0:63];
+  reg [6:0] wp, rp, occ;                // occ = accepted - popped (in flight + queued)
+  wire acc = s_axis_tvalid & s_axis_tready, pop = m_axis_tvalid & m_axis_tready;
+  assign s_axis_tready = occ < 7'd40;
+  assign m_axis_tvalid = wp != rp;
+  assign m_axis_tdata  = {@PAD@'b0, mem[rp[5:0]]};
+  always @(posedge ap_clk) begin
+    din <= s_axis_tdata[@NIN@-1:0];
+    vp  <= {vp[D-1:0], acc};
+    if (vp[D]) begin mem[wp[5:0]] <= dout; wp <= wp + 1; end
+    if (pop) rp <= rp + 1;
+    occ <= occ + acc - pop;
+    if (!ap_rst_n) begin vp <= 0; wp <= 0; rp <= 0; occ <= 0; end
+  end
+endmodule
