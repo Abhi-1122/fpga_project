@@ -1,0 +1,2 @@
+SIM pa_funcsim.v vs exp.hex: RESULT compared=10000 mismatches=0 
+SIM pa_funcsim.v vs exp_tmpl.hex: RESULT compared=10000 mismatches=9999 MISMATCH vec=4 got=20f011ab want=2d81b05f MISMATCH vec=3 got=39ba0083 want=20b1fa9f MISMATCH vec=2 got=16820ec0 want=2081f7e0 

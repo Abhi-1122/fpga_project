@@ -1,0 +1,22 @@
+{
+ "name": "poly_w8",
+ "fam": "poly",
+ "seed": 1,
+ "epochs": 30,
+ "best_epoch": 24,
+ "val_acc_float": 0.6641867160797119,
+ "val_acc_int": 0.6641867469879518,
+ "test_acc_int": 0.6585542168674698,
+ "float_int_agreement_val": 1.0,
+ "train_seconds": 226.81265330314636,
+ "F": 4,
+ "beta": 2,
+ "hidden": [
+  64,
+  32
+ ],
+ "obits": 4,
+ "deg": 2,
+ "N": null,
+ "width": 8
+}

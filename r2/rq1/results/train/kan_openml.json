@@ -1,0 +1,8 @@
+{
+ "name": "kan_openml",
+ "fam": "kanele",
+ "width": "6/7",
+ "val_acc_int": 0.7618222891566265,
+ "test_acc_int": 0.759487951807229,
+ "note": "pretrained KANELE checkpoint (checkpoint records 75.96%; paper 76.0%). Integer golden from the generated mem tables; the input quantiser was ported to numpy (brevitas is not installed) and gives 126,075 correct of 166,000 test jets, 20 fewer than the checkpoint's recorded accuracy. KANELE's train_quant.py evaluates on the test split, so this checkpoint is not a clean held-out number."
+}

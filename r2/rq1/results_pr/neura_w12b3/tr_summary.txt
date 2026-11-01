@@ -1,0 +1,9 @@
+TIMING synth 357914 ms
+TEMPLATE_LUT6_CELLS 0
+TIMING opt 12262 ms
+TIMING place 120105 ms
+TIMING route 30296 ms
+TIMING phys_opt 2408 ms
+TIMING total_synth_to_phys_opt 530722 ms (cumulative)
+ROUTE routable=6065 fully_routed=6065 unrouted=0 errors=0
+WNS 0.501

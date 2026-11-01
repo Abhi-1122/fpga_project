@@ -1,0 +1,22 @@
+{
+ "name": "poly_w10",
+ "fam": "poly",
+ "seed": 1,
+ "epochs": 30,
+ "best_epoch": 21,
+ "val_acc_float": 0.6709488034248352,
+ "val_acc_int": 0.6709487951807229,
+ "test_acc_int": 0.6660481927710843,
+ "float_int_agreement_val": 1.0,
+ "train_seconds": 247.90512943267822,
+ "F": 5,
+ "beta": 2,
+ "hidden": [
+  64,
+  32
+ ],
+ "obits": 4,
+ "deg": 2,
+ "N": null,
+ "width": 10
+}

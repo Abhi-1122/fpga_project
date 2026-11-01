@@ -1,0 +1,22 @@
+{
+ "name": "neura_w8",
+ "fam": "neura",
+ "seed": 1,
+ "epochs": 30,
+ "best_epoch": 19,
+ "val_acc_float": 0.6668825149536133,
+ "val_acc_int": 0.6668825301204819,
+ "test_acc_int": 0.6627951807228916,
+ "float_int_agreement_val": 1.0,
+ "train_seconds": 406.9570155143738,
+ "F": 4,
+ "beta": 2,
+ "hidden": [
+  64,
+  32
+ ],
+ "obits": 4,
+ "deg": 2,
+ "N": 8,
+ "width": 8
+}

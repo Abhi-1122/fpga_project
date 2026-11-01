@@ -1,0 +1,6 @@
+{
+ "name": "kan_cernbox",
+ "fam": "kanele",
+ "width": 8,
+ "note": "accuracy not evaluated: CERNBox JSC variant is a different dataset (not obtained)"
+}
