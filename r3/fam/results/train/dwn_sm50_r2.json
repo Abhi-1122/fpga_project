@@ -1,0 +1,17 @@
+{
+ "name": "dwn_sm50_r2",
+ "arch": "dwn",
+ "data": "r2",
+ "z": 200,
+ "layers": 50,
+ "tau": 3.333333,
+ "seed": 1,
+ "epochs": 32,
+ "bs": 100,
+ "best_epoch": 10,
+ "val_acc_float": 0.7438253164291382,
+ "val_acc_int": 0.7438253012048193,
+ "float_int_agreement_val": 1.0,
+ "test_acc_int": 0.7400602409638555,
+ "train_seconds": 2268.1172330379486
+}

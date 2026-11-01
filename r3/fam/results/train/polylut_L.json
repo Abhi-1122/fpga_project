@@ -1,0 +1,31 @@
+{
+ "name": "polylut_L",
+ "arch": "polylut_L",
+ "data": "r2",
+ "src_sha256": "c090c97a50471b04b3534909ca7e207525841554b0022b682e127f21707c7bd4",
+ "kind": "poly",
+ "hidden": [
+  256,
+  128,
+  64
+ ],
+ "bits_in": 3,
+ "bits_hid": 3,
+ "bits_out": 4,
+ "fan": 4,
+ "deg": 6,
+ "epochs": 1000,
+ "lr": 0.001,
+ "wd": 0.0,
+ "seed": 1697,
+ "bs": 1024,
+ "wiring_seed": 11,
+ "best_epoch": 776,
+ "val_acc_float32_fast": 0.7460692524909973,
+ "val_acc_int": 0.7460692771084337,
+ "val_acc_float64": 0.7460692771084337,
+ "float_int_agreement_val": 1.0,
+ "test_acc_int": 0.7422469879518072,
+ "out_scale_weight": 1.5697113275527954,
+ "train_seconds": 7058.908754825592
+}

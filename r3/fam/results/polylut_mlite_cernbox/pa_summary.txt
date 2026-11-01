@@ -1,0 +1,11 @@
+TIMING open_checkpoint 23355 ms
+WNS_BEFORE_PATCH 0.634
+TIMING index_cells 241 ms
+PATCH_CELLS 12672  indexed_LUT6 13464
+TIMING patch_set_INIT 2611 ms
+ROUTE routable=4649 fully_routed=4649 unrouted=0 errors=0
+WNS 0.634
+TIMING check_route_and_timing 1786 ms
+READBACK cells=12672 mismatches=0
+LOCK_PINS still set on 12672 / 12672 cells
+TIMING write_funcsim 475 ms

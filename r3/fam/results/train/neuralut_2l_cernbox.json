@@ -1,0 +1,28 @@
+{
+ "name": "neuralut_2l_cernbox",
+ "arch": "neuralut_2l",
+ "data": "cernbox",
+ "src_sha256": null,
+ "kind": "neura",
+ "hidden": [
+  32
+ ],
+ "bits_in": 4,
+ "bits_hid": 4,
+ "bits_out": 4,
+ "fan": 3,
+ "N": 8,
+ "epochs": 1000,
+ "lr": 0.001,
+ "wd": 0.0,
+ "seed": 8766,
+ "bs": 1024,
+ "best_epoch": 527,
+ "val_acc_float32_fast": 0.722613513469696,
+ "val_acc_int": 0.7226134981759221,
+ "val_acc_float64": 0.7226134981759221,
+ "float_int_agreement_val": 1.0,
+ "test_acc_int": 0.7190188587468712,
+ "out_scale_weight": 1.7729568481445312,
+ "train_seconds": 5358.747185945511
+}
