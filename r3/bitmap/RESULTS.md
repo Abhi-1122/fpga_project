@@ -225,6 +225,18 @@ Vivado's V2 stream writes the 3 patched frames of column 68 (minors 5, 6, 7, con
 
 **Why Vivado does this: not found** (about 40 minutes spent, limit 2 h). Observations: frames whose word 0 low half is `FFFF` do merge elsewhere (3 contents in the t3 template are shared by several frames); equal-content frames are often written as several groups in the template (for example all-zero frames at column 0/122/222, minors 5 and 7, and at columns 74/240, minor 4 are separate groups), so equal content alone is not Vivado's grouping criterion; the R2 FFFF rule may be a proxy for another property (candidates: column or minor of the frame). A web search of UG570 and prjuray found no statement on when frames may share a multi-frame write (search of the prjuray repository for MFWR: no hits). Not tested with further Vivado runs.
 
+## 9a. Card runs of L and of the inverted FFFF rule (main session, 1 Nov 2026, 23:02 to 23:04 IST)
+
+Each run: `fpga-submit --check`, then one submission from the folder under `~/lutnn_r3/bitmap/card/`. The host loads `design.xclbin`, runs 65,536 vectors and compares the output with both expected files. The gate reported health ok after each run.
+
+| Folder | design.xclbin | xclbin load ms | kernel median ms | mismatches vs own expected | mismatches vs other expected | Result |
+|---|---|---|---|---|---|---|
+| `L_brand` | L template, Brand contents | 3,678.7 | 0.269 | 0 (`expected_Brand.bin`) | 65,536 (`expected_A.bin`) | PASS |
+| `L_trained` | L template patched by `bitpatch.py` to Track F's trained L | 3,587.3 | 0.330 | 0 (`expected_T.bin`) | 65,536 (`expected_Brand.bin`) | PASS |
+| `ffff_inv` | t3 V2 written with the FFFF rule inverted | 3,577.3 | 0.330 | 0 (`expected_V2.bin`) | 65,528 (`expected_Brand.bin`) | PASS |
+
+`L_random_A` and `swap_diff_viv` were not submitted.
+
 ## 9. Deviations, failures and open points
 
 * The L template contents are `random_like(seed 1101)`, not the R2 `mk_model.py` seed 7 (section 2).
@@ -281,3 +293,6 @@ Cluster scripts are in `hw/`-style copies listed in this directory (`learn.sh`, 
 | Card folder contents, hashes | `results/card_sha256.txt`, `results/card_expect/` |
 | `.ll` file lacks LUT-as-logic INIT bits | session check of `dl_t3/T0.ll` (grep of frame `0x00042201`: 0 lines); file deleted |
 | No `fpga-submit` call | this report; no command of the session used it |
+| L template (Brand) on the card: 0 mismatches of 65,536 | `results/card/fpga-results-20261101-230210-338bf31c8cdddea63a1215badb3dc098/meta/stdout.txt` |
+| bitpatch.py trained L on the card: 0 mismatches of 65,536 | `results/card/fpga-results-20261101-230310-2be51888461131222c7af131b11605d3/meta/stdout.txt` |
+| inverted-FFFF-rule t3 V2 on the card: 0 mismatches of 65,536 | `results/card/fpga-results-20261101-230408-37548a8c8acd4b930c5f77b3bdd8dc3e/meta/stdout.txt` |
