@@ -1,0 +1,15 @@
+xclbin_load_ms 3798.09
+samples 65536
+write_A_entries 77824
+write_B_entries 77824
+write_A_sync_ms 0.534055
+write_A_stream_ms 3.77094
+write_B_sync_ms 0.43938
+write_B_stream_ms 0.340527
+run_A_ms 0.404712
+run_B_ms 0.348619
+mismatches_A 0
+mismatches_B 0
+control_A_output_vs_expected_B 65536
+control_B_output_vs_expected_A 65536
+pass 1

@@ -1,0 +1,5 @@
+model,kind,L_lut,L_lut_mem,L_table_bits,lut_per_kbit,max_table_bits,max_vs_L,binding_resource,avail_lut,avail_lut_mem
+poly_w10,template (LUT6 INIT),2754,0,165888,16.6,52505901,316.51,CLB LUTs,871680,403200
+poly_w10,LUTRAM RAM64M8 (primary),3516,2976,165888,21.2,22475148,135.48,LUT as Memory,871680,403200
+poly_w10,LUTRAM inferred (dual-port RAMD64E),5780,5184,165888,34.84,12902400,77.78,LUT as Memory,871680,403200
+poly_w10,CFGLUT5 (SRLC32E),5508,5184,165888,33.2,12902400,77.78,LUT as Memory,871680,403200
