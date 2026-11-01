@@ -1,0 +1,10 @@
+selftest 1 OK: empty patch reproduces the template byte for byte (30706688 bytes)
+selftest 1b OK: read-back check of the empty patch passed (77256 frames decoded, 6 CRC checks)
+selftest 1c OK: a one-bit corruption with consistent header is rejected (words outside frame data and CRC checks differ from the template (same length))
+selftest 1d OK: output of one patch is rejected against another patch (section 2: 1 frames changed that the patch does not touch, first rank 1993)
+selftest 1e OK: a stream with consistent CRCs but a wrong ECC field is rejected (section 2 rank 1993: frame differs from template + mapped INIT bits)
+selftest 2.1 OK: t_0_3_5_b3_l0 bit 8 -> 1 physical bit(s) (frame (2,1469) bit 189); 7 ECC bits and 1 CRC word(s) changed; 6 CRC checks verified from scratch; read-back check passed (77256 frames decoded, 1 touched frames compared)
+selftest 2.2 OK: t_0_6_7_b2_l1 bit 15 -> 1 physical bit(s) (frame (2,920) bit 636); 9 ECC bits and 1 CRC word(s) changed; 6 CRC checks verified from scratch; read-back check passed (77256 frames decoded, 1 touched frames compared)
+selftest 2.3 OK: t_1_0_2_b2_l2 bit 57 -> 1 physical bit(s) (frame (2,2907) bit 2049); 5 ECC bits and 1 CRC word(s) changed; 6 CRC checks verified from scratch; read-back check passed (77256 frames decoded, 1 touched frames compared)
+selftest 2.4 OK: t_1_1_1_b1_l2 bit 0 -> 2 physical bit(s) (frame (1,41) bit 2399 and its copy); 18 ECC bits and 2 CRC word(s) changed; 6 CRC checks verified from scratch; read-back check passed (77256 frames decoded, 2 touched frames compared)
+SELFTEST PASSED

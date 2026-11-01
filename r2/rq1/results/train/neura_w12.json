@@ -1,0 +1,22 @@
+{
+ "name": "neura_w12",
+ "fam": "neura",
+ "seed": 1,
+ "epochs": 30,
+ "best_epoch": 22,
+ "val_acc_float": 0.6735542416572571,
+ "val_acc_int": 0.6735542168674699,
+ "test_acc_int": 0.6693012048192771,
+ "float_int_agreement_val": 1.0,
+ "train_seconds": 262.87602043151855,
+ "F": 6,
+ "beta": 2,
+ "hidden": [
+  64,
+  32
+ ],
+ "obits": 4,
+ "deg": 2,
+ "N": 8,
+ "width": 12
+}

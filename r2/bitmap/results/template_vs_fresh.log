@@ -1,0 +1,11 @@
+fresh Vivado write of the unpatched DCP (learning session T0) versus the BITSTREAM section of the v++ xclbin
+--- t3
+golden t3/T0.bit: 30488512 bytes, candidate tmpl_t3.bit: 30488512 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'21:08:04\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+--- cbt1
+golden cb/T0.bit: 30706688 bytes, candidate tmpl_cbt1.bit: 30706688 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'21:09:12\x00' vs b'21:06:30\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)

@@ -1,0 +1,1 @@
+RESULT: FAIL load=3577.4 ms kernel_median=0.265 ms n=65536 mismatches[expected_A.bin]=65531 mismatches[expected_Brand.bin]=0

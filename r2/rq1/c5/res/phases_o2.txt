@@ -1,0 +1,21 @@
+## impl_1/runme.log
+link_design: Time (s): cpu = 00:07:35 ; elapsed = 00:05:10 . Memory (MB): peak = 7382.242 ; gain = 5630.840 ; free physical = 52208 ; free virtual = 382838
+report_accelerator_utilization: Time (s): cpu = 00:00:09 ; elapsed = 00:00:09 . Memory (MB): peak = 7382.242 ; gain = 0.000 ; free physical = 52221 ; free virtual = 382852
+report_utilization: Time (s): cpu = 00:00:15 ; elapsed = 00:00:15 . Memory (MB): peak = 7382.242 ; gain = 0.000 ; free physical = 52214 ; free virtual = 382844
+opt_design: Time (s): cpu = 00:02:51 ; elapsed = 00:01:30 . Memory (MB): peak = 8049.012 ; gain = 666.770 ; free physical = 51427 ; free virtual = 382060
+place_design: Time (s): cpu = 00:48:53 ; elapsed = 00:17:41 . Memory (MB): peak = 10666.398 ; gain = 2617.387 ; free physical = 47640 ; free virtual = 378313
+report_accelerator_utilization: Time (s): cpu = 00:00:10 ; elapsed = 00:00:11 . Memory (MB): peak = 10666.398 ; gain = 0.000 ; free physical = 47634 ; free virtual = 378309
+report_utilization: Time (s): cpu = 00:00:27 ; elapsed = 00:00:28 . Memory (MB): peak = 10666.398 ; gain = 0.000 ; free physical = 47599 ; free virtual = 378273
+report_utilization: Time (s): cpu = 00:00:18 ; elapsed = 00:00:18 . Memory (MB): peak = 10666.398 ; gain = 0.000 ; free physical = 47518 ; free virtual = 378193
+phys_opt_design: Time (s): cpu = 00:02:55 ; elapsed = 00:00:36 . Memory (MB): peak = 10666.398 ; gain = 0.000 ; free physical = 47546 ; free virtual = 378222
+route_design: Time (s): cpu = 00:27:15 ; elapsed = 00:07:40 . Memory (MB): peak = 10800.977 ; gain = 134.578 ; free physical = 45758 ; free virtual = 376570
+report_timing_summary: Time (s): cpu = 00:01:12 ; elapsed = 00:00:18 . Memory (MB): peak = 10800.977 ; gain = 0.000 ; free physical = 45640 ; free virtual = 376481
+report_accelerator_utilization: Time (s): cpu = 00:00:12 ; elapsed = 00:00:13 . Memory (MB): peak = 10800.977 ; gain = 0.000 ; free physical = 45701 ; free virtual = 376543
+report_utilization: Time (s): cpu = 00:00:28 ; elapsed = 00:00:28 . Memory (MB): peak = 10800.977 ; gain = 0.000 ; free physical = 46113 ; free virtual = 376955
+report_utilization: Time (s): cpu = 00:00:18 ; elapsed = 00:00:18 . Memory (MB): peak = 10800.977 ; gain = 0.000 ; free physical = 46083 ; free virtual = 376925
+report_power: Time (s): cpu = 00:01:43 ; elapsed = 00:00:38 . Memory (MB): peak = 10860.164 ; gain = 59.188 ; free physical = 45985 ; free virtual = 376828
+report_timing_summary: Time (s): cpu = 00:00:39 ; elapsed = 00:00:11 . Memory (MB): peak = 10860.164 ; gain = 0.000 ; free physical = 45829 ; free virtual = 376794
+write_bitstream: Time (s): cpu = 00:17:13 ; elapsed = 00:06:25 . Memory (MB): peak = 12744.164 ; gain = 1884.000 ; free physical = 55076 ; free virtual = 386191
+## kernel synth (ulp_kan_axis_1_0_synth_1)
+Command: synth_design -top ulp_kan_axis_1_0 -part xcu50-fsvh2104-2-e -incremental_mode off -mode out_of_context
+synth_design: Time (s): cpu = 00:00:46 ; elapsed = 00:00:47 . Memory (MB): peak = 4022.500 ; gain = 2382.461 ; free physical = 57569 ; free virtual = 388091

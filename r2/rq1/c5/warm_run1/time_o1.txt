@@ -1,0 +1,5 @@
+NODE node06.local
+JOB 114028
+START 1793481748 Sun Nov 1 02:52:28 IST 2026
+UPTIME_START 02:52:28 up 184 days, 7:56, 7 users, load average: 2.86, 4.06, 3.94
+SINFO_NODE

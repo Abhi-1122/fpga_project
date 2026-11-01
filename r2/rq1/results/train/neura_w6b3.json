@@ -1,0 +1,22 @@
+{
+ "name": "neura_w6b3",
+ "fam": "neura",
+ "seed": 1,
+ "epochs": 30,
+ "best_epoch": 25,
+ "val_acc_float": 0.6803614497184753,
+ "val_acc_int": 0.6803614457831325,
+ "test_acc_int": 0.6774397590361446,
+ "float_int_agreement_val": 1.0,
+ "train_seconds": 260.4041872024536,
+ "F": 2,
+ "beta": 3,
+ "hidden": [
+  64,
+  32
+ ],
+ "obits": 4,
+ "deg": 2,
+ "N": 8,
+ "width": 6
+}

@@ -1,0 +1,66 @@
+== tmpl_t3.bit
+size 30488512 bytes; header 196 bytes; payload 30488316 bytes (header field e = 30488316)
+header a: b'level0_wrapper;UniqueID=ff91103f;ParentID=10e7cc18;UserID=0XFFFFFFFF;PARTIAL=TRUE;COMPRESS=TRUE;Version=2025.1;SW_CRC=17ccf043\x00'
+header b: b'xcu50-fsvh2104-2-e\x00'
+header c: b'2026/10/26\x00'
+header d: b'21:10:44\x00'
+first sync word aa995566 at payload byte 80
+section 0 ends (DESYNC) at payload word 79474: CMD=DESYNC x1, CMD=MFW x29, CMD=NULL x30, CMD=RCRC x1, CMD=WCFG x326, CRC x1, CTL0 x1, CTL1 x2, FAR x1184, FDRI x326, IDCODE x1, MASK x3, MFWR x857
+section 1 ends (DESYNC) at payload word 117192: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+section 2 ends (DESYNC) at payload word 117536: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1, CMD=SHUTDOWN x1, COR0 x1
+section 3 ends (DESYNC) at payload word 230829: CMD=AGHIGH x1, CMD=DESYNC x1, CMD=MFW x65, CMD=NULL x66, CMD=RCRC x1, CMD=SHUTDOWN x1, CMD=WCFG x128, CRC x2, CTL0 x1, CTL1 x2, FAR x686, FDRI x137, IDCODE x1, MASK x3, MFWR x557
+section 4 ends (DESYNC) at payload word 283115: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+section 5 ends (DESYNC) at payload word 4716709: CMD=6 x1, CMD=DESYNC x1, CMD=GRESTORE x1, CMD=LFRM x1, CMD=MFW x1262, CMD=NULL x1263, CMD=RCRC x1, CMD=SHUTDOWN x1, CMD=START x1, CMD=WCFG x2770, COR0 x1, CRC x2, CTL0 x3, CTL1 x2, FAR x42639, FDRI x3066, IDCODE x1, MASK x5, MFWR x39868
+section 6 ends (DESYNC) at payload word 7495401: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+section 7 ends (DESYNC) at payload word 7579297: CMD=DESYNC x1, CMD=MFW x41, CMD=NULL x42, CMD=RCRC x1, CMD=WCFG x349, CRC x1, CTL0 x1, CTL1 x2, FAR x1196, FDRI x349, IDCODE x1, MASK x3, MFWR x846
+section 8 ends (DESYNC) at payload word 7622073: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+CRC check at payload word 79472: stored 8ec4d575 recomputed 8ec4d575 OK
+CRC check at payload word 117724: stored fea62b46 recomputed fea62b46 OK
+CRC check at payload word 230827: stored 514b9d6c recomputed 514b9d6c OK
+CRC check at payload word 283287: stored 571847e0 recomputed 571847e0 OK
+CRC check at payload word 4716707: stored 1ada3af5 recomputed 1ada3af5 OK
+CRC check at payload word 7579295: stored 049c94c4 recomputed 049c94c4 OK
+== xA_t3.bit
+size 30488636 bytes; header 196 bytes; payload 30488440 bytes (header field e = 30488440)
+header a: b'level0_wrapper;UniqueID=ff91103f;ParentID=10e7cc18;UserID=0XFFFFFFFF;PARTIAL=TRUE;COMPRESS=TRUE;Version=2025.1;SW_CRC=9067921c\x00'
+header b: b'xcu50-fsvh2104-2-e\x00'
+header c: b'2026/10/26\x00'
+header d: b'21:23:23\x00'
+first sync word aa995566 at payload byte 80
+section 0 ends (DESYNC) at payload word 79474: CMD=DESYNC x1, CMD=MFW x29, CMD=NULL x30, CMD=RCRC x1, CMD=WCFG x326, CRC x1, CTL0 x1, CTL1 x2, FAR x1184, FDRI x326, IDCODE x1, MASK x3, MFWR x857
+section 1 ends (DESYNC) at payload word 117192: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+section 2 ends (DESYNC) at payload word 117536: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1, CMD=SHUTDOWN x1, COR0 x1
+section 3 ends (DESYNC) at payload word 230829: CMD=AGHIGH x1, CMD=DESYNC x1, CMD=MFW x65, CMD=NULL x66, CMD=RCRC x1, CMD=SHUTDOWN x1, CMD=WCFG x128, CRC x2, CTL0 x1, CTL1 x2, FAR x686, FDRI x137, IDCODE x1, MASK x3, MFWR x557
+section 4 ends (DESYNC) at payload word 283115: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+section 5 ends (DESYNC) at payload word 4716740: CMD=6 x1, CMD=DESYNC x1, CMD=GRESTORE x1, CMD=LFRM x1, CMD=MFW x1263, CMD=NULL x1264, CMD=RCRC x1, CMD=SHUTDOWN x1, CMD=START x1, CMD=WCFG x2771, COR0 x1, CRC x2, CTL0 x3, CTL1 x2, FAR x42642, FDRI x3067, IDCODE x1, MASK x5, MFWR x39870
+section 6 ends (DESYNC) at payload word 7495432: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+section 7 ends (DESYNC) at payload word 7579328: CMD=DESYNC x1, CMD=MFW x41, CMD=NULL x42, CMD=RCRC x1, CMD=WCFG x349, CRC x1, CTL0 x1, CTL1 x2, FAR x1196, FDRI x349, IDCODE x1, MASK x3, MFWR x846
+section 8 ends (DESYNC) at payload word 7622104: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+CRC check at payload word 79472: stored 8ec4d575 recomputed 8ec4d575 OK
+CRC check at payload word 117724: stored fea62b46 recomputed fea62b46 OK
+CRC check at payload word 230827: stored 514b9d6c recomputed 514b9d6c OK
+CRC check at payload word 283287: stored 571847e0 recomputed 571847e0 OK
+CRC check at payload word 4716738: stored c62bfaf2 recomputed c62bfaf2 OK
+CRC check at payload word 7579326: stored 049c94c4 recomputed 049c94c4 OK
+== tmpl_cbt1.bit
+size 30706688 bytes; header 196 bytes; payload 30706492 bytes (header field e = 30706492)
+header a: b'level0_wrapper;UniqueID=2a48b983;ParentID=10e7cc18;UserID=0XFFFFFFFF;PARTIAL=TRUE;COMPRESS=TRUE;Version=2025.1;SW_CRC=43748fc7\x00'
+header b: b'xcu50-fsvh2104-2-e\x00'
+header c: b'2026/10/26\x00'
+header d: b'21:06:30\x00'
+first sync word aa995566 at payload byte 80
+section 0 ends (DESYNC) at payload word 83597: CMD=DESYNC x1, CMD=MFW x28, CMD=NULL x29, CMD=RCRC x1, CMD=WCFG x350, CRC x1, CTL0 x1, CTL1 x2, FAR x1183, FDRI x350, IDCODE x1, MASK x3, MFWR x832
+section 1 ends (DESYNC) at payload word 121487: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+section 2 ends (DESYNC) at payload word 121831: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1, CMD=SHUTDOWN x1, COR0 x1
+section 3 ends (DESYNC) at payload word 244804: CMD=AGHIGH x1, CMD=DESYNC x1, CMD=MFW x61, CMD=NULL x62, CMD=RCRC x1, CMD=SHUTDOWN x1, CMD=WCFG x132, CRC x2, CTL0 x1, CTL1 x2, FAR x649, FDRI x141, IDCODE x1, MASK x3, MFWR x516
+section 4 ends (DESYNC) at payload word 290774: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+section 5 ends (DESYNC) at payload word 4729253: CMD=6 x1, CMD=DESYNC x1, CMD=GRESTORE x1, CMD=LFRM x1, CMD=MFW x1242, CMD=NULL x1243, CMD=RCRC x1, CMD=SHUTDOWN x1, CMD=START x1, CMD=WCFG x2510, COR0 x1, CRC x2, CTL0 x3, CTL1 x2, FAR x41938, FDRI x2798, IDCODE x1, MASK x5, MFWR x39427
+section 6 ends (DESYNC) at payload word 7545650: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+section 7 ends (DESYNC) at payload word 7633669: CMD=DESYNC x1, CMD=MFW x40, CMD=NULL x41, CMD=RCRC x1, CMD=WCFG x373, CRC x1, CTL0 x1, CTL1 x2, FAR x1195, FDRI x373, IDCODE x1, MASK x3, MFWR x821
+section 8 ends (DESYNC) at payload word 7676617: BSPI x2, CMD=DESYNC x1, CMD=RCRC x1
+CRC check at payload word 83595: stored b1fe129d recomputed b1fe129d OK
+CRC check at payload word 122019: stored fea62b46 recomputed fea62b46 OK
+CRC check at payload word 244802: stored 8d0208ae recomputed 8d0208ae OK
+CRC check at payload word 290946: stored 571847e0 recomputed 571847e0 OK
+CRC check at payload word 4729251: stored c805dfe7 recomputed c805dfe7 OK
+CRC check at payload word 7633667: stored bea3c13c recomputed bea3c13c OK

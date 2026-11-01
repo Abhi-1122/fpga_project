@@ -1,0 +1,29 @@
+=== cbt1 -> A (patch file /home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_cernbox/patch_A.txt) bitpatch wall 2.33 s
+wrote /tmp/hold_cbt1_A.bit (30706688 bytes) SW_CRC c8671064 {'logical_flips': 173534, 'frames_touched': 600, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 600, 'frames': 77256, 'changed_region_bytes': None}}
+timing {'load': 0.356, 'flips': 0.076, 'frames_ecc': 0.204, 'layout_check': 0.512, 'write': 0.622, 'patch': 0.63, 'swcrc': 0.178, 'verify': 1.067, 'total': 2.247}
+golden ho_cb/A.bit: 30706688 bytes, candidate /tmp/hold_cbt1_A.bit: 30706688 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:43:51\x00' vs b'21:06:30\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+=== cbt1 -> Brand (patch file /home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_cernbox/patch_Brand.txt) bitpatch wall 1.61 s
+wrote /tmp/hold_cbt1_Brand.bit (30706688 bytes) SW_CRC 43748fc7 {'logical_flips': 0, 'frames_touched': 0, 'crc_segments_in_place': 0, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 0, 'frames': 77256, 'changed_region_bytes': None}}
+timing {'load': 0.372, 'flips': 0.001, 'frames_ecc': 0.001, 'layout_check': 0.001, 'write': 0.019, 'patch': 0.028, 'swcrc': 0.187, 'verify': 0.923, 'total': 1.526}
+golden ho_cb/Brand.bit: 30706688 bytes, candidate /tmp/hold_cbt1_Brand.bit: 30706688 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:49:40\x00' vs b'21:06:30\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+=== cbt1 -> Bpert (patch file /home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_cernbox/patch_Bpert.txt) bitpatch wall 2.43 s
+wrote /tmp/hold_cbt1_Bpert.bit (30706688 bytes) SW_CRC 8983de10 {'logical_flips': 173508, 'frames_touched': 600, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 600, 'frames': 77256, 'changed_region_bytes': None}}
+timing {'load': 0.383, 'flips': 0.084, 'frames_ecc': 0.229, 'layout_check': 0.561, 'write': 0.684, 'patch': 0.698, 'swcrc': 0.172, 'verify': 1.081, 'total': 2.349}
+golden ho_cb/Bpert.bit: 30706688 bytes, candidate /tmp/hold_cbt1_Bpert.bit: 30706688 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:55:31\x00' vs b'21:06:30\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+=== cbt1 -> H20 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/runs_cbt1/run_H20.txt) bitpatch wall 2.16 s
+wrote /tmp/hold_cbt1_H20.bit (30706688 bytes) SW_CRC f7b8544e {'logical_flips': 33730, 'frames_touched': 584, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 584, 'frames': 77256, 'changed_region_bytes': None}}
+timing {'load': 0.371, 'flips': 0.016, 'frames_ecc': 0.071, 'layout_check': 0.384, 'write': 0.498, 'patch': 0.511, 'swcrc': 0.178, 'verify': 0.976, 'total': 2.071}
+golden ho_cb/H20.bit: 30706688 bytes, candidate /tmp/hold_cbt1_H20.bit: 30706688 bytes
+header fields that differ: c: b'2026/11/01\x00' vs b'2026/10/26\x00', d: b'00:01:27\x00' vs b'21:06:30\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+HELD-OUT SUMMARY cbt1: 4 of 4 byte-identical

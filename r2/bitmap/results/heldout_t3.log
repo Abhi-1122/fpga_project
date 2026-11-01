@@ -1,0 +1,36 @@
+=== t3 -> A (patch file /home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_openml/patch_A.txt) bitpatch wall 2.29 s
+wrote /tmp/hold_t3_A.bit (30488636 bytes) SW_CRC 9067921c {'logical_flips': 25077, 'frames_touched': 180, 'crc_segments_in_place': 0, 'tokens': 2765, 'tokens_reused': 2758, 'body_words_delta': 31, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 180, 'frames': 77185, 'changed_region_bytes': (1566824, 6455460)}}
+timing {'load': 0.368, 'flips': 0.012, 'frames_ecc': 0.059, 'layout_check': 0.385, 'write': 0.717, 'patch': 0.721, 'swcrc': 0.126, 'verify': 0.961, 'total': 2.193}
+golden ho_t3/A.bit: 30488636 bytes, candidate /tmp/hold_t3_A.bit: 30488636 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'22:54:52\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+=== t3 -> Brand (patch file /home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_openml/patch_Brand.txt) bitpatch wall 1.54 s
+wrote /tmp/hold_t3_Brand.bit (30488512 bytes) SW_CRC 17ccf043 {'logical_flips': 0, 'frames_touched': 0, 'crc_segments_in_place': 0, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 0, 'frames': 77185, 'changed_region_bytes': None}}
+timing {'load': 0.348, 'flips': 0.0, 'frames_ecc': 0.0, 'layout_check': 0.0, 'write': 0.016, 'patch': 0.018, 'swcrc': 0.171, 'verify': 0.907, 'total': 1.461}
+golden ho_t3/Brand.bit: 30488512 bytes, candidate /tmp/hold_t3_Brand.bit: 30488512 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'22:59:28\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+=== t3 -> Bpert (patch file /home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_openml/patch_Bpert.txt) bitpatch wall 2.25 s
+wrote /tmp/hold_t3_Bpert.bit (30488636 bytes) SW_CRC 0546123a {'logical_flips': 25102, 'frames_touched': 180, 'crc_segments_in_place': 0, 'tokens': 2765, 'tokens_reused': 2758, 'body_words_delta': 31, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 180, 'frames': 77185, 'changed_region_bytes': (1566824, 6455460)}}
+timing {'load': 0.355, 'flips': 0.012, 'frames_ecc': 0.057, 'layout_check': 0.371, 'write': 0.701, 'patch': 0.71, 'swcrc': 0.125, 'verify': 0.959, 'total': 2.167}
+golden ho_t3/Bpert.bit: 30488636 bytes, candidate /tmp/hold_t3_Bpert.bit: 30488636 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:04:04\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+=== t3 -> Brand2 (patch file /home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_openml/patch_Brand2.txt) bitpatch wall 1.99 s
+wrote /tmp/hold_t3_Brand2.bit (30488512 bytes) SW_CRC 57bc4f7c {'logical_flips': 25018, 'frames_touched': 180, 'crc_segments_in_place': 1, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 180, 'frames': 77185, 'changed_region_bytes': None}}
+timing {'load': 0.358, 'flips': 0.011, 'frames_ecc': 0.056, 'layout_check': 0.372, 'write': 0.419, 'patch': 0.428, 'swcrc': 0.184, 'verify': 0.918, 'total': 1.904}
+golden ho_t3/Brand2.bit: 30488512 bytes, candidate /tmp/hold_t3_Brand2.bit: 30488512 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:08:41\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+=== t3 -> H20 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/runs_t3/run_H20.txt) bitpatch wall 2.27 s
+wrote /tmp/hold_t3_H20.bit (30487636 bytes) SW_CRC c3208bd2 {'logical_flips': 4488, 'frames_touched': 156, 'crc_segments_in_place': 0, 'tokens': 2764, 'tokens_reused': 2756, 'body_words_delta': -219, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 156, 'frames': 77185, 'changed_region_bytes': (1566824, 6788108)}}
+timing {'load': 0.362, 'flips': 0.002, 'frames_ecc': 0.035, 'layout_check': 0.36, 'write': 0.72, 'patch': 0.729, 'swcrc': 0.113, 'verify': 0.962, 'total': 2.184}
+golden ho_t3/H20.bit: 30487636 bytes, candidate /tmp/hold_t3_H20.bit: 30487636 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:13:19\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+HELD-OUT SUMMARY t3: 5 of 5 byte-identical

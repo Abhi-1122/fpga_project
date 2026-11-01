@@ -1,0 +1,5 @@
+map /home/abhishekg/Documents/FPGA_Proj/r2/bitmap/maps/t3.npz: 781 cells, 49984 logical INIT bits, 49984 mapped, 49984 distinct physical bits (0 logical bits have two physical copies; max logical bits per physical bit 1), 180 LUT frames
+/home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_openml/patch_A.txt: 781 cells named, 781 in map, 781 with all 64 bits mapped, 0 missing
+/home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_openml/patch_Brand.txt: 781 cells named, 781 in map, 781 with all 64 bits mapped, 0 missing
+/home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_openml/patch_Bpert.txt: 781 cells named, 781 in map, 781 with all 64 bits mapped, 0 missing
+/home/abhishekg/Documents/FPGA_Proj/r0/lutnn/gen_openml/patch_Brand2.txt: 781 cells named, 781 in map, 781 with all 64 bits mapped, 0 missing

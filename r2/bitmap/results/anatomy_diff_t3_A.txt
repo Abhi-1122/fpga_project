@@ -1,0 +1,11 @@
+files: tmpl_t3.bit 30488512 bytes, xA_t3.bit 30488636 bytes (byte-for-byte compare is meaningless when the layout shifts)
+header fields differing: ['a', 'd', 'e_len']
+   a: b'level0_wrapper;UniqueID=ff91103f;ParentID=10e7cc18;UserID=0XFFFFFFFF;PARTIAL=TRUE;COMPRESS=TRUE;Version=2025.1;SW_CRC=17ccf043\x00' -> b'level0_wrapper;UniqueID=ff91103f;ParentID=10e7cc18;UserID=0XFFFFFFFF;PARTIAL=TRUE;COMPRESS=TRUE;Version=2025.1;SW_CRC=9067921c\x00'
+   d: b'21:10:44\x00' -> b'21:23:23\x00'
+section 0: 1154 frames, identical
+section 1: 1461 frames, identical
+section 2: 73416 frames, 180 differ (literal->literal / literal->group kinds: {('L', 'L'): 178, ('L', 'M'): 2}); 25077 data bits, 4079 ECC bits flip
+   tokens (runs+groups): 3070 vs 3072; groups 1262 vs 1263
+section 3: 1154 frames, identical
+CRC check words: template ['0x8ec4d575', '0xfea62b46', '0x514b9d6c', '0x571847e0', '0x1ada3af5', '0x49c94c4']
+CRC check words: other    ['0x8ec4d575', '0xfea62b46', '0x514b9d6c', '0x571847e0', '0xc62bfaf2', '0x49c94c4']

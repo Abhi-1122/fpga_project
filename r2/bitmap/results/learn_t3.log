@@ -1,0 +1,6 @@
+training streams: ['C00', 'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C08', 'C09', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'O', 'Rnd3', 'S1', 'S50', 'S90', 'T0', 'Z']
+positions with code: 49984 rejected: 0 logical bits mapped: 49984 of 49984 with two physical copies: 0 cells with copies: 0 O-only positions (no code): 0
+ECC: positions 1472 columns determined by elimination 1472 inconsistent equations 0
+ECC: lane-sharing clashes 0 ; columns filled from another lane: 0 ; positions still unknown: 0
+ECC: verification on 15840 lane-fields of the training streams, mismatches: 0
+section 2 body tokens cached: 2764 ambiguous-region ranks: 32

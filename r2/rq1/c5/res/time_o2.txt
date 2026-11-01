@@ -1,0 +1,10 @@
+NODE node01.local
+JOB 114043
+START 1793492519 Sun Nov 1 05:51:59 IST 2026
+UPTIME_START 05:51:59 up 184 days, 10:57, 1 user, load average: 11.42, 13.94, 16.46
+SINFO_NODE
+END 0 1793495494 Sun Nov 1 06:41:34 IST 2026
+UPTIME_END 06:41:34 up 184 days, 11:46, 1 user, load average: 9.05, 11.21, 11.70
+-rw-r--r-- 1 cs2401.13 cs2401 30481850 Nov  1 06:41 kan_o2.xclbin
+2462c63cb0d0609a8e4bac23c3f8e24b  kan_o2.xclbin
+QUOTA after o2: 83M

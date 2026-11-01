@@ -1,0 +1,29 @@
+=== t3_valid -> V1 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/valid_t3/run_V1.txt) bitpatch wall 1.99 s
+wrote /tmp/hold_t3_valid_V1.bit (30488512 bytes) SW_CRC 62c7aa65 {'logical_flips': 7316, 'frames_touched': 152, 'crc_segments_in_place': 1, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 152, 'frames': 77185, 'changed_region_bytes': None}}
+timing {'load': 0.363, 'flips': 0.004, 'frames_ecc': 0.037, 'layout_check': 0.364, 'write': 0.409, 'patch': 0.418, 'swcrc': 0.187, 'verify': 0.917, 'total': 1.902}
+golden vh_t3/V1.bit: 30488512 bytes, candidate /tmp/hold_t3_valid_V1.bit: 30488512 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:25:30\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+=== t3_valid -> V2 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/valid_t3/run_V2.txt) bitpatch wall 2.29 s
+wrote /tmp/hold_t3_valid_V2.bit (30488344 bytes) SW_CRC e8ef6f15 {'logical_flips': 18515, 'frames_touched': 176, 'crc_segments_in_place': 0, 'tokens': 2765, 'tokens_reused': 2758, 'body_words_delta': -42, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 176, 'frames': 77185, 'changed_region_bytes': (1566824, 6454156)}}
+timing {'load': 0.367, 'flips': 0.009, 'frames_ecc': 0.052, 'layout_check': 0.375, 'write': 0.707, 'patch': 0.716, 'swcrc': 0.126, 'verify': 0.976, 'total': 2.201}
+golden vh_t3/V2.bit: 30488344 bytes, candidate /tmp/hold_t3_valid_V2.bit: 30488344 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:30:07\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+=== t3_valid -> V3 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/valid_t3/run_V3.txt) bitpatch wall 2.30 s
+wrote /tmp/hold_t3_valid_V3.bit (30488300 bytes) SW_CRC ae9a8e9f {'logical_flips': 24857, 'frames_touched': 180, 'crc_segments_in_place': 0, 'tokens': 2767, 'tokens_reused': 2758, 'body_words_delta': -53, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 180, 'frames': 77185, 'changed_region_bytes': (1566824, 6455644)}}
+timing {'load': 0.363, 'flips': 0.012, 'frames_ecc': 0.058, 'layout_check': 0.38, 'write': 0.712, 'patch': 0.721, 'swcrc': 0.128, 'verify': 0.984, 'total': 2.213}
+golden vh_t3/V3.bit: 30488300 bytes, candidate /tmp/hold_t3_valid_V3.bit: 30488300 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:34:45\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+=== t3_valid -> V4 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/valid_t3/run_V4.txt) bitpatch wall 2.15 s
+wrote /tmp/hold_t3_valid_V4.bit (30488636 bytes) SW_CRC 90bfaf22 {'logical_flips': 14061, 'frames_touched': 172, 'crc_segments_in_place': 0, 'tokens': 2765, 'tokens_reused': 2758, 'body_words_delta': 31, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 172, 'frames': 77185, 'changed_region_bytes': (1566824, 6455460)}}
+timing {'load': 0.341, 'flips': 0.006, 'frames_ecc': 0.042, 'layout_check': 0.35, 'write': 0.66, 'patch': 0.669, 'swcrc': 0.121, 'verify': 0.913, 'total': 2.059}
+golden vh_t3/V4.bit: 30488636 bytes, candidate /tmp/hold_t3_valid_V4.bit: 30488636 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:39:26\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+HELD-OUT SUMMARY t3_valid: 4 of 4 byte-identical

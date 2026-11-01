@@ -4,7 +4,7 @@ Date: 26 Oct 2026. Flow, scripts and gate rules as in `r0/hw/hw_checkpoint1.md`;
 
 ## Status in one paragraph
 
-All builds, golden simulations, patches and routed-design checks were completed. **The CERNBox card runs did not happen**: the course submission gate rejected every bundle (6 attempts, all with the CERNBox template xclbin) with a gate-side sandbox failure (`bwrap: Creating new namespace failed: nesting depth or /proc/sys/user/max_*_namespaces exceeded`, status `error:sandbox-setup` at the unpack stage, before the bundle contents are read; `fpga-submit --check` passed each time). The failure was identical from 21:14 to 22:31 IST. No card result for CERNBox (template or patched) is therefore claimed; the patched xclbin `kan_cbA.xclbin` is built and ready. Staff action or a later retry is needed. The 6 rejected result folders are in `results/gate_rejected/`.
+All builds, golden simulations, patches and routed-design checks were completed. The course submission gate rejected the first 6 CERNBox bundles on 26 Oct (gate-side sandbox failure, `bwrap: Creating new namespace failed: nesting depth or /proc/sys/user/max_*_namespaces exceeded`, status `error:sandbox-setup`; result folders in `results/gate_rejected/`). **After the gate was fixed, the CERNBox card runs passed on 31 Oct** (section B2a): the template card output matches Brand with 0 of 65,536 mismatches, and the patched xclbin (no recompile) matches model A with 0 of 65,536 mismatches.
 
 ## B1 Link times: template versus traditional, with node and load
 
@@ -54,6 +54,18 @@ Design: `gen_cernbox` template, 16 inputs x 8 bit = 128-bit data word, 5 outputs
 
 The WNS equals the v++ routed value in all builds, so the worst path lies outside the patched table LUTs.
 
+
+## B2a CERNBox card runs (31 Oct 2026)
+
+Run from `~/lutnn_r1/hw/cb` with `fpga-submit <xclbin> host --input in.bin --input expected_A.bin --input expected_Brand.bin -- design.xclbin expected_A.bin expected_Brand.bin` (`fpga-submit --check` passed first). The host prefixes `inputs/` itself, so the reference files are passed by bare name; the first 31 Oct submission passed `inputs/expected_A.bin`, and the host stopped with `cannot open inputs/inputs/expected_A.bin` (exit 3, before touching the kernel). The host exits 1 ("FAIL") whenever any reference file mismatches, which one of the two always does.
+
+| Run | xclbin (sha256 prefix) | mismatches vs A | mismatches vs Brand | xclbin load | kernel median | gate status |
+|---|---|---|---|---|---|---|
+| template | `kan_cbt1.xclbin` (f298345c) | 65,531 | **0** | 3,577 ms | 0.265 ms | exit 1 (expected, see above) |
+| patched to A, no recompile | `kan_cbA.xclbin` (749ce88b) | **0** | 65,531 | 3,582 ms | 0.311 ms | completed |
+
+n = 65,536 output words per run. 65,531 is the number of words in which A and Brand differ in simulation (`results/cbsim_*.log`), so both card runs match their own model on every word and differ from the other model exactly where the models differ. The gate log of the patched run records the template's xclbin UUID (`aefe7e11...`) as loaded before the run; the patched xclbin keeps that UUID, and the A-matching output shows the patched bitstream was loaded. Result folders: `results/card_cb/`.
+
 ## Patch path versus link, and scaling with model size
 
 | Design | Link wall time | Patch path | Ratio |
@@ -67,7 +79,7 @@ The WNS equals the v++ routed value in all builds, so the worst path lies outsid
 
 ## What failed, was skipped or is open
 
-- **Card runs for CERNBox not done** (gate failure above). Also not run on the card: the traditional design and the OpenML t3 builds (not requested; the OpenML patched xclbin `kan_t3A.xclbin` exists but was not submitted to keep within gate limits). Because the gate was unavailable, no kernel-time, load-time or mismatch counts exist for CERNBox.
+- CERNBox card runs passed on 31 Oct (B2a). Not run on the card: the traditional design and the OpenML t3 builds (not requested; the OpenML patched xclbin `kan_t3A.xclbin` exists but was not submitted to keep within gate limits). 
 - An attempt to substitute a post-route functional netlist simulation of the kernel cell (`write_verilog -cell`) was abandoned after 30 min: the simulation produced undriven upper bits and did not finish, and no conclusion was drawn from it. The evidence for the patched CERNBox design is therefore limited to the routed-design checks above (INIT readback, 0 unrouted, timing) plus the RTL golden and template simulations.
 - Submissions: 6 rejected attempts to the gate, all with the same unpack error (attempts 1 to 4 at 21:14, 21:25, 21:26 and 21:28, attempt 5 at 21:52, attempt 6 at 22:31 IST; attempts 3 and 4 followed the previous one after only about 1 min and added nothing). No attempt reached the card, so the card state was not touched. The error text is in `results/gate_rejected/*/meta/unpack.stderr`; it points to a namespace limit on the gate host, which could not be fixed from the user side.
 - Per-link time is a single sample with large contention effects (3 to 4 simultaneous builds on one node, load 14 to 46 at start). Repeating the template builds on an otherwise idle node would give cleaner link distributions.

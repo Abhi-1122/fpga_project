@@ -1,0 +1,8 @@
+xclbin_load_ms 3577.42
+kernel_ms_median 0.264962
+kernel_ms_min 0.262611
+samples 65536
+msamples_per_s 247.341
+mismatches_expected_A.bin 65531
+mismatches_expected_Brand.bin 0
+pass 0

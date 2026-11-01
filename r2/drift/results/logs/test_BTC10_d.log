@@ -1,0 +1,47 @@
+BTCUSDT10 rt_1d block 0/640
+BTCUSDT10 rt_1d block 32/640
+BTCUSDT10 rt_1d block 64/640
+BTCUSDT10 rt_1d block 96/640
+BTCUSDT10 rt_1d block 128/640
+BTCUSDT10 rt_1d block 160/640
+BTCUSDT10 rt_1d block 192/640
+BTCUSDT10 rt_1d block 224/640
+BTCUSDT10 rt_1d block 256/640
+BTCUSDT10 rt_1d block 288/640
+BTCUSDT10 rt_1d block 320/640
+BTCUSDT10 rt_1d block 352/640
+BTCUSDT10 rt_1d block 384/640
+BTCUSDT10 rt_1d block 416/640
+BTCUSDT10 rt_1d block 448/640
+BTCUSDT10 rt_1d block 480/640
+BTCUSDT10 rt_1d block 512/640
+BTCUSDT10 rt_1d block 544/640
+BTCUSDT10 rt_1d block 576/640
+BTCUSDT10 rt_1d block 608/640
+{'sym': 'BTCUSDT', 'task': 10, 'split': 'test', 'policy': 'rt_1d', 'cfg': '{"W": 1209600, "kind": "rt", "lr": 0.002, "steps": 4000}', 'mcc': np.float64(0.2793285201287537), 'acc': np.float64(0.5241004131587238), 'secs': 12827.346560955048, 'train_loss': 0.9512476325035095, 'live_loss': 0.9537431001663208}
+Traceback (most recent call last):
+  File "/home/abhishekg/Documents/FPGA_Proj/r2/drift/walk.py", line 231, in <module>
+    if base.startswith("ft"): cfgs[0]["steps"] = FT_STEPS[base[3:]]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abhishekg/Documents/FPGA_Proj/r2/drift/walk.py", line 129, in run_named
+    t = time.time()
+                    
+  File "/home/abhishekg/Documents/FPGA_Proj/r2/drift/walk.py", line 94, in oracle
+    m.reinit() if init is None else m.load_state_dict(init); S[BS_RT].run(cfg["steps"], cfg["lr"], tr)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abhishekg/.local/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abhishekg/Documents/FPGA_Proj/r2/drift/lut.py", line 54, in predict
+    c = C[a:min(a + chunk, hi)].long()[None].expand(m.M, -1, -1); out.append(m(c))
+                                                                             ^^^^
+  File "/home/abhishekg/.local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abhishekg/.local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abhishekg/Documents/FPGA_Proj/r2/drift/lut.py", line 29, in forward
+    cc = c[mi, bi, s.in1[:, None, :, :]]                                   # [M,B,H1,FI]
+         ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 396.00 MiB. GPU 0 has a total capacity of 7.66 GiB of which 351.12 MiB is free. Process 4250 has 36.66 MiB memory in use. Including non-PyTorch memory, this process has 1.79 GiB memory in use. Process 52013 has 2.32 GiB memory in use. Process 53056 has 2.32 GiB memory in use. Process 59367 has 522.00 MiB memory in use. Of the allocated memory 1.56 GiB is allocated by PyTorch, with 43.77 MiB allocated in private pools (e.g., CUDA Graphs), and 27.00 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

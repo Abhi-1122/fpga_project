@@ -1,0 +1,1 @@
+{"bwrap": "built", "exit_code": 1, "limits_hit": [], "mode": "run", "peak_rss": 40460288, "signal": null, "status": "failed", "survivors": [], "teardown_clean": true, "wall_seconds": 4.067}
