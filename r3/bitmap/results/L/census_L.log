@@ -1,0 +1,2 @@
+CENSUS L: template 32987176 bytes, 77270 frames in the 4 frame sections; LUT-INIT frames 3504 (by section {1: 132, 2: 3372}), logical INIT bits 2920448
+CENSUS L patch A: INIT bits changed 1461001, frames changed 3504 of 3504 LUT-INIT frames (100.0%), runs 292, frame data 1303488 bytes, with run framing 1421456 bytes = 4.309% of the full file, 4.535% of all frames

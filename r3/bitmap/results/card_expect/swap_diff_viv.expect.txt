@@ -1,0 +1,2 @@
+Design: as swap_diff but the bitstream keeps the frame events of the unchanged frame sections (1.86 MB, structure closer to Vivado's own difference bitstream). Same risk and failed-load description as swap_diff; ask the user before submitting; submit swap_diff OR this one first, not both in one session.
+PASS: as swap_full. FAILED LOAD: as in swap_diff/expect.txt.

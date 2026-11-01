@@ -1,0 +1,4 @@
+Design: t3 with the contents V2 written with the FFFF rule inverted (a different multi-frame-write grouping, same frame contents; the frame image equals Vivado's, results/ffff_t3_V2.log). Host: r1 host (design.xclbin = this xclbin).
+Command: ./submit.sh
+PASS looks like:  RESULT: PASS load=~3500 ms kernel_median=~0.3 ms n=65536 mismatches[expected_V2.bin]=0 mismatches[expected_Brand.bin]=65528   exit 0
+FAIL: mismatches[expected_V2.bin] > 0 (exit 1) or "host error" exit 3.

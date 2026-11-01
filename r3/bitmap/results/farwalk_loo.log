@@ -1,0 +1,4 @@
+anchors 43905, columns with known size 422
+LUT frames of big section, t3: 180, {'walked': 167, 'exact': 13}
+LUT frames of big section, cbt1: 576, {'walked': 570, 'exact': 6}
+leave-one-out (seed 2, 8000 anchors): reproduced 7953, wrong 0, not certifiable 47

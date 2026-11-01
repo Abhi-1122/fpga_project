@@ -1,0 +1,10 @@
+NODE node01.local
+JOB 114394
+START 1793549165 Sun Nov 1 21:36:05 IST 2026
+UPTIME_START 21:36:05 up 185 days, 2:41, 1 user, load average: 17.36, 18.89, 27.00
+SINFO_NODE node01 mixed 17.43 58/6/0/64
+END 0 1793554154 Sun Nov 1 22:59:14 IST 2026
+UPTIME_END 22:59:14 up 185 days, 4:04, 1 user, load average: 12.92, 14.58, 14.78
+_x_Lt2/link/vivado/vpl/runme.log:LOCKPINS_SET 45632
+-rw-r--r-- 1 cs2401.13 cs2401 33061014 Nov  1 22:59 kan_Lt2.xclbin
+QUOTA after Lt2: 1.1G

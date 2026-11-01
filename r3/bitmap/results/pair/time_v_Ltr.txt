@@ -1,0 +1,23 @@
+	Command being timed: "v++ -l -t hw --platform xilinx_u50_gen3x16_xdma_5_202210_1 --config /home/cs2401.13/lutnn_r3/bitmap/hw/link.cfg -j 8 --vivado.prop run.impl_1.STEPS.OPT_DESIGN.TCL.PRE=/home/cs2401.13/lutnn_r3/bitmap/hw/lock.tcl --temp_dir _x_Ltr --save-temps -o kan_Ltr.xclbin /home/cs2401.13/lutnn_r1/hw/build/hls_mm2s/mm2s.xo /home/cs2401.13/lutnn_r1/hw/build/hls_s2mm/s2mm.xo /home/cs2401.13/lutnn_r3/bitmap/work/L_trained.xo"
+	User time (seconds): 78.18
+	System time (seconds): 21.57
+	Percent of CPU this job got: 1%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:29:04
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 290740
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2
+	Minor (reclaiming a frame) page faults: 522634
+	Voluntary context switches: 494273
+	Involuntary context switches: 819
+	Swaps: 0
+	File system inputs: 117384
+	File system outputs: 566832
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

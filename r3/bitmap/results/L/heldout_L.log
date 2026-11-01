@@ -1,0 +1,71 @@
+=== L -> HA (patch file patch_A.txt) bitpatch wall 3.43 s
+wrote /tmp/heldL_HA.bit (32987176 bytes) SW_CRC d577cb8e {'logical_flips': 1461001, 'frames_touched': 3504, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 3504, 'frames': 77270, 'changed_region_bytes': None}}
+timing {'load': 0.266, 'flips': 0.398, 'frames_ecc': 0.915, 'layout_check': 1.116, 'write': 1.441, 'patch': 1.466, 'swcrc': 0.105, 'verify': 1.539, 'total': 3.383}
+golden /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/Lheld/HA.bit: 32987176 bytes, candidate /tmp/heldL_HA.bit: 32987176 bytes
+header fields that differ: d: b'14:40:37\x00' vs b'14:25:36\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in d)
+=== L -> HB (patch file patch_HB.txt) bitpatch wall 3.47 s
+wrote /tmp/heldL_HB.bit (32987176 bytes) SW_CRC 2626033d {'logical_flips': 1459323, 'frames_touched': 3504, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 3504, 'frames': 77270, 'changed_region_bytes': None}}
+timing {'load': 0.269, 'flips': 0.409, 'frames_ecc': 0.936, 'layout_check': 1.138, 'write': 1.471, 'patch': 1.501, 'swcrc': 0.105, 'verify': 1.535, 'total': 3.418}
+golden /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/Lheld/HB.bit: 32987176 bytes, candidate /tmp/heldL_HB.bit: 32987176 bytes
+header fields that differ: d: b'14:47:40\x00' vs b'14:25:36\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in d)
+=== L -> HC (patch file patch_HC.txt) bitpatch wall 3.40 s
+wrote /tmp/heldL_HC.bit (32987176 bytes) SW_CRC c14c4c71 {'logical_flips': 1459547, 'frames_touched': 3504, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 3504, 'frames': 77270, 'changed_region_bytes': None}}
+timing {'load': 0.27, 'flips': 0.391, 'frames_ecc': 0.909, 'layout_check': 1.111, 'write': 1.436, 'patch': 1.465, 'swcrc': 0.106, 'verify': 1.505, 'total': 3.354}
+golden /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/Lheld/HC.bit: 32987176 bytes, candidate /tmp/heldL_HC.bit: 32987176 bytes
+header fields that differ: d: b'14:54:40\x00' vs b'14:25:36\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in d)
+=== L -> V1 (patch file patch_V1.txt) bitpatch wall 2.68 s
+wrote /tmp/heldL_V1.bit (32986840 bytes) SW_CRC 4d666740 {'logical_flips': 435369, 'frames_touched': 3444, 'crc_segments_in_place': 1, 'tokens': 2019, 'tokens_reused': 1946, 'body_words_delta': -84, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 3444, 'frames': 77270, 'changed_region_bytes': (1506436, 13378712)}}
+timing {'load': 0.267, 'flips': 0.128, 'frames_ecc': 0.313, 'layout_check': 0.516, 'write': 1.257, 'patch': 1.286, 'swcrc': 0.074, 'verify': 1.001, 'total': 2.637}
+golden /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/Lheld/V1.bit: 32986840 bytes, candidate /tmp/heldL_V1.bit: 32986840 bytes
+header fields that differ: d: b'15:01:34\x00' vs b'14:25:36\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in d)
+=== L -> V2 (patch file patch_V2.txt) bitpatch wall 3.45 s
+wrote /tmp/heldL_V2.bit (32984964 bytes) SW_CRC c1459255 {'logical_flips': 1093612, 'frames_touched': 3496, 'crc_segments_in_place': 1, 'tokens': 2023, 'tokens_reused': 1943, 'body_words_delta': -553, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 3496, 'frames': 77270, 'changed_region_bytes': (1506436, 13378712)}}
+timing {'load': 0.267, 'flips': 0.304, 'frames_ecc': 0.7, 'layout_check': 0.9, 'write': 1.64, 'patch': 1.669, 'swcrc': 0.065, 'verify': 1.383, 'total': 3.392}
+golden /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/Lheld/V2.bit: 32984964 bytes, candidate /tmp/heldL_V2.bit: 32984964 bytes
+header fields that differ: d: b'15:08:34\x00' vs b'14:25:36\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in d)
+=== L -> V3 (patch file patch_V3.txt) bitpatch wall 1.29 s
+Traceback (most recent call last):
+  File "/home/abhishekg/Documents/FPGA_Proj/r3/bitmap/../../r2/bitmap/bitpatch.py", line 389, in <module>
+    main()
+  File "/home/abhishekg/Documents/FPGA_Proj/r3/bitmap/../../r2/bitmap/bitpatch.py", line 370, in main
+    pl, rep = patch(tm, mp, read_patch(a.patch), T)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abhishekg/Documents/FPGA_Proj/r3/bitmap/../../r2/bitmap/bitpatch.py", line 157, in patch
+    simple_check(tm, sec, newc)
+  File "/home/abhishekg/Documents/FPGA_Proj/r3/bitmap/../../r2/bitmap/bitpatch.py", line 187, in simple_check
+    if t == zero or t in seen or t in allf: raise NotImplementedError('patched frame may change class in section %d' % sec)
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+NotImplementedError: patched frame may change class in section 1
+bitpatch FAILED
+=== L -> V4 (patch file patch_V4.txt) bitpatch wall 2.73 s
+wrote /tmp/heldL_V4.bit (32987176 bytes) SW_CRC d0f02219 {'logical_flips': 872627, 'frames_touched': 3484, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 3484, 'frames': 77270, 'changed_region_bytes': None}}
+timing {'load': 0.266, 'flips': 0.245, 'frames_ecc': 0.567, 'layout_check': 0.767, 'write': 1.087, 'patch': 1.116, 'swcrc': 0.105, 'verify': 1.183, 'total': 2.678}
+golden /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/Lheld/V4.bit: 32987176 bytes, candidate /tmp/heldL_V4.bit: 32987176 bytes
+header fields that differ: d: b'15:22:35\x00' vs b'14:25:36\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in d)
+=== L -> H20 (patch file patch_H20.txt) bitpatch wall 2.11 s
+wrote /tmp/heldL_H20.bit (32987176 bytes) SW_CRC d9df49bb {'logical_flips': 291312, 'frames_touched': 3416, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 3416, 'frames': 77270, 'changed_region_bytes': None}}
+timing {'load': 0.271, 'flips': 0.09, 'frames_ecc': 0.227, 'layout_check': 0.427, 'write': 0.754, 'patch': 0.783, 'swcrc': 0.105, 'verify': 0.882, 'total': 2.048}
+golden /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/Lheld/H20.bit: 32987176 bytes, candidate /tmp/heldL_H20.bit: 32987176 bytes
+header fields that differ: d: b'15:29:39\x00' vs b'14:25:36\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in d)
+=== L -> Brand (patch file patch_Brand.txt) bitpatch wall 1.04 s
+wrote /tmp/heldL_Brand.bit (32987176 bytes) SW_CRC 692d0173 {'logical_flips': 0, 'frames_touched': 0, 'crc_segments_in_place': 0, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 0, 'frames': 77270, 'changed_region_bytes': None}}
+timing {'load': 0.272, 'flips': 0.004, 'frames_ecc': 0.004, 'layout_check': 0.004, 'write': 0.015, 'patch': 0.037, 'swcrc': 0.105, 'verify': 0.57, 'total': 0.993}
+golden /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/Lheld/Brand.bit: 32987176 bytes, candidate /tmp/heldL_Brand.bit: 32987176 bytes
+header fields that differ: d: b'15:36:44\x00' vs b'14:25:36\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in d)
+HELD-OUT SUMMARY L: 8 of 9 byte-identical

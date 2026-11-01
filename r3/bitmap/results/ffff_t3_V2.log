@@ -1,0 +1,24 @@
+$ ffff_inv.py tmpl_t3.bit t3.npz patch_V2 -o t3_V2_inv.bit   (rule R2 inverted)
+wrote /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_V2_inv.bit (30488032 bytes) SW_CRC 392ac47d {'logical_flips': 18515, 'frames_touched': 176, 'crc_segments_in_place': 0, 'tokens': 2765, 'tokens_reused': 2757, 'body_words_delta': -120, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 176, 'frames': 77185, 'changed_region_bytes': (1566824, 6599888)}}
+timing {'load': 0.317, 'flips': 0.008, 'frames_ecc': 0.046, 'layout_check': 0.344, 'write': 0.644, 'patch': 0.653, 'swcrc': 0.123, 'verify': 0.879, 'total': 1.99}
+$ bitpatch.py (rule R2 as in r2/bitmap) -> t3_V2_rule.bit
+wrote /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_V2_rule.bit (30488344 bytes) SW_CRC e8ef6f15 {'logical_flips': 18515, 'frames_touched': 176, 'crc_segments_in_place': 0, 'tokens': 2765, 'tokens_reused': 2758, 'body_words_delta': -42, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 176, 'frames': 77185, 'changed_region_bytes': (1566824, 6454156)}}
+$ verify.py (golden Vivado V2 vs rule output)
+golden /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_V2.bit: 30488344 bytes, candidate /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_V2_rule.bit: 30488344 bytes
+header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:30:07\x00' vs b'21:10:44\x00'
+payload (after header) identical: True; sync word to end identical: True
+RESULT: BYTE-IDENTICAL (header differs only in c,d)
+$ verify.py (golden Vivado V2 vs inverted-rule output): byte comparison, expected to differ
+payload (after header) identical: False; sync word to end identical: False
+payload lengths 30488148 vs 30487836; differing bytes (same offset) 13100808; first at [6453954, 6453957, 6453958, 6453959, 6453965]
+RESULT: MISMATCH
+$ imgcmp.py golden_V2 inverted-rule output (independent decoder)
+section 0: 1154 vs 1154 frames, 0 frames differ
+section 1: 1461 vs 1461 frames, 0 frames differ
+section 2: 73416 vs 73416 frames, 0 frames differ
+section 3: 1154 vs 1154 frames, 0 frames differ
+t3_V2.bit: 30488344 bytes, 6 CRC checks, 0 bad, SW_CRC ok True, length field ok True
+t3_V2_inv.bit: 30488032 bytes, 6 CRC checks, 0 bad, SW_CRC ok True, length field ok True
+IMAGE-EQUAL (77185 frames compared, 0 differ)
+928bd54ebd15fce6cb6fa392ffbc50de1a02d41816e679fcba6d70fbba73f333  /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_V2_inv.bit
+397c91635590221f88f62ed964e6b388de407f14b8b6776598c995f24891059e  /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/t3_V2.bit

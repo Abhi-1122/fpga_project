@@ -1,0 +1,2 @@
+Design: L template patched by bitpatch.py to the random set A (seed 2002), built on the cluster with Python 3.6 (byte-identical to the fresh Vivado write of A, results/L/heldout_L.log). Optional second L run.
+PASS looks like:  RESULT: PASS ... mismatches[expected_A.bin]=0 mismatches[expected_Brand.bin]=65536 (exit 0)

@@ -1,0 +1,19 @@
+JOBID NAME STATE TIME
+114191 fam_polylut_L RUNNING 1:02
+114176 rwLL RUNNING 1:08:31
+114174 learn.sh RUNNING 1:09:01
+114173 rwC2 RUNNING 1:11:02
+Submitted batch job 114192
+---
+NODE node01.local
+START 1793518373 Sun Nov 1 13:02:53 IST 2026
+END 0 1793523396 Sun Nov 1 14:26:36 IST 2026
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:23:42
+	Exit status: 0
+LOCKPINS_SET 45632
+      0.050        0.000                      0               448222        0.009        0.000                      0               446483        0.000        0.000                       0                187785  
+
+
+_x_Lt1/reports/link/imp/impl_1_full_util_routed.rpt
+_x_Lt1/reports/link/imp/impl_1_kernel_util_routed.rpt
+_x_Lt1/reports/link/imp/impl_1_slr_util_routed.rpt

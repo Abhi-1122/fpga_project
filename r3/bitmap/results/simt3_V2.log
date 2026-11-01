@@ -1,0 +1,10 @@
+NODE node01.local
+START 15:40:30
+xvhdl 0
+xvlog 0
+xelab 0 15:40:52
+TB DONE 65536
+65536 words
+e164be188816339b586dd9611d76d1b9  out.hex
+68cebf7ce79cb8de897a6cc86e396181  /home/cs2401.13/lutnn_r3/bitmap/gen/expected_t3_V2.bin
+END 15:41:24

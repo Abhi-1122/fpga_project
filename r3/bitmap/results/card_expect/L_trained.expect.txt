@@ -1,0 +1,4 @@
+Design: architecture L template patched by bitpatch.py (no Vivado) and xclbinutil --replace-section to the trained L of Track F (r3/fam/L/L_trained.npz, test accuracy 74.22 % on the R2 split, per Track F). The bitstream is byte-identical to a fresh Vivado write of the same contents (results/L/heldout_L_T.log).
+Command: ./submit.sh
+PASS looks like:  RESULT: PASS load=~3500 ms kernel_median=~0.3 ms n=65536 mismatches[expected_T.bin]=0 mismatches[expected_Brand.bin]=65536   (exit 0; metrics.txt pass 1)
+FAIL looks like: mismatches[expected_T.bin] > 0 with exit 1 (if mismatches[expected_Brand.bin]=0 the old bitstream is still loaded), or "host error: ..." exit 3.

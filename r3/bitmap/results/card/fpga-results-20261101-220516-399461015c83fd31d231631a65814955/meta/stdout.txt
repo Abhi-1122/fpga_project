@@ -1,0 +1,3 @@
+FIRST: uuid=3d5ca33614b76263fda6e7d9e2c8ac8c load=3469.9 ms run0=7.374 ms median=0.303 ms mismatches=0
+SECOND: uuid=e85ac370b74a61eb763698345f35d907 same_uuid_as_first=0 load=3949.0 ms release=0.3 ms resetup=7.0 ms run0=6.075 ms median=0.311 ms mismatches=0 (vs first expected: 65533)
+RESULT: PASS first_mismatches=0 second_mismatches=0 swap_total=3962.4 ms (release 0.3 + load 3949.0 + resetup 7.0 + run0 6.075)

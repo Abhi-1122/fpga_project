@@ -1,0 +1,25 @@
+NODE node01.local  20:00:35 up 185 days,  1:05,  1 user,  load average: 17.97, 18.48, 16.84 Python 3.6.8
+t3 verify run 1 patch_s 3.268423459 xclbinutil_s .499070686 total_s 3.767494145
+t3 verify run 2 patch_s 2.907091689 xclbinutil_s .188029933 total_s 3.095121622
+t3 verify run 3 patch_s 2.930795501 xclbinutil_s .192267245 total_s 3.123062746
+t3 verify run 4 patch_s 2.930569697 xclbinutil_s .183676593 total_s 3.114246290
+t3 verify run 5 patch_s 2.887879800 xclbinutil_s .182362923 total_s 3.070242723
+t3 noverify run 1 patch_s 1.852476506 xclbinutil_s .489134333 total_s 2.341610839
+t3 noverify run 2 patch_s 1.860497608 xclbinutil_s .181981591 total_s 2.042479199
+t3 noverify run 3 patch_s 1.879672877 xclbinutil_s .182789868 total_s 2.062462745
+t3 noverify run 4 patch_s 1.860340797 xclbinutil_s .182175342 total_s 2.042516139
+t3 noverify run 5 patch_s 1.870184515 xclbinutil_s .182658894 total_s 2.052843409
+t3 diff run 1 patch_s 1.722808745 xclbinutil_s .209080293 total_s 1.931889038
+t3 diff run 2 patch_s 1.713918881 xclbinutil_s .191212948 total_s 1.905131829
+t3 diff run 3 patch_s 1.695992103 xclbinutil_s .187058456 total_s 1.883050559
+t3 diff run 4 patch_s 1.701486448 xclbinutil_s .186353462 total_s 1.887839910
+t3 diff run 5 patch_s 1.698518323 xclbinutil_s .188605723 total_s 1.887124046
+f1245ac6215ca74db48bf73ada169b07104730cf41a31db71b656acd9ba0bc60  out_t3/p_verify.bit
+f1245ac6215ca74db48bf73ada169b07104730cf41a31db71b656acd9ba0bc60  out_t3/p_noverify.bit
+43d6facea1779ab2d2652d5614e8ab8d2daa519d8fb0e490ae853a4b196ef2d0  out_t3/p_diff.bit
+-rw-r--r-- 1 cs2401.13 cs2401   762064 Nov  1 20:01 out_t3/p_diff.bit
+-rw-r--r-- 1 cs2401.13 cs2401   835422 Nov  1 20:01 out_t3/p_diff.xclbin
+-rw-r--r-- 1 cs2401.13 cs2401 30488636 Nov  1 20:01 out_t3/p_noverify.bit
+-rw-r--r-- 1 cs2401.13 cs2401 30562024 Nov  1 20:00 out_t3/p_noverify.xclbin
+-rw-r--r-- 1 cs2401.13 cs2401 30488636 Nov  1 20:00 out_t3/p_verify.bit
+-rw-r--r-- 1 cs2401.13 cs2401 30562022 Nov  1 20:00 out_t3/p_verify.xclbin

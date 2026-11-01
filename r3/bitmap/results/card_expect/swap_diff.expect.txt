@@ -1,0 +1,7 @@
+Design: t3 template loaded first, then next.xclbin = difference xclbin made by bitdiff.py (only the 180 changed LUT-INIT frames, 0.76 MB bitstream). RISK TO THE SHARED CARD: loading a partial stream that touches only some frames is untested; ask the user before submitting.
+Command: ./submit.sh
+PASS looks like: as swap_full (FIRST ... mismatches=0, SECOND ... mismatches=0, RESULT: PASS, exit 0); the load time should be shorter than for the 30 MB xclbin if the load cost depends on the bitstream size.
+A FAILED LOAD looks like one of:
+  (a) stdout stops after the FIRST line, stderr/meta/stderr.txt has "host error: ..." from load_xclbin, exit code 3; metrics_first.txt exists (first design ran). The card may then hold a partially written or unconfigured ULP and the NEXT submission (even a known-good xclbin) can fail to load until the card is re-programmed by staff;
+  (b) the load returns but SECOND shows mismatches > 0: "vs first expected" = 0 means the old template bitstream is still active (the partial stream was ignored), otherwise garbage (partial write applied wrongly);
+  (c) a kernel timeout / hang (run does not finish within the 5-minute cap): meta/status timeout or killed.

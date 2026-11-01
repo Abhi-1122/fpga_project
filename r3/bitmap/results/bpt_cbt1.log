@@ -1,0 +1,25 @@
+NODE node01.local  20:01:12 up 185 days,  1:06,  1 user,  load average: 16.90, 18.10, 16.78 Python 3.6.8
+cbt1 verify run 1 patch_s 3.307373801 xclbinutil_s .516242089 total_s 3.823615890
+cbt1 verify run 2 patch_s 3.085544800 xclbinutil_s .183770509 total_s 3.269315309
+cbt1 verify run 3 patch_s 3.085154583 xclbinutil_s .185425492 total_s 3.270580075
+cbt1 verify run 4 patch_s 3.091718088 xclbinutil_s .188180664 total_s 3.279898752
+cbt1 verify run 5 patch_s 3.082487098 xclbinutil_s .185816799 total_s 3.268303897
+cbt1 noverify run 1 patch_s 1.835363997 xclbinutil_s .496559552 total_s 2.331923549
+cbt1 noverify run 2 patch_s 1.849454461 xclbinutil_s .185151515 total_s 2.034605976
+cbt1 noverify run 3 patch_s 1.856769047 xclbinutil_s .187619765 total_s 2.044388812
+cbt1 noverify run 4 patch_s 1.844066028 xclbinutil_s .184051523 total_s 2.028117551
+cbt1 noverify run 5 patch_s 1.837233252 xclbinutil_s .184519015 total_s 2.021752267
+cbt1 diff run 1 patch_s 1.938523354 xclbinutil_s .213027843 total_s 2.151551197
+cbt1 diff run 2 patch_s 1.935253248 xclbinutil_s .183226827 total_s 2.118480075
+cbt1 diff run 3 patch_s 1.980936174 xclbinutil_s .192542567 total_s 2.173478741
+cbt1 diff run 4 patch_s 1.980254574 xclbinutil_s .193236541 total_s 2.173491115
+cbt1 diff run 5 patch_s 1.979004240 xclbinutil_s .186070991 total_s 2.165075231
+b78ee7fb4c1448b231068e1db245d313e778b19739e109d62d7e836b7a1e50fb  out_cbt1/p_verify.bit
+b78ee7fb4c1448b231068e1db245d313e778b19739e109d62d7e836b7a1e50fb  out_cbt1/p_noverify.bit
+1555564c80bee5f52db8bf5bb2bcea387f80b6ac80a01603abf5058757e2f552  out_cbt1/p_diff.bit
+-rw-r--r-- 1 cs2401.13 cs2401   908976 Nov  1 20:01 out_cbt1/p_diff.bit
+-rw-r--r-- 1 cs2401.13 cs2401   982359 Nov  1 20:01 out_cbt1/p_diff.xclbin
+-rw-r--r-- 1 cs2401.13 cs2401 30706688 Nov  1 20:01 out_cbt1/p_noverify.bit
+-rw-r--r-- 1 cs2401.13 cs2401 30780097 Nov  1 20:01 out_cbt1/p_noverify.xclbin
+-rw-r--r-- 1 cs2401.13 cs2401 30706688 Nov  1 20:01 out_cbt1/p_verify.bit
+-rw-r--r-- 1 cs2401.13 cs2401 30780095 Nov  1 20:01 out_cbt1/p_verify.xclbin
