@@ -1,6 +1,6 @@
 #!/bin/bash
 # timing.sh <workdir>: median-of-5 wall times (s) for byteman (partial output) and bitpatch.py (with and without read-back check)
-W=$1; R=/home/abhishekg/Documents/FPGA_Proj; PY=/usr/bin/python3.12
+W=$1; R=$(cd "$(dirname "$0")/../.." && pwd); PY=/usr/bin/python3.12
 t() { local s=$(date +%s.%N); "$@" >/dev/null 2>&1; local e=$(date +%s.%N); echo "$e - $s" | bc -l; }
 med() { sort -n | sed -n 3p; }
 cd $W
