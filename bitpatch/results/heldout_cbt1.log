@@ -19,7 +19,7 @@ golden ho_cb/Bpert.bit: 30706688 bytes, candidate /tmp/hold_cbt1_Bpert.bit: 3070
 header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:55:31\x00' vs b'21:06:30\x00'
 payload (after header) identical: True; sync word to end identical: True
 RESULT: BYTE-IDENTICAL (header differs only in c,d)
-=== cbt1 -> H20 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/runs_cbt1/run_H20.txt) bitpatch wall 2.16 s
+=== cbt1 -> H20 (patch file <scratch>/runs_cbt1/run_H20.txt) bitpatch wall 2.16 s
 wrote /tmp/hold_cbt1_H20.bit (30706688 bytes) SW_CRC f7b8544e {'logical_flips': 33730, 'frames_touched': 584, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 584, 'frames': 77256, 'changed_region_bytes': None}}
 timing {'load': 0.371, 'flips': 0.016, 'frames_ecc': 0.071, 'layout_check': 0.384, 'write': 0.498, 'patch': 0.511, 'swcrc': 0.178, 'verify': 0.976, 'total': 2.071}
 golden ho_cb/H20.bit: 30706688 bytes, candidate /tmp/hold_cbt1_H20.bit: 30706688 bytes

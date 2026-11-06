@@ -42,7 +42,7 @@ def arch_sha(ir_):
 def check_arch(ir_):
     want = json.load(open(H + "/../../bitpatch/L/arch.json"))["src_sha256"]; got = arch_sha(ir_)
     print("arch sha256", got, "== bitpatch/L/arch.json" if got == want else f"!= {want}", flush=True)
-    assert got == want, "L wiring differs from Track E arch.json: stop and report"
+    assert got == want, "L wiring differs from bitpatch/L/arch.json: stop and report"
     return got
 
 

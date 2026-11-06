@@ -9,7 +9,7 @@ cp $R1/kan_t3.xclbin design.xclbin; cp $R2/xclbin_bp/kan_t3A_bp.xclbin next.xclb
 cp $R2/card/in.bin $R2/card/expected_Brand.bin $R2/card/expected_A.bin .
 cat > submit.sh <<EOS
 #!/bin/bash
-# MAIN SESSION ONLY. Run from this folder.  Step 1 is the pre-check (no card use).
+# Card job: run manually through the course gate, from this folder.  Step 1 is the pre-check (no card use).
 FS=$FS
 \$FS --check design.xclbin swap_host
 \$FS design.xclbin swap_host --input in.bin --input expected_Brand.bin --input expected_A.bin --input next.xclbin -- design.xclbin next.xclbin expected_Brand.bin expected_A.bin
@@ -26,7 +26,7 @@ cp $B/xcl/kan_t3_V2inv.xclbin design.xclbin; cp $R2/card/host host; cp $R2/card/
 [ -f $B/gen/expected_t3_V2.bin ] && cp $B/gen/expected_t3_V2.bin expected_V2.bin
 cat > submit.sh <<EOS
 #!/bin/bash
-# MAIN SESSION ONLY. Run from this folder.
+# Card job: run manually through the course gate, from this folder.
 FS=$FS
 \$FS --check design.xclbin host
 \$FS design.xclbin host --input in.bin --input expected_V2.bin --input expected_Brand.bin -- design.xclbin expected_V2.bin expected_Brand.bin

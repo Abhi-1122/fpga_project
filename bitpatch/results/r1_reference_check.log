@@ -1,5 +1,5 @@
 # independent reference check, Sun Nov  1 00:26:09 IST 2026
-== t3: BITSTREAM of bitpatch-built xclbin_bp/kan_t3A_bp.xclbin vs R1 Vivado-written /home/cs2401.13/lutnn_r1/hw/patched_t3A.bit (26 Oct, not produced by Track A)
+== t3: BITSTREAM of bitpatch-built xclbin_bp/kan_t3A_bp.xclbin vs R1 Vivado-written /home/cs2401.13/lutnn_r1/hw/patched_t3A.bit (26 Oct, written by Vivado, independent of bitpatch.py)
 30488636 bp_t3.bit
 30488636 /home/cs2401.13/lutnn_r1/hw/patched_t3A.bit
 differing bytes (cmp -l | wc -l): 4
@@ -8,7 +8,7 @@ cmp -l (offset[1-based] bp-byte r1-byte, octal):
      187  60  63
      189  64  62
      190  64  63
-== cbt1: BITSTREAM of bitpatch-built xclbin_bp/kan_cbt1A_bp.xclbin vs R1 Vivado-written /home/cs2401.13/lutnn_r1/hw/patched_cbA.bit (26 Oct, not produced by Track A)
+== cbt1: BITSTREAM of bitpatch-built xclbin_bp/kan_cbt1A_bp.xclbin vs R1 Vivado-written /home/cs2401.13/lutnn_r1/hw/patched_cbA.bit (26 Oct, written by Vivado, independent of bitpatch.py)
 30706688 bp_cbt1.bit
 30706688 /home/cs2401.13/lutnn_r1/hw/patched_cbA.bit
 differing bytes (cmp -l | wc -l): 4

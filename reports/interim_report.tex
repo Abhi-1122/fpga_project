@@ -1,0 +1,488 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\urlstyle{tt}
+\usepackage[font=small,labelfont=bf]{caption}
+\setlist{nosep,leftmargin=1.6em}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{0pt}
+\newcommand{\p}[1]{\path{#1}}
+\newcommand{\id}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\emergencystretch=3em
+
+\title{Fast-Updatable LUT Neural Networks for\\ Low-Latency Inference on Drifting Data\\[0.6em]\large Interim Project Report}
+\author{G Sai Abhishek \qquad Harshil Singh}
+\date{6 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent LUT neural networks compile a trained model into FPGA lookup tables and reach nanosecond inference latency, but any change to the model forces synthesis, placement and routing again. This project builds a placed-and-routed template once and delivers each model update by rewriting the lookup-table contents. This report updates the mid-submission report of 31 October 2026 with all work since and states the limits of the results and where the project is stuck. Updates were bit-exact: 0 mismatches in 65,536 outputs in each of 13 runs on an Alveo U50, and in post-route simulation of 24 models. A Python writer produces the update bitstream without Vivado in 2.1 to 3.3 s for two small models and 4.6 to 8.0 s for a 45,632-LUT6 model, byte-identical to Vivado on 26 of 27 held-out content sets. The template needs 0 to 42\% more LUTs than a normal build on learned tables of up to 12 address bits. Against this, runtime-writable LUTs update in 0.341 ms on the card against 2.39 s for the bitstream swap, at 1.21 to 1.33 times the template's area; updating a model on drifting cryptocurrency data gave a gain of +0.0073 MCC at hourly updates on BTC and none on SOL; and no application was found in which the template clearly wins. The report ends with two open questions.
+\end{abstract}
+
+\section{What the project is about}
+
+\subsection{LUT neural networks and the problem}
+The basic logic element of an AMD UltraScale+ FPGA is a six-input lookup table (LUT6). It stores a 64-bit truth table and computes any Boolean function of its six inputs. LUT neural networks use this: each neuron (or edge, depending on the architecture) sees few inputs at low bit width, so its complete input-output behaviour fits into a truth table. The compiler enumerates the table and maps it onto physical LUTs, and inference becomes a short cascade of table lookups and adders with no multipliers, DSP blocks or memory accesses. Published designs reach latencies of 2 to 25 ns on jet-substructure classification and similar tasks \cite{logicnets,neuralut,kanele,hgqlut}.
+
+Synthesis simplifies each trained table, so the trained values decide how many LUTs the circuit uses and which timing paths exist. Retraining changes the circuit, and every update requires synthesis, placement and routing again. Lou et al.\ report 2.5 h of synthesis, placement and routing for one PolyLUT MNIST model \cite{lou2026}, a single example on a large model. For the kernels in this project, one build (a \texttt{v++} link, the Vitis step that places and routes the kernel into the card's design) took 40.7 to 73.8 min on shared cluster nodes and 49.6 to 53.6 min in a sequential pair for the 781-LUT6 OpenML kernel, and 83 to 89 min for the 45,632-LUT6 model L.
+
+\subsection{The idea: build once, rewrite the contents}
+A fine-tune that keeps the architecture fixed changes only the table contents; connectivity stays the same. The project builds a \emph{template}: a design in which every table input is wired and every table LUT can hold arbitrary contents, placed and routed once. A model update then overwrites the 64-bit \texttt{INIT} value (the LUT's stored truth table) of each table LUT in the routed design and yields a new bitstream without synthesis, placement or routing (Figure~\ref{fig:flow}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw,rounded corners=1pt,minimum height=0.75cm,minimum width=1.6cm,align=center,inner sep=2pt},
+  once/.style={box,fill=black!10},
+  upd/.style={box,fill=green!18},
+  arr/.style={-{Stealth[length=4pt]}}]
+\node[box] (a1) {Train /\\ fine-tune};
+\node[box,right=0.3cm of a1] (a2) {RTL\\ generation};
+\node[box,right=0.3cm of a2] (a3) {Synthesis};
+\node[box,right=0.3cm of a3] (a4) {Place \&\\ route};
+\node[box,right=0.3cm of a4] (a5) {Write\\ bitstream};
+\node[box,right=0.3cm of a5] (a6) {Load\\ on card};
+\foreach \i/\j in {a1/a2,a2/a3,a3/a4,a4/a5,a5/a6} \draw[arr] (\i)--(\j);
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] ($(a2.south west)+(0,-0.12)$) -- ($(a5.south east)+(0,-0.12)$) node[midway,below=5pt]{repeated on every update: 49.7 min (OpenML, sequential pair) to 89.1 min (L)};
+\node[once,below=1.6cm of a1] (b1) {Template\\ RTL};
+\node[once,right=0.3cm of b1] (b2) {Synthesis};
+\node[once,right=0.3cm of b2] (b3) {Place \&\\ route};
+\node[once,right=0.3cm of b3] (b4) {Routed\\ bitstream};
+\node[upd,below=1.1cm of b1] (c1) {Train /\\ fine-tune};
+\node[upd,right=0.3cm of c1] (c2) {New table\\ contents};
+\node[upd,right=0.3cm of c2,minimum width=2.4cm] (c3) {Edit INIT bits in\\ bitstream (Python)};
+\node[upd,right=0.3cm of c3] (c4) {Load\\ on card};
+\foreach \i/\j in {b1/b2,b2/b3,b3/b4} \draw[arr] (\i)--(\j);
+\foreach \i/\j in {c1/c2,c2/c3,c3/c4} \draw[arr] (\i)--(\j);
+\draw[arr,dashed] (b4.south) -- ++(0,-0.3) -| (c3.north);
+\node[right=0.2cm of b4,align=left] {built once: template link\\ and learned map (about 30 Vivado runs)};
+\node[below=0.2cm of c3,align=center] {per update: 2.1 to 3.3 s writer (OpenML, CERNBox), then 2.4 to 4.0 s xclbin load};
+\end{tikzpicture}
+\caption{Conventional flow against the template flow. Grey steps run once; green steps run on each update. Times are measurements from Section~\ref{sec:done}.}
+\label{fig:flow}
+\end{figure}
+
+\textbf{Table width decides the area cost.} A template must hold any contents, so it cannot use the simplifications synthesis finds for specific contents. A table with $k$ input bits (the \emph{table width}) and $n$ output bits stores $n\cdot 2^k$ bits and needs at least $n\cdot 2^{k-6}$ LUT6s whatever the contents. For $k\le 6$ this equals what synthesis produces; for $k=12$ the template costs more than a normal build. Measured ratios are in Section~\ref{sec:rq1}.
+
+\subsection{Terms used in this report}
+\begin{description}[leftmargin=0.4cm,style=nextline,font=\normalfont\bfseries,itemsep=0.15em]
+\item[Bitstream, frame, ULP.] The file that configures the FPGA. The configuration memory is organised in \emph{frames} of 93 32-bit words; a frame holds, among other things, the INIT bits of some LUTs. On the U50 the part of the design that changes between kernels is the user logic partition (ULP); the xclbin is the container (loaded through the XRT runtime) that holds the ULP bitstream, and a \emph{partial bitstream} configures only that region.
+\item[ECC, CRC.] Each frame carries error-correcting check bits (ECC); the bitstream also carries cyclic-redundancy checks (CRC) over the configuration commands. A hand-edited bitstream must have both recomputed, otherwise the device rejects it.
+\item[Difference bitstream.] A bitstream that writes only the frames that differ from the template.
+\item[SLICEM, LUTRAM.] About 46\% of the LUTs of this device (SLICEM) can also be used as small writable memory (LUTRAM). \texttt{RAM64M8} is the primitive that provides eight 64-entry memories in one group of LUTs; \texttt{CFGLUT5} is a 5-input LUT whose 32 contents bits are shifted in serially at runtime. Both let a design rewrite table contents while running, without a new bitstream.
+\item[Dense template.] A template built with dense random table contents, so that every LUT input is logically relevant (Section~\ref{sec:setup}).
+\item[Golden model.] The reference against which hardware output is compared: a simulation of the original RTL, or a Python integer model of the network.
+\item[Timing.] WNS is worst negative slack at the clock target (positive means timing met); Fmax is the highest clock rate the design supports.
+\item[MCC.] Multi-class Matthews correlation coefficient, the classification score used in the drift study (0 is chance, 1 is perfect).
+\end{description}
+
+\subsection{Ways to deliver an update}
+Table~\ref{tab:tiers} lists the update mechanisms from the slowest and most general to the fastest and most constrained, with the measurements now available.
+
+\begin{table}[t]
+\centering\small
+\caption{Update mechanisms and measured update times (Alveo U50, Vivado 2025.1, 300 MHz kernel). Details and caveats are in Section~\ref{sec:done}.}
+\label{tab:tiers}
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.6cm}Y@{}}
+\toprule
+Tier & Mechanism & Update time (measured) & Cost or caveat \\
+\midrule
+0 & Full synthesis, place and route (\texttt{v++} link) & 49.7 min mean of two sequential links (OpenML); 89.1 min (L); 40.7 to 73.8 min on shared nodes & Fully optimised circuit; single runs on loaded nodes \\
+1 & Open routed checkpoint in Vivado, set INIT, write bitstream & 524.7 s (OpenML), 541.4 s (CERNBox); persistent session 278.0 s and 353.2 s & Template area overhead; Vivado required \\
+2 & Edit LUT bits in the bitstream file (\texttt{bitpatch.py}) & 3.165 s (OpenML), 3.323 s (CERNBox), 8.00 s (L) with read-back check; 2.09, 2.07, 4.63 s without & Needs a per-template map learned from about 30 Vivado runs; undocumented format \\
+2b & Difference bitstream (\texttt{bitdiff.py}) & Writer 1.89, 2.17, 4.23 s; card swap 2,392.7 ms against 3,962.4 ms for the full file (OpenML) & Loaded on the card for OpenML only \\
+3 & Partial reconfiguration through ICAP or DFX & Not measured & The card is reachable only through XRT xclbin loads \\
+4 & Runtime-writable LUTs (LUTRAM, CFGLUT5) & Card rewrite 0.341 ms (inferred LUTRAM, \id{poly_w10}); 2.99 \textmu s to 1.39 ms for RAM64M8 (cycle counts) & 1.21 to 1.33$\times$ (RAM64M8) or about 2$\times$ (CFGLUT5) the template's LUTs; SLICEM only; L misses 300 MHz \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Research questions}
+\begin{description}[leftmargin=1.2cm,labelwidth=1cm,style=sameline]
+\item[RQ0] Can the LUT contents of a routed design be rewritten and still give a bit-exact network? Answered: yes, in simulation and on the card (Section~\ref{sec:rq0}).
+\item[RQ1] What does updatability cost in area, Fmax and latency, across LUT-network families and update methods? Answered for four families, two update styles and one large model, on one board model with single placements (Sections~\ref{sec:rq1} and \ref{sec:rtw}).
+\item[RQ2] Can training shape a network to fit a cheaper template, and at what accuracy cost? Not studied (Section~\ref{sec:questions}).
+\item[RQ3] On drifting data, do frequent fine-tunes beat a frozen model, and is fine-tune plus deployment time shorter than the drift timescale? Answered for one public data source: small gains that do not grow below 6 h intervals (Section~\ref{sec:rq3}).
+\end{description}
+
+\subsection{Related work and the gap}
+The closest prior art in mechanism is the Ghent group's dynamic circuit specialisation (DCS) with tunable LUTs: a circuit is placed and routed once and only the configuration bits that depend on slowly changing parameters are rewritten \cite{alfarisi2013,kulkarni2016}. The idea is patented (US 8,347,243, priority 15 May 2008, listed as expired) \cite{us8347243}. Reported device support is Virtex-II Pro, Virtex-5 and 7-series; no UltraScale+ implementation and no neural-network application was found in the literature sweep of 2 November \cite{motivation}. The principle therefore predates this project; the open part is the implementation and measurement for compiled LUT networks on UltraScale+.
+
+The KANELE authors list ``rapid in-field adaptation through hot-swapping edge tables via partial reconfiguration or LUT updates'' as future work \cite{kanele}. No follow-up was found by 2 November 2026, but concurrent work by the same group cannot be excluded. The same group's on-chip online-learning work updates weights in the datapath and touches no configuration memory \cite{kanonline}. LUTNet's tiled variant time-multiplexes physical LUTs for binarised networks \cite{lutnet}. RapidWright \cite{rapidwright} and the open bitstream-documentation projects \cite{prjuray} supply tooling for routed designs and bitstreams. The statement that no prior work makes LUT neural networks updatable without recompilation rests on web searches that are not stored as files; the FPGA'26, FCCM'26 and FPL'26 proceedings were not searched directly.
+
+\section{Scope changes since 31 October}
+\label{sec:scope}
+The mid-submission report planned faster updates, a cost study across families, RQ3 on adequate data, and pending card runs. Since then:
+\begin{itemize}
+\item The CERNBox card runs, blocked by the course submission gate on 26 October, ran and passed on 31 October after the gate was repaired.
+\item A Vivado-free update path (\texttt{bitpatch.py}) and a Vivado-free difference bitstream were built, so the seconds-scale path raised on 31 October exists. Partial reconfiguration through ICAP was not attempted.
+\item CFGLUT5 and LUTRAM tables were added back as baselines. They are the incumbent mechanism for fast updates, and the proposal had listed LUTRAM.
+\item The family study covers KANELE and PolyLUT-, NeuraLUT- and DWN-style models, including re-implementations of the official code. HGQ-LUT was left out of scope because its tables come from heterogeneous per-weight quantised arithmetic; TreeLUT was not evaluated.
+\item RQ3 was rerun on complete Binance 1-second klines, because the first data source was defective.
+\item RQ2 is not studied and is the subject of Question~2.
+\item An end-to-end demonstration, a run-to-run variation study and the choice of an application are deferred. The proposal's HLS limit-order-book feature engine and the hls4ml and DeepLOB baselines were not done; no order-book data of adequate quality was found.
+\end{itemize}
+Of the six points for guidance raised on 31 October: the gate question was resolved; the data question was answered with the Binance public archive (the order-book source LOBSTER was not obtained, and its free sample covers one day); loading a partial bitstream on the U50 was shown for a difference bitstream through XRT, while ICAP access was not tested; the bit-map direction was pursued and works; no idle cluster node was available, so timings come from shared nodes with recorded load; the weighting of systems against application work is still open (Question~1).
+
+\section{Work done: methods and results}
+\label{sec:done}
+
+\subsection{Setup, designs and template}
+\label{sec:setup}
+All hardware results are from one Alveo U50 (part \id{xcu50-fsvh2104-2-e}) and Vivado/Vitis 2025.1, reached only through a course submission gate (one host program per submission). The feasibility study used the \id{xcvu9p} device in Vivado without a card. Training used a local RTX 3070 Ti.
+
+\begin{table}[h]
+\centering\small
+\caption{Designs used. Table LUT6 counts are the template's.}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{9.3cm}r@{}}
+\toprule
+Name & What & Table LUT6 \\
+\midrule
+OpenML & KANELE pretrained jet-substructure model (16 to 8 to 5, 83 tables), wrapped for the U50 & 781 \\
+CERNBox & KANELE pretrained model on the CERNBox variant of the data (16 to 12 to 5, 184 tables) & 5,416 \\
+L & PolyLUT-style, fan-in 4, 3-bit inputs, hidden 256/128/64, pruned to 156/57/18/5 neurons; 12 address bits per table & 45,632 \\
+Synthetic nets & KAN-like random networks on \id{xcvu9p} & 2,048 to 98,304 \\
+24 family models & 16 simplified and 8 faithful KANELE, PolyLUT-, NeuraLUT- and DWN-style models (cost study) & 85 to 19,712 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Content sets: A is the trained model; Brand the dense random contents with which the template is built; Bpert is A with about 10\% of entries moved by 1 to 3; Brand2 a second random model; H20, V1 to V4 and HA to HC are generated held-out sets. Unless stated, each timing or area figure is a single run or single placement.
+
+\textbf{Template construction.} Every table is replaced by explicit \texttt{LUT6} cells (plus \texttt{MUXF7}/\texttt{MUXF8} cells for 7 and 8 address bits), each marked \texttt{DONT\_TOUCH}, synthesised without LUT combining and with \texttt{LOCK\_PINS}, so the router cannot permute input pins and logical INIT equals physical INIT. Adders, quantisers and registers are the original RTL. The template must be built with dense random contents. Built from the trained, sparse tables, slack went from +0.012 ns to $-0.299$ ns after patching, because some LUT inputs are logically irrelevant for trained contents and Vivado's timing analysis ignores paths through them. With dense contents, slack is the same for any patched contents (OpenML $-0.012$ ns and CERNBox $-0.069$ ns before and after, \id{xcvu9p}, 1.0 ns target).
+
+\subsection{RQ0: exactness}
+\label{sec:rq0}
+\textbf{Meaning of ``exact''.} After an update, the output words of the design equal the golden model's output for the new contents on every test input, and differ from the old model's output on nearly every input (a negative control, so that a pass cannot come from a stuck output). In addition the INIT values are read back from the routed design, and routes, cell locations and utilisation are compared before and after.
+
+\textbf{Feasibility study, \id{xcvu9p}.} For OpenML (781 LUT6) and CERNBox (5,416 LUT6) after patching: INIT read-back 781/781 and 5,416/5,416, \texttt{LOCK\_PINS} intact, routes, locations and utilisation identical, and the post-route netlist equal to the original RTL on 20,040 words for targets A and Bpert. The negative control differed on 19,957 and 18,660 of 20,040 words (OpenML; not run for CERNBox). The bitstream written after patching was byte-identical to that of a fresh compile of the same contents for four designs (2,048, 781, 24,576 and 98,304 LUT6).
+
+\textbf{Post-route simulation, 24 models.} For 16 simplified and 8 faithful models, the trained netlist, the dense template and the template patched to the trained contents were each built, routed and simulated against the integer golden model: 0 mismatches for every model on 10,000 (CERNBox KANELE) or 15,000 (other models) vectors; no route or cell location changed; INIT read-back 0 mismatches (L: 45,632 of 45,632); slack identical before and after patching (largest change 0.001 ns); negative controls mismatched on 14,895 to 15,000 of 15,000 vectors. The runtime-writable variants passed the same check in 19 builds.
+
+\begin{table}[t]
+\centering\small
+\caption{All 13 card runs (Alveo U50, 65,536 random inputs each). Every run reported 0 mismatches against the expected model.}
+\label{tab:card}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}Y>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+Runs & Design on the card & Other output \\
+\midrule
+3 (23 Oct) & OpenML template as built (two builds); same routed design patched to A by Vivado, no recompilation & 65,533 words differ from the other model; kernel median 0.273 to 0.331 ms \\
+2 (31 Oct) & CERNBox template; CERNBox patched to A by Vivado & template differs from A in 65,531 words; patched differs from Brand in 65,531 \\
+2 (1 Nov) & OpenML and CERNBox patched to A by \texttt{bitpatch.py} & 65,533 and 65,531 vs Brand \\
+2 (1 Nov) & Template, then full \texttt{bitpatch} xclbin; template, then difference bitstream (0.76 MB) & swap 3,962.4 ms and 2,392.7 ms \\
+2 (1 Nov) & L template (Brand); L patched to the trained L by \texttt{bitpatch.py} & 0 vs expected; 65,536 vs the other model \\
+1 (1 Nov) & OpenML contents V2 with one layout rule inverted (Section~\ref{sec:ffff}) & 65,528 vs Brand \\
+1 (1 Nov) & LUTRAM kernel (\id{poly_w10}), table written through a stream & 0 mismatches for A and B; controls 65,536/65,536 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Card runs.} The first card run (23 October) wrapped the OpenML template in an AXI-stream kernel at 300 MHz with a 7-cycle pipeline, confirmed in simulation with two seeds of input gaps and back-pressure; Table~\ref{tab:card} lists all runs. Routed-design checks of the Vivado-patched design: 781/781 INITs, 0 of 265,905 nets unrouted, WNS +0.055 ns at 300 MHz; rewriting the unpatched checkpoint reproduced the \texttt{v++} bitstream apart from 4 header date and time bytes. \emph{Limits:} simulation is functional (zero delay), not timing simulation; each card configuration was run once on random vectors; the design set is KANELE, three simplified families and L, on one board model. Problems met: a host argument error, six CERNBox submissions rejected by the gate on 26 October (sandbox setup failure before any user code ran), a lost routed checkpoint in the first link (\texttt{v++} deletes it unless told otherwise), a post-route netlist simulation of the CERNBox kernel abandoned after 30 minutes, and a kernel-time spread (0.273 to 0.331 ms) that was not investigated.
+
+\subsection{Update mechanisms}
+\label{sec:upd}
+
+\paragraph{Vivado path (tier 1).} Open the routed checkpoint, set \texttt{INIT} on every table LUT, write the partial bitstream, and swap it into the xclbin (\texttt{xclbinutil}). The total was 453 s (first card run), 524.7 s (OpenML, 781 INITs) and 541.4 s (CERNBox, 5,416 INITs). For OpenML and CERNBox: opening the checkpoint 150.4 s and 152.5 s; setting INIT 0.7 s and 4.9 s; writing the partial bitstream (whole user region, 30.8 MB) 373.0 s and 382.9 s; xclbin swap 0.5 s and 0.9 s. The time is almost flat in model size (+3\% for 6.9$\times$ more table LUTs), and over 99\% of it is Vivado overhead. Against \texttt{v++} links the patch is 5.4 to 8.4$\times$ faster for OpenML (five links, two sessions) and 6.6$\times$ for CERNBox (one build); 6.1$\times$ and 5.7$\times$ against the sequential pair. On the full \id{xcvu9p} chip the speed-up grew with design size: 2.9$\times$ (2,048 LUT6), 3.1$\times$ (OpenML), 7.5$\times$ (24,576), 8.5$\times$ (98,304). Keeping one Vivado session open removes the checkpoint load: 278.0 s (OpenML) and 353.2 s (CERNBox) per update, 1.9$\times$ and 1.5$\times$ faster, still about 180 to 230 times slower than the Python writer. A speed-up of this size from scripted Vivado is modest and close to what engineering-change flows already give.
+
+\paragraph{RapidWright.} Setting all 781 INITs and calling its \texttt{updateUserStateBits} produced a file identical to RapidWright's own unmodified round trip (0 differing bytes), while Vivado's patch of the same LUTs changes 7,699 bytes. The call does not write LUT contents, so RapidWright was dropped as a route.
+
+\paragraph{\texttt{bitpatch.py}: update without Vivado (tier 2).} The open prjuray database covers other UltraScale+ parts but not the xcu50 and documents no LUT INIT, ECC or CRC, so the map from LUT INIT bits to bitstream positions was learned from Vivado output. For each routed template, one persistent Vivado session writes about 30 bitstreams of controlled contents: all zero, all ones, 50\% and 90\% zeroed, random, single-cell, and \emph{binary-code runs}, in which logical INIT bit $i$ is set to bit $k$ of $i+1$ in run $k$. A physical bit belongs to logical bit $i$ if its pattern of flips over the code runs equals $i+1$. The ECC columns are solved by Gaussian elimination and the configuration CRC is reproduced by linearity, since both are affine over GF(2). The writer (standard-library Python) flips the mapped bits (both copies for the SLICEM cells that store each INIT bit twice), updates ECC and CRC, regenerates a section when a patched frame changes layout class (frames of equal content are written once and referenced, so patching can change the file layout), and recomputes the header checksum. A default \emph{read-back check} decodes the output with a separate packet walker, compares every untouched frame with the template and every touched frame with template plus mapped bits plus recomputed ECC, and recomputes all CRCs; three deliberately corrupted streams are rejected. The check shares the packet, ECC and CRC models with the writer, so it cannot find an error in those models; they were checked separately against Vivado output.
+
+The learning cost per template (one-off): OpenML 23 streams, 49,984 of 49,984 logical bits mapped, 28 writes, 2.3 h of Vivado session (including a difference-stream test); CERNBox 26 streams, 346,624 of 346,624 bits, 30 writes, 3.1 h; L 29 streams, 2,920,448 of 2,920,448 bits, 2.73 h plus 9 held-out writes (4,037 s). ECC columns were solved with 0 inconsistent equations in all three. A map is valid for one routed template only.
+
+\textbf{Held-out check.} Content sets never read by the learning code were written both by \texttt{bitpatch.py} and by a fresh Vivado session, then compared byte by byte (headers differ only in date and time fields). OpenML: 9 of 9 identical (A, empty patch, Bpert, Brand2, H20, V1 to V4). CERNBox: 8 of 8. L: 9 of 10 (HA, HB, HC, V1, V2, V4, H20, the trained L, empty patch); \textbf{26 of 27 in total}. An empty patch only tests that a null update is the identity. For L, set V3, a deliberately structured set of half-word patterns that makes many frames equal, was \emph{refused}: 132 LUT frames lie in a section without a layout model, and the writer raises an error instead of guessing. This counts as a failure of the writer; no random or trained set hit it. For OpenML and CERNBox, the output for A equals the Vivado-written file of 26 October except 4 time bytes, and the \texttt{bitpatch} xclbins passed on the card.
+
+Time, patch plus \texttt{xclbinutil}, median of 5 on a shared cluster node (load 4.4 to 18): OpenML 3.165 s with the read-back check and 2.088 s without (166$\times$ and 251$\times$ faster than the 524.7 s Vivado path); CERNBox 3.323 s and 2.072 s (163$\times$ and 261$\times$ against 541.4 s); L 8.00 s and 4.63 s (no Vivado reference exists for L). Limits: each template needs about 30 Vivado runs to learn a map; the template must be dense; the layout model was tested on 23 + 9 (OpenML) and 26 + 8 (CERNBox) streams only; the format is undocumented, so the writer is tied to one device and tool version.
+
+\paragraph{One unexplained layout rule.}\label{sec:ffff} A rule of the layout model, derived from 9 of the 22 OpenML training streams and then frozen, says that a patched LUT frame whose first word ends in \texttt{FFFF} is not merged with a frame of equal content. Only one of the 17 held-out sets (OpenML V2) exercises it, and it was reproduced byte for byte. With the rule inverted in memory, the file differs from Vivado's in how multi-frame writes are grouped (30,488,032 against 30,488,344 bytes), but a frame-image comparison by an independent decoder shows 0 differing frames of 77,185, all 6 CRC checks are valid, and the card run passed (0 mismatches against V2). The rule therefore affects layout and leaves configuration contents unchanged. \textbf{The reason for Vivado's behaviour was not found} after about 40 minutes of search.
+
+\paragraph{Difference bitstream (tier 2b).} \texttt{bitdiff.py} writes only the frames that differ from the template, keeping its header and command skeleton, and recomputes ECC, the six CRC checks and the header checksum (a correct CRC is written and the check stays enabled). Padding blocks in one register take their lengths from Vivado's own difference stream of the same template; why the padding exists was not established. The files are 0.76 MB (OpenML), 0.91 MB (CERNBox) and 2.08 MB (L) against full files of 30.5, 30.7 and 33.0 MB, covering 180, 600 and 3,504 LUT frames; with dense contents every real patch changes every LUT frame. Checks against Vivado's golden stream: an independent decoder gave 0 mismatches over 77,185 to 77,270 frames in seven file and set combinations; all 6 CRC checks valid; a one-word corruption detected; and every frame written is also written by Vivado at the same address with the same content (Vivado's file holds about 4,900 more frames; those in small sections that could not be addressed were not verified). Writer time is 1.89 s (OpenML), 2.17 s (CERNBox), 4.23 s (L).
+
+\begin{table}[t]
+\centering\small
+\caption{Service interruption on the card for the OpenML update to model A, measured by a host program that loads the first xclbin, runs 11 times, releases the kernels, loads the second xclbin, re-creates kernels and buffers, runs, and compares with the expected output.}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Second xclbin & Bitstream & Second load & Release, re-setup, first run & Downtime \\
+\midrule
+full (\texttt{bitpatch.py}) & 30.5 MB & 3,949.0 ms & 13.4 ms & 3,962.4 ms \\
+difference & 0.76 MB & 2,374.3 ms & 18.4 ms & 2,392.7 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both second designs gave 0 mismatches against model A and differed from the first design's output in 65,533 words, with different xclbin UUIDs. The difference stream therefore loads and takes effect on the U50 through XRT. The load time falls from about 3.9 s to about 2.4 s for a file 40 times smaller, so most of the load is fixed XRT and shell overhead. \emph{This rests on two runs; the run-to-run spread of the load time was not measured and the load time was not decomposed.} Only the OpenML stream was loaded on the card; the CERNBox and L streams passed the offline checks. Whether shorter padding would also load was not tested.
+
+\subsection{Runtime-writable baselines: LUTRAM, RAM64M8, CFGLUT5}
+\label{sec:rtw}
+Three writable implementations of the same netlists (same wiring, input register, output register and format; only the table implementation differs) were built out-of-context on the xcu50 at 3.333 ns: LUTRAM from explicit \texttt{RAM64M8} primitives, with seven 64-entry slices of different neurons of a layer packed into one primitive (the primary baseline); LUTRAM inferred from behavioural Verilog; and CFGLUT5. Vivado expands the CFGLUT5 macro into \texttt{SRLC32E} shift-register cells; this mapping is an inference from tool behaviour, because the library guide page does not state the shift direction and the CLB guide does not mention CFGLUT5. A table is written one row of a group per clock cycle (RAM64M8, 64 cycles per group) or shifted in over 32 cycles per LUT chain (CFGLUT5).
+
+\begin{table}[t]
+\centering\small
+\caption{Area in LUTs (ratio to the template LUT count of the same model in brackets), and WNS in ns. Single placement per design; no BRAM or DSP in any build.}
+\label{tab:rtw}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & RAM64M8 & Inferred & CFGLUT5 & Template & WNS RAM64M8 / inferred / CFGLUT5 / template \\
+\midrule
+\id{poly_w6} & 120 (1.333) & 222 (2.467) & 180 (2.000) & 90 & 1.853 / 1.714 / 1.875 / 2.512 \\
+\id{poly_w10} & 3,516 (1.277) & 5,780 (2.099) & 5,508 (2.000) & 2,754 & 0.325 / 0.340 / 0.523 / 1.449 \\
+\id{poly_w12} & 14,494 (1.211) & 24,813 (2.073) & 24,432 (2.041) & 11,968 & 0.182 / 0.040 / 0.182 / 0.291 \\
+\id{dwn_md1} & 746 (1.260) & 1,437 (2.427) & 1,085 (1.833) & 592 & 0.918 / 0.488 / 1.020 / 1.350 \\
+L & 61,690 (1.272) & 93,471 (1.928) & 98,720 (2.036) & 48,484 & $-0.268$ / $-0.812$ / $-0.009$ / $+0.188$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All sizes up to \id{poly_w12b3} meet 3.333 ns. The large model L meets 300 MHz in no writable form (single placement each; $-0.009$ ns is within placement noise, the other two are not), whereas the L template built with the same flow has $+0.188$ ns. Functional post-route simulation (tables zero at the start, load A, rewrite B) passed with 0 mismatches and mismatching negative controls in 19 builds. \textbf{Not run:} post-route simulation of L with cross-neuron RAM64M8 and with inferred LUTRAM (about 10 h of simulation for two table loads; cancelled).
+
+Update times from the generators at 300 MHz (cycle counts, not card measurements), RAM64M8 / inferred LUTRAM / CFGLUT5: \id{poly_w6} 2.99 / 8.53 / 0.85 \textmu s; \id{poly_w10} 79.4 / 259.4 / 13.65 \textmu s; \id{poly_w12} 343.5 / 1,133 / 54.6 \textmu s; \id{dwn_md1} 15.6 / 106.7 / 0.21 \textmu s; L 1,390.9 / 3,222 / 54.6 \textmu s (payloads 720 B to 365,056 B).
+
+\textbf{Card.} \id{poly_w10} with the inferred-LUTRAM table written through a second stream passed on 1 November (0 mismatches for A and B over 65,536 vectors; load 3,798.1 ms). The rewrite to B took 0.341 ms for the stream and 0.439 ms with host synchronisation (77,824 entries, 4.4 ns per entry). \emph{The card kernel is the inferred-LUTRAM variant, not the RAM64M8 one; nothing was run on hardware for RAM64M8 or CFGLUT5; and the model differs from the OpenML swap, so the comparison with 2,392.7 ms is indicative only.} On these figures the writable table updates roughly 7,000 times faster than the difference-bitstream swap and about 12,000 times faster than the full swap (arithmetic on the cited numbers).
+
+\textbf{Capacity.} A linear extrapolation of the L build to the whole device (871,680 CLB LUTs, of which 403,200 can be LUT as memory), with no routing limit, gives LUT per 1,000 table bits of 16.60 (template), 21.12 (RAM64M8), 32.01 (inferred LUTRAM) and 33.80 (CFGLUT5), hence largest table payloads of 52.5, 22.6, 19.1 and 12.9 Mbit; the template holds about 2.3 times more than RAM64M8. This is an extrapolation; no design was placed.
+
+\subsection{RQ1: cost of updatability}
+\label{sec:rq1}
+\textbf{Width sweep (post-synthesis, \id{xcvu9p}).} For a single 8-output table, the template needs 8 LUT6 at $k=6$ against 7 to 8 for normal synthesis; for smooth (tanh) tables 1.14, 1.33, 1.77 and 2.85 times the normal count at $k=6, 8, 10, 12$; for random contents the template matches or beats synthesis. Real KANELE tables lie between 1.06 and 1.33 (OpenML 1.13 and 1.06; CERNBox, $k=8$, 1.33).
+
+\textbf{Four families, out-of-context cost study.} Sixteen simplified models (KANELE OpenML and CERNBox as shipped; six PolyLUT-style; six NeuraLUT-style; two DWN-style) were each built as a trained netlist (free optimisation) and as a dense template patched to the trained contents, on OpenML \id{hls4ml_lhc_jets_hlf} with a validation split used for all choices and the test split read once. Dead neurons, which cannot reach an output, were pruned from both netlists: the connectivity is fixed at template time, but \texttt{DONT\_TOUCH} would keep unreachable neurons in the template while synthesis deletes them from the trained netlist; without pruning the PolyLUT and NeuraLUT ratios were 1.39 to 3.62. Learned tables use all their address bits (0\% constant output bits; full support at $k\ge 8$), so the smooth-table curve overestimates the cost. Eight models of re-implementations that follow the official PolyLUT, NeuraLUT and DWN code (``faithful ports'') were added to obtain cost figures on models of published accuracy.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.74\textwidth,height=5.6cm,xlabel={table address bits $k$},ylabel={template / trained LUTs},
+ xmin=5,xmax=13,ymin=0.9,ymax=3.0,xtick={6,8,10,12},legend pos=north west,legend style={font=\scriptsize},grid=major,tick label style={font=\footnotesize},label style={font=\footnotesize}]
+\addplot[only marks,mark=o,mark size=2pt,blue!70!black] coordinates {(6,1.000)(6,1.012)(8,1.026)(10,1.121)(12,1.162)(12,1.263)(6,1.011)(6,1.012)(8,1.049)(10,1.131)(12,1.222)(12,1.302)(6,1.018)(6,1.012)(8,1.330)};
+\addlegendentry{simplified models (KANELE CERNBox at $k=8$)}
+\addplot[only marks,mark=square,mark size=2pt,red!70!black] coordinates {(12,1.303)(12,1.416)(12,1.278)(12,1.399)(6,1.000)(6,1.044)(6,0.979)(12,1.293)};
+\addlegendentry{faithful ports (L at 1.293)}
+\addplot[dashed,mark=x,black!70] coordinates {(6,1.14)(8,1.33)(10,1.77)(12,2.85)};
+\addlegendentry{smooth tables, post-synthesis}
+\end{axis}
+\end{tikzpicture}
+\caption{Template over trained LUT count against table width. Each point is one model, single placement. KANELE OpenML ($k=6$ and 7, 1.064) is omitted.}
+\label{fig:cost}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Template over trained LUT count, learned tables (single placement per design, out-of-context, 3.333 ns).}
+\label{tab:cost}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{7cm}Y@{}}
+\toprule
+Table width and family & Template / trained LUT \\
+\midrule
+$k=6$, PolyLUT-, NeuraLUT-, DWN-style & 1.00 to 1.02 (faithful DWN 0.98 to 1.04) \\
+$k=8$ & 1.03 to 1.05 (KANELE CERNBox 1.33, reason not isolated) \\
+$k=10$ & 1.12 to 1.13 \\
+$k=12$, 2-bit inputs (simplified) & 1.16 to 1.22 \\
+$k=12$, 3-bit inputs (simplified) & 1.26 to 1.30 \\
+$k=12$, faithful PolyLUT / NeuraLUT & 1.28 to 1.30 / 1.40 to 1.42 \\
+L ($k=12$, 45,632 table LUT6, faithful PolyLUT) & 1.293 (trained 37,488, template 48,484) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Timing.} At the 3.333 ns target all designs meet timing; template-minus-trained WNS ranges from $-0.75$ to $+0.78$ ns with no consistent sign. At a 1.0 ns target (four models) the difference is $-0.07$ to $+0.05$ ns. Template WNS is equal before and after patching in all models. The faithful NeuraLUT models show the largest difference ($-0.54$ ns); the sign varies and the spread of one design was not measured, so it is not read as a penalty. ``No timing penalty'' therefore means none detectable with one placement per design; differences below about 0.1 to 0.3 ns are not distinguishable from noise.
+
+\textbf{Accuracy of the models.} The faithful ports, evaluated through the integer golden model on a test split read once after the checkpoint was chosen on validation, are within 0.3 points of published numbers wherever the data match: PolyLUT 72.08\% and NeuraLUT 71.90\% on the official split (published 72\%), DWN 71.39, 74.01 and 75.68\% (published 71.1, 74.0 and 75.6\%, but trained on the project's own split because no official loader exists, so not a same-data comparison). On the project's split PolyLUT and NeuraLUT score 73.59 and 73.53\% (1.5 to 1.6 points higher than on the official split, cause not isolated); L scores 74.22\% and has no published row. The earlier simplified models were \emph{below} published accuracy: the 2-bit-input PolyLUT- and NeuraLUT-style widths scored 64.5 to 66.9\% (published 72 to 75\%, gap $-5$ to $-8$ points; they were width points built to measure the cost curve), and the DWN-style models 71.81 and 72.27\% against published 74.0 and 75.6\%. The KANELE OpenML figure (75.95\%, published 76.0\%) is not a clean held-out number, since the KANELE script evaluates on the test split, and CERNBox KANELE has no accuracy figure (that data variant was not obtained; only random vectors were simulated). Other differences from the official code: quantisers re-implemented without the brevitas library and not compared numerically; float32 training; one seed. PolyLUT JSC-XL, NeuraLUT JSC-5L (first layer 14 input bits) and the large DWN were not run.
+
+\textbf{Link times (does the template slow the build?).} Table~\ref{tab:link} gives the measured link times.
+
+\begin{table}[t]
+\centering\small
+\caption{\texttt{v++} link wall times (HLS and packaging excluded).}
+\label{tab:link}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}rY@{}}
+\toprule
+Design & Time (min) & Conditions \\
+\midrule
+OpenML template, shared nodes & 73.8 (earlier runs 61.6, 40.7) & four links concurrent, load 14.5 at start \\
+OpenML traditional, shared node & 69.4, 69.9 & same node, load 16.0 \\
+OpenML template, sequential pair & 53.6, 53.0 & one node, interleaved with the traditional links, load mean 13.9 \\
+OpenML traditional, sequential pair & 49.7, 49.6 & same \\
+L template & 83.7, 83.2 & node load mean 29 (11 to 78) \\
+L traditional (trained netlist) & 89.1 (one run) & same \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+On shared nodes, identical template builds varied from 40.7 to 73.8 min, so no template effect could be seen. In the sequential pair the template link is 3.6 min (7\%) slower for the 781-LUT kernel, in placement (+110 s) and routing (+115 s); a plausible cause is the pin-locked cells, not tested separately. For L the sign reverses: the traditional link is 5.9 min (7.1\%) and 5.4 min (6.5\%) slower than the two template links, because synthesising 45,632 behavioural tables takes 31.0 min against 5.3 to 5.5 min for the template. \emph{There are two runs per OpenML design and one traditional L link; no idle node was available; and an aborted attempt on another node took 40.9 min, so absolute times vary by more than the differences.}
+
+\subsection{Build and map cost; amortisation}
+The L template link took 1 h 23 min 42 s at 300 MHz (WNS +0.050 ns, 0 failing endpoints over 448,222, 45,632 cells pin-locked). A new template therefore costs one link plus a map of about 30 Vivado write runs (Section~\ref{sec:upd}). With the measured inputs (traditional link 2,978.0 s, template link 3,199.0 s, map 8,191.0 s, writer 3.165 s, xclbin load 3.47 s), the template route with \texttt{bitpatch.py} is no slower than one traditional link per model from $N=4$ models for OpenML (3.17 h for one model, 3.35 h for 100, against 82.82 h for 100 traditional builds), and from $N=2$ for the Vivado patch path. This is arithmetic on single-run inputs from a loaded node; it assumes the architecture does not change between models, and the map time includes a difference-bitstream test. For L the same arithmetic gives about three models (computed by hand). A LUTRAM row was not computed because no OpenML LUTRAM link exists.
+
+\subsection{byteman and bitman}
+byteman \cite{byteman}, a published bitstream manipulation tool, recognises the xcu50 (as an alias of the VU35P) and can edit words. It contains no LUT, INIT or ECC code, ignores multi-frame writes in the compressed partial bitstream (so its listing of the OpenML template is wrong), does not write CRC check words, and writes an uncompressed rectangle of columns. With positions and ECC words supplied by \texttt{bitpatch.py}, its edit changed all 180 LUT frames correctly; with data bits alone it changed 0 of 180. Its read and write of the whole image does not reproduce the unedited template (cause not found), and acceptance of its output by \texttt{xclbinutil} or on a card was not tested. For the tool alone its word edit is about ten times faster than \texttt{bitpatch.py}. bitman \cite{bitman} was examined statically only: no public source exists, and the prebuilt binary was not executed; its strings list other devices and no xcu50. This comparison also corrected an earlier note on the frame-address layout, which was one bit position off; \texttt{bitpatch.py} does not decode that register and was unaffected.
+
+\subsection{RQ3: does frequent updating help on drifting data?}
+\label{sec:rq3}
+\textbf{Pilot on incomplete trade data (26 October): inconclusive.} Binance spot trades for BTC, ETH and SOL (June to August 2026) \cite{lobstream} were used with a template-compatible network (frozen connectivity and quantisers, 6-bit tables, 48 hidden units of fan-in 6) and a logistic regression, walk-forward over 82 live days with 3 seeds: the model is trained on an initial window, then evaluated on each following day with updates made only from labels already complete at that time. Of 18 comparisons against a frozen model, 17 scored lower MCC with intervals excluding zero and one was indistinguishable. The pilot could not have shown a gain: the frozen model did not decay (per-day MCC trend intervals contain zero for all assets); the 15 min and 1 h policies made identical updates (1,437 each) because the data arrives in hourly chunks; and the dataset retains only 7.2 to 7.6\% of trade identifiers, against 52 to 93\% of volume stated in its README, consistent with a collection bug that leaves one window of about 5 minutes per hour. The repository holds no files for the seven other exchanges named in its README, so no order-book dataset was found. A GPU fine-tune takes 57 to 80 ms, so training is not the bottleneck; the Vivado path (8.7 to 9.0 min) was, and with \texttt{bitpatch.py} (about 3 s) the update path no longer limits any interval studied.
+
+\textbf{Complete data: Binance 1 s klines, 2024-01-01 to 2025-12-31.} BTCUSDT, ETHUSDT and SOLUSDT, 731 days per symbol, every day with 86,400 rows. Seventeen features; the label is the sign of the close-to-close log change over $H=10$ s (primary) and 60 s, in three classes (down, flat, up); every fifth second is sampled. The model is the same LUT network as in the pilot, trained on 2024-01-01 to 2024-01-24; recipes were tuned on 2024-02-01 to 2024-03-31; the test period is 2024-04-01 to 2025-12-31 (640 days, 92 weeks). Each update is trained only on samples whose label is complete before the update time. Eight fine-tune recipes per interval and four full-retrain recipes were tuned on validation. Results use 3 seeds and a paired bootstrap over weeks (Table~\ref{tab:rq3}). The interval covers week-to-week variation only, not seeds or recipes.
+
+\begin{table}[t]
+\centering\small
+\caption{BTC 10 s, test period. $\Delta$MCC against the frozen model with a paired 95\% week-bootstrap interval.}
+\label{tab:rq3}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Policy & MCC & $\Delta$MCC vs never [95\% CI] \\
+\midrule
+never (frozen) & 0.2728 & 0 \\
+fine-tune 1 d & 0.2816 & +0.0088 [+0.0079, +0.0097] \\
+fine-tune 6 h & 0.2831 & +0.0103 [+0.0093, +0.0112] \\
+fine-tune 1 h (fixed on validation) & 0.2801 & +0.0073 [+0.0063, +0.0081] \\
+fine-tune 15 min & 0.2774 & +0.0046 [+0.0035, +0.0055] \\
+fine-tune 5 min & 0.2751 & +0.0023 [+0.0013, +0.0033] \\
+retrain daily / weekly / monthly & 0.2793 / 0.2783 / 0.2763 & +0.0065 / +0.0055 / +0.0035 \\
+gradient boosting, never & 0.2757 & +0.0029 [+0.0026, +0.0033] \\
+logistic regression, never & 0.2480 & $-0.0248$ [$-0.0263$, $-0.0232$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every LUT-network update policy beats the frozen model on BTC 10 s by +1\% to +4\% relative. The gain does not grow below 6 h. The 6 h value is a post-hoc maximum over 11 policies and carries selection bias (validation placed 6 h and 1 h within 0.0001 MCC), so the data do not support sub-hourly updates; the sub-hourly policies use 4 to 12 steps per update, so interval and steps per update are confounded. A never-updated gradient-boosting model is within 0.0029 of the LUT network. The frozen model shows no practical decay (BTC weekly-MCC trend $-3\times10^{-6}$ per week, interval $[-3.8\times10^{-4},+3.5\times10^{-4}]$) and the from-scratch weekly oracle adds only +0.0053 MCC, so headroom is small; some policies score above the oracles, which are therefore not upper bounds. In replication with the BTC recipes (not re-tuned): ETH 10 s +0.0079 (1 d) and +0.0063 (1 h); BTC 60 s +0.0056 (1 d) and +0.0034 (1 h); \textbf{SOL 10 s: no policy helps} ($-0.0015$ at 1 d, $-0.0022$ at 1 h, $-0.0060$ for weekly retraining), and the SOL oracle is itself below the frozen model.
+
+\textbf{Controls.} Self-tests corrupt all data after a cut time and verify that earlier features and predictions are bit-identical; an injected 2-day look-ahead is detected. A placebo with shuffled labels and accumulating updates degrades the model ($-0.1359$ for BTC 10 s), so it shows no spurious positive gain but provides no zero reference. A placebo that restarts from the initial tables gives $+0.0028$ [0.0022, 0.0033], about 40\% of the 1 h gain, a likely class-prior recalibration effect that was not isolated. Not covered: deployment latency (a model is assumed available at the update time) and seed dependence beyond the week bootstrap. Other assets reused the BTC recipes; there is one model class and one data source.
+
+\section{Limitations and open problems}
+\label{sec:limits}
+
+\subsection{What the results support, and in what scope}
+\begin{itemize}
+\item INIT-only updates of a routed template are exact: 0 of 65,536 output mismatches in all 13 card runs and in post-route simulation of 24 models, with no change of routes or placement (functional simulation; one run per configuration; one board model).
+\item A Python writer replaces Vivado for the update (2.1 to 3.3 s, and 4.6 to 8.0 s for L), byte-identical to Vivado on 26 of 27 held-out sets, after a one-off map per template.
+\item A 0.76 MB difference bitstream loads on the U50 through XRT (swap 2,392.7 ms against 3,962.4 ms).
+\item The template costs 1.00 to 1.02 times the trained LUTs at $k=6$, 1.12 to 1.13 at $k=10$ and 1.16 to 1.42 at $k=12$ (L 1.293), with no timing penalty detectable at one placement per design, on faithful ports at published accuracy.
+\item The template route is cheaper than per-model rebuilds from $N=4$ models (OpenML).
+\item The RQ3 evaluation is leakage-checked, and a defect in the first dataset was found and documented.
+\end{itemize}
+
+\subsection{Limitations}
+\begin{enumerate}
+\item \textbf{The original drift motivation does not hold on the data tested.} Complete Binance data gives gains of +0.0023 to +0.0103 MCC on BTC 10 s (+0.0073 for the interval fixed on validation), none on SOL, no benefit from intervals below 6 h, and no frozen-model decay. The first pilot was inconclusive because of the data defect.
+\item \textbf{The template's advantage over runtime-writable tables is narrower than expected.} On the card a LUTRAM table updated in 0.341 ms with no reload, roughly 7,000 times faster than the 2,392.7 ms swap (a different model, inferred-LUTRAM variant). RAM64M8 costs 1.21 to 1.33 times the template's LUTs. The template's remaining advantages are capacity (about 2.3 times, an extrapolation), timing at scale (only the L template met 300 MHz, single placements) and no write logic.
+\item \textbf{The simplified family models were below published accuracy} (the 2-bit PolyLUT and NeuraLUT widths by 5 to 8 points, DWN-style by 2 to 3 points). The faithful ports address this for the cost numbers. KANELE OpenML accuracy is not a held-out number and CERNBox has none.
+\item \textbf{Many results are single runs or single placements}: timing differences, build-time pairs (including the opposite-sign L result), swap times (two runs, load-time spread not measured), kernel medians (0.265 to 0.331 ms, unexplained) and WNS differences. The cost data have no confidence intervals.
+\item \textbf{The post-route check of L with RAM64M8 was not run}, and no RAM64M8 or CFGLUT5 kernel ran on the card.
+\item \textbf{One of 27 held-out sets was refused} (L, V3), so the writer does not cover adversarial structured contents.
+\item \textbf{The FFFF layout rule is unexplained} (empirical, one exercising set, layout only).
+\item \textbf{Each new template costs about 30 Vivado runs} to learn a map (2.3 to 3.1 h for the small templates, 2.73 h plus held-out writes for L).
+\item \textbf{The method depends on an undocumented bitstream format and on unencrypted, unauthenticated bitstreams.} UltraScale+ supports AES-GCM and RSA authentication \cite{ug570}; a patch tool works only on unauthenticated images or where the key holder re-signs. The tested U50 images are unencrypted and unauthenticated; their frames decode as plain configuration data. The format knowledge is tied to one device and one Vivado version.
+\item \textbf{Prior art covers the principle} (Ghent TLUT and DCS), and the KANELE authors name hot-swapping as future work, so concurrent work is possible.
+\item \textbf{No application was found in which the template clearly wins} (Section~\ref{sec:stuck}).
+\item \textbf{Smaller gaps:} DFX partial reconfiguration and BRAM-based tables were not evaluated; nothing was measured through ICAP; the KANELE CERNBox ratio (1.33) and flip-flop growth at $k=12$ are unexplained; sparse templates, other devices, HGQ-LUT, TreeLUT and kernels larger than L were not studied; bitman was not executed.
+\end{enumerate}
+
+\section{Where the project is stuck}
+\label{sec:stuck}
+The open problem is the choice of an application that motivates fast model updates. The literature sweep of 2 November \cite{motivation} examined five candidates (Table~\ref{tab:cand}). Wherever a need for model updates is documented, a runtime-writable memory is the incumbent mechanism, and it updates faster than a bitstream swap. A sixth candidate, multi-tenant cloud, was rejected: AWS builds the image from an uploaded checkpoint, so a tenant has no path to load a patched bitstream. Edge personalisation and federated learning lack any LUT-network source. Cryptocurrency drift is not supported by the project's own study, and for an exchange reached over the internet nanosecond inference is not decisive. Partial reconfiguration (DFX) is a baseline that was not measured, because no U50 DFX load time was found.
+
+\begin{table}[t]
+\centering\small
+\caption{Application candidates from the 2 November sweep, with the documented support and the weakness found for each.}
+\label{tab:cand}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}YY@{}}
+\toprule
+Candidate & Documented support & Weakness found \\
+\midrule
+A. Satellite model updates over a scarce uplink & Post-launch applications (ESA Phi-Sat-2); typical ESA uplink 4 kbit/s, rarely 64 kbit/s (OPS-SAT); the sweep's own arithmetic: about 24 s for 0.76 MB against about 16 min for about 30 MB at 256 kbit/s (inference, not re-verified) & No source covers LUT-network updates in orbit; no mission uplinked a patched bitstream; LUTRAM payloads are equally small; radiation scrubbing unstudied; signed, encrypted updates are recommended; no open data \\
+B. Qubit-readout recalibration & LUNA applies LogicNets to qubit readout (6,095 to 10,642 LUTs, 22 to 25 ns); daily recalibration reported & Calibration cadence makes a 2.39 s swap negligible; incumbents write BRAM or DDR; the public data is one transmon with unknown shot order, so drift must be emulated \\
+C. HEP Level-1 trigger model replacement & CMS runs AXOL1TL and CICADA; calibration LUTs change a few times a year & Multi-week commissioning dominates; no source proposes LUT networks for L1; public data has no time axis; the one link is bit-exact emulator agreement \\
+D. In-network traffic classification & Best-quantified decay (service accuracy down 7.2\% after one month, 43.9\% after two years on ISP TLS traffic); time-ordered CESNET data & Incumbent table writes take ms to seconds (IIsy); the niche is the nanosecond, few-hundred-LUT regime at weekly or monthly cadence \\
+E. Regulated data-only change (DO-178C, FDA) & Parameter data items exist in DO-178C & The ML-certification literature says they are not envisioned for ML models; speculative \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{What is next}
+\label{sec:next}
+All items are planned and none is done.
+
+\textbf{Run-to-run variation study.} Repeat identical builds and card runs and record the spread of link time, placement and WNS, kernel time (0.265 to 0.331 ms, so far unexplained) and xclbin load time. It would put intervals on the timing and swap-time statements of this report, and show whether the template-link effects of $+7\%$ and $-6\%$ are real. It needs an idle or exclusive cluster node.
+
+\textbf{End-to-end demonstration with CESNET-QUIC22.} The dataset has 153 million QUIC flows over four weeks (31 October to 27 November 2022), 102 service classes plus background, CC BY 4.0, and a time axis \cite{quic22}. Week one: extract a class-reduced, quantised feature subset from the first-30-packet sequences, train a PolyLUT or NeuraLUT model on week 1 and measure decay on weeks 2 to 4. Week two: retrain weekly on the template, push three difference bitstreams to the U50, and report accuracy recovery, swap interruption, simulation-against-card agreement and a LUTRAM comparison at matched accuracy. The labels are web services, so the task is traffic classification; intrusion detection is not tested. It would exercise the complete pipeline once. Risks: whether a LUT network reaches useful accuracy on packet-sequence features is untested and is the main schedule risk; decay may be small, as with the cryptocurrency data. Fallbacks: CESNET-TLS-Year22 (one year, 180 labels) for monthly cadence \cite{tlsyear}, or the public qubit-readout dataset with emulated IQ drift. The sweep estimated one to two weeks.
+
+\textbf{Frozen-wiring check.} Train each model with the template's wiring (each neuron's inputs fixed) and with freshly drawn wiring, GPU only, a few hours, and report the accuracy difference. It would show what the template's fixed connectivity costs in accuracy (Question~2).
+
+\textbf{Loose ends.} (a) The post-route simulation of L with cross-neuron RAM64M8 (about 10 h of simulation), which would close the functional check of the writable L variant. (b) A card run of a RAM64M8 or CFGLUT5 kernel, so that the writable baselines have hardware numbers for all variants. (c) Handling of the refused L set V3 by a layout model for the section it falls in, or a documented refusal. (d) Loading the CERNBox and L difference streams on the card. (e) The cause of the FFFF layout rule.
+
+\textbf{Paper.} The measured results of Section~\ref{sec:done} are the material, written for the 2027 FCCM, FPT and FPL cycle. The text has to credit TLUT/DCS as the precursor, quote the KANELE future-work sentence, state the limitations of Section~\ref{sec:limits}, and report the negative results (cryptocurrency drift; 2.39 s against 0.34 ms). Because concurrent work is possible, an early preprint is under consideration.
+
+\section{Questions for the professor}
+\label{sec:questions}
+\begin{enumerate}
+\item \textbf{Motivation and application.} The project measured three ways to change the contents of a hard-wired LUT network: INIT patching of a template (a 2.1 to 3.3 s writer, a 2.39 s swap on the card, 1.00 to 1.42 times the LUTs of a normal build), runtime-writable RAM64M8 or LUTRAM tables (0.341 ms rewrite on the card, 1.21 to 1.33 times the template's LUTs) and CFGLUT5 (about 2 times). No application was found in which the template clearly wins (Section~\ref{sec:stuck}); two candidates with documented update needs are satellite uplinks (no LUT-network source, LUTRAM payloads equally small) and traffic classification (the incumbent table writes take milliseconds to seconds). What contribution and which single application would make this a sound basis for a publication?
+\item \textbf{RQ2 and wiring.} RQ2 (template-aware training) is not studied. The template fixes the inputs of every neuron; the accuracy cost of this against freshly drawn wiring has not been measured and would take a GPU-only experiment of a few hours. The template's area cost is 1.00 to 1.05 times a normal build at $k=6$ to 8 (KANELE CERNBox 1.33), and narrow tables are already used by PolyLUT, NeuraLUT and DWN. Should RQ2 remain part of the project, and is the wiring comparison of interest to report?
+\end{enumerate}
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{logicnets} Y. Umuroglu, Y. Akhauri, N. J. Fraser, M. Blott. LogicNets: Co-designed neural networks and circuits for extreme-throughput applications. FPL 2020. arXiv:2004.03021.
+\bibitem{neuralut} M. Andronic, G. A. Constantinides. NeuraLUT: Hiding neural network density in Boolean synthesizable functions. FPL 2024. arXiv:2403.00849.
+\bibitem{kanele} D. Hoang, A. Gupta, P. Harris. KANELE: Kolmogorov-Arnold networks for efficient LUT-based evaluation. ACM/SIGDA FPGA 2026. arXiv:2512.12850.
+\bibitem{hgqlut} C. Sun, Z. Que, B. Zadeh, Q. Liu, K. H. Alvarez, W. Luk, M. Spiropulu. HGQ-LUT: Fast LUT-aware training and efficient architectures for DNN inference. arXiv:2604.22293, 2026.
+\bibitem{lou2026} B. Lou, H. Wu, P. H. W. Leong. Enhancing LUT-based DNN inference through architecture and connectivity optimization. IEEE TCAD 2026. arXiv:2601.09773.
+\bibitem{alfarisi2013} A. Al Farisi, K. Bruneel, J. M. P. Cardoso, D. Stroobandt. An automatic tool flow for the combined implementation of multi-mode circuits. DATE 2013. \url{https://past.date-conference.com/date16/files/proceedings/2013/pdffiles/07.3_2.PDF}.
+\bibitem{kulkarni2016} A. Kulkarni et al. Dynamic circuit specialisation with tunable LUTs. Int. J. Reconfigurable Computing, 2016. doi:10.1155/2016/5340318.
+\bibitem{us8347243} US patent 8,347,243. \url{https://patents.google.com/patent/US8347243}.
+\bibitem{kanonline} D. Hoang, A. Gupta, P. Harris. Ultrafast on-chip online learning via spline locality in Kolmogorov-Arnold networks. ICML 2026. arXiv:2602.02056.
+\bibitem{lutnet} E. Wang, J. J. Davis, P. Y. K. Cheung, G. A. Constantinides. LUTNet: Rethinking inference in FPGA soft logic. FCCM 2019. arXiv:1904.00938.
+\bibitem{rapidwright} C. Lavin, A. Kaviani. RapidWright: Enabling custom crafted implementations for FPGAs. FCCM 2018.
+\bibitem{prjuray} Project U-Ray (and Project X-Ray): open documentation of UltraScale+ and 7-series bitstreams. \url{https://github.com/f4pga/prjuray}.
+\bibitem{byteman} K. Manev, J. Powell, K. Matas, D. Koch. byteman: A bitstream manipulation framework. ICFPT 2022. \url{https://github.com/FPGA-Research/byteman}.
+\bibitem{bitman} K. D. Pham, E. Horta, D. Koch. BITMAN: A tool and API for FPGA bitstream manipulations. DATE 2017.
+\bibitem{ug570} AMD. UltraScale Architecture Configuration User Guide (UG570), RSA authentication. \url{https://docs.amd.com/r/en-US/ug570-ultrascale-configuration/RSA-Authentication}.
+\bibitem{lobstream} crypto-lob-stream dataset. \url{https://huggingface.co/datasets/Goooddy/crypto-lob-stream}. Binance public archive: \url{https://data.binance.vision}.
+\bibitem{quic22} CESNET-QUIC22 dataset. \url{https://zenodo.org/record/7409923}, \url{https://netmon.fit.cvut.cz/datasets/cesnet-quic22/}.
+\bibitem{tlsyear} CESNET-TLS-Year22 dataset. \url{https://zenodo.org/records/10608607}.
+\bibitem{motivation} Literature sweep of 2 November 2026 on applications and prior art: sources consulted, with how far each was read, in \path{supplementary/literature_sweep_sources.md} (ESA Phi-Sat-2, OPS-SAT, LUNA arXiv:2512.07808, AXOL1TL arXiv:2312.10009, CICADA arXiv:2411.19506, Malekghaini et al.\ 2023, IIsy arXiv:2205.08243 and others). Sources marked snippet-only or unverified there are not relied on here.
+\end{thebibliography}
+
+\appendix
+\section{Where the evidence lives}
+Paths are relative to the \path{source/} folder of the submission (the repository root); \path{supplementary/} is at the top level of the submission. \path{REPORT.md} gives every number with a link to its evidence file; \path{CONCLUSIONS.md} gives the derivation and caveats of each conclusion; \path{REPRODUCE.md} gives the reruns and the cluster-only artifacts (template bitstreams, xclbins, routed checkpoints, with sha256).
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{2.4cm}Y@{}}
+\toprule
+Topic & \path{REPORT.md} section & Repository directories \\
+\midrule
+Template, feasibility study, RapidWright, width sweep & 2, 3.1, 4.3, 5.1 & \path{template/results/} \\
+Card runs, gate failures & 3.2 to 3.4, 4.9 & \path{hw/checkpoint1/results/}, \path{hw/results/}, \path{hw/results/gate_rejected/}, \path{bitpatch/results/card/} \\
+RQ0 across families & 3.5 & \path{families/simplified/results_pr/}, \path{families/faithful/results/} \\
+Vivado path, link times & 4.1, 4.2 & \path{hw/results/}, \path{families/simplified/c5/res/}, \path{bitpatch/results/pair/} \\
+\texttt{bitpatch.py}, maps, held-out checks & 4.4 & \path{bitpatch/}, \path{bitpatch/maps/}, \path{bitpatch/results/heldout_*.log}, \path{bitpatch/results/L/} \\
+FFFF rule & 4.6 & \path{bitpatch/ffff_inv.py}, \path{bitpatch/results/ffff_t3_V2.log} \\
+Difference bitstream, swap times & 4.5, 4.9 & \path{bitpatch/bitdiff.py}, \path{bitpatch/results/e2_*.log}, \path{bitpatch/results/card/} \\
+byteman and bitman & 4.7 & \path{baselines/byteman/logs/} \\
+LUTRAM, RAM64M8, CFGLUT5 & 4.8 & \path{baselines/lutram_cfglut5/results/} \\
+Method comparison, map cost, amortisation & 4.10 to 4.12 & \path{baselines/amortise.py}, \path{bitpatch/results/L/} \\
+RQ1 cost, pruning, faithful ports & 5 & \path{families/simplified/}, \path{families/faithful/} \\
+RQ3 pilot, data defect, klines study & 6.1, 6.2 & \path{drift/pilot_trades/}, \path{drift/klines/results/} \\
+References, limitations & 7, 8 & \path{related/refs.bib}, \path{CONCLUSIONS.md} \\
+Application sweep; previous report & n/a & \path{supplementary/literature_sweep_sources.md}, \path{reports/intermediate_report.pdf} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

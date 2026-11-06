@@ -26,7 +26,7 @@ golden ho_t3/Brand2.bit: 30488512 bytes, candidate /tmp/hold_t3_Brand2.bit: 3048
 header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:08:41\x00' vs b'21:10:44\x00'
 payload (after header) identical: True; sync word to end identical: True
 RESULT: BYTE-IDENTICAL (header differs only in c,d)
-=== t3 -> H20 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/runs_t3/run_H20.txt) bitpatch wall 2.27 s
+=== t3 -> H20 (patch file <scratch>/runs_t3/run_H20.txt) bitpatch wall 2.27 s
 wrote /tmp/hold_t3_H20.bit (30487636 bytes) SW_CRC c3208bd2 {'logical_flips': 4488, 'frames_touched': 156, 'crc_segments_in_place': 0, 'tokens': 2764, 'tokens_reused': 2756, 'body_words_delta': -219, 'relayout': True, 'readback': {'crc_checks': 6, 'touched_frames_checked': 156, 'frames': 77185, 'changed_region_bytes': (1566824, 6788108)}}
 timing {'load': 0.362, 'flips': 0.002, 'frames_ecc': 0.035, 'layout_check': 0.36, 'write': 0.72, 'patch': 0.729, 'swcrc': 0.113, 'verify': 0.962, 'total': 2.184}
 golden ho_t3/H20.bit: 30487636 bytes, candidate /tmp/hold_t3_H20.bit: 30487636 bytes

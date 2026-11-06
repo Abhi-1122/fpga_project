@@ -39,7 +39,7 @@ baselines/   other ways to update a model
   amortise.py      total time to deploy N models
 drift/       RQ3: pilot_trades/ (incomplete trade data, inconclusive), klines/ (complete 1 s data)
 related/     refs.bib and refs_checked.csv (verified references)
-reports/     intermediate report and the course project brief (PDF)
+reports/     interim report (6 Nov, PDF and LaTeX source), intermediate report (31 Oct) and the course project brief
 slides/      presentation (Beamer)
 ```
 

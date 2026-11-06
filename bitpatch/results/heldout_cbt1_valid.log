@@ -1,25 +1,25 @@
-=== cbt1_valid -> V1 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/valid_cbt1/run_V1.txt) bitpatch wall 2.30 s
+=== cbt1_valid -> V1 (patch file <scratch>/valid_cbt1/run_V1.txt) bitpatch wall 2.30 s
 wrote /tmp/hold_cbt1_valid_V1.bit (30706688 bytes) SW_CRC 63b206de {'logical_flips': 54062, 'frames_touched': 600, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 600, 'frames': 77256, 'changed_region_bytes': None}}
 timing {'load': 0.399, 'flips': 0.026, 'frames_ecc': 0.098, 'layout_check': 0.434, 'write': 0.559, 'patch': 0.573, 'swcrc': 0.189, 'verify': 1.041, 'total': 2.218}
 golden vh_cb/V1.bit: 30706688 bytes, candidate /tmp/hold_cbt1_valid_V1.bit: 30706688 bytes
 header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:51:08\x00' vs b'21:06:30\x00'
 payload (after header) identical: True; sync word to end identical: True
 RESULT: BYTE-IDENTICAL (header differs only in c,d)
-=== cbt1_valid -> V2 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/valid_cbt1/run_V2.txt) bitpatch wall 2.37 s
+=== cbt1_valid -> V2 (patch file <scratch>/valid_cbt1/run_V2.txt) bitpatch wall 2.37 s
 wrote /tmp/hold_cbt1_valid_V2.bit (30706688 bytes) SW_CRC 855bf1c8 {'logical_flips': 130392, 'frames_touched': 600, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 600, 'frames': 77256, 'changed_region_bytes': None}}
 timing {'load': 0.374, 'flips': 0.06, 'frames_ecc': 0.172, 'layout_check': 0.496, 'write': 0.614, 'patch': 0.627, 'swcrc': 0.187, 'verify': 1.081, 'total': 2.287}
 golden vh_cb/V2.bit: 30706688 bytes, candidate /tmp/hold_cbt1_valid_V2.bit: 30706688 bytes
 header fields that differ: c: b'2026/10/31\x00' vs b'2026/10/26\x00', d: b'23:55:55\x00' vs b'21:06:30\x00'
 payload (after header) identical: True; sync word to end identical: True
 RESULT: BYTE-IDENTICAL (header differs only in c,d)
-=== cbt1_valid -> V3 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/valid_cbt1/run_V3.txt) bitpatch wall 2.45 s
+=== cbt1_valid -> V3 (patch file <scratch>/valid_cbt1/run_V3.txt) bitpatch wall 2.45 s
 wrote /tmp/hold_cbt1_valid_V3.bit (30706688 bytes) SW_CRC 046b8fa4 {'logical_flips': 173178, 'frames_touched': 600, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 600, 'frames': 77256, 'changed_region_bytes': None}}
 timing {'load': 0.373, 'flips': 0.079, 'frames_ecc': 0.215, 'layout_check': 0.538, 'write': 0.659, 'patch': 0.672, 'swcrc': 0.183, 'verify': 1.117, 'total': 2.361}
 golden vh_cb/V3.bit: 30706688 bytes, candidate /tmp/hold_cbt1_valid_V3.bit: 30706688 bytes
 header fields that differ: c: b'2026/11/01\x00' vs b'2026/10/26\x00', d: b'00:00:41\x00' vs b'21:06:30\x00'
 payload (after header) identical: True; sync word to end identical: True
 RESULT: BYTE-IDENTICAL (header differs only in c,d)
-=== cbt1_valid -> V4 (patch file /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/valid_cbt1/run_V4.txt) bitpatch wall 2.33 s
+=== cbt1_valid -> V4 (patch file <scratch>/valid_cbt1/run_V4.txt) bitpatch wall 2.33 s
 wrote /tmp/hold_cbt1_valid_V4.bit (30706688 bytes) SW_CRC cf403da2 {'logical_flips': 102959, 'frames_touched': 600, 'crc_segments_in_place': 2, 'relayout': False, 'readback': {'crc_checks': 6, 'touched_frames_checked': 600, 'frames': 77256, 'changed_region_bytes': None}}
 timing {'load': 0.381, 'flips': 0.05, 'frames_ecc': 0.146, 'layout_check': 0.473, 'write': 0.589, 'patch': 0.602, 'swcrc': 0.186, 'verify': 1.047, 'total': 2.245}
 golden vh_cb/V4.bit: 30706688 bytes, candidate /tmp/hold_cbt1_valid_V4.bit: 30706688 bytes

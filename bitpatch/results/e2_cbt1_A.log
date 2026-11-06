@@ -1,10 +1,10 @@
 == bitdiff.py cbt1 -> A (default: changed frames only)
-wrote /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/cbt1_diffA.bit (908976 bytes, 1.15 s) {'sections': 10, 'dropped_words': 4731738, 'runs': 50, 'pad_words': {1: 37862, 4: 45942, 6: 37923, 8: 42920}, 'crc_checks': 6, 'logical_flips': 173534, 'frames': 600, 'sw_crc': 'a2ee3f4f', 'bytes': 908976}
+wrote <scratch>/bits/cbt1_diffA.bit (908976 bytes, 1.15 s) {'sections': 10, 'dropped_words': 4731738, 'runs': 50, 'pad_words': {1: 37862, 4: 45942, 6: 37923, 8: 42920}, 'crc_checks': 6, 'logical_flips': 173534, 'frames': 600, 'sw_crc': 'a2ee3f4f', 'bytes': 908976}
 check 1/2 {'check1_frames_written': 600, 'check1_frames_compared': 77256, 'check1_mismatches': 0, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': True}
 check 4 (one flipped data word, CRCs consistent) {'check1_frames_written': 600, 'check1_frames_compared': 77256, 'check1_mismatches': 1, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': False}
 SELFTEST PASSED
 == keep-small variant (frame events of unchanged sections kept, as Vivado does)
-wrote /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/cbt1_diffA_keep.bit (1592416 bytes, 1.26 s) {'sections': 10, 'dropped_words': 4560878, 'runs': 50, 'pad_words': {1: 37862, 4: 45942, 6: 37923, 8: 42920}, 'crc_checks': 6, 'logical_flips': 173534, 'frames': 600, 'sw_crc': 'bd65573c', 'bytes': 1592416}
+wrote <scratch>/bits/cbt1_diffA_keep.bit (1592416 bytes, 1.26 s) {'sections': 10, 'dropped_words': 4560878, 'runs': 50, 'pad_words': {1: 37862, 4: 45942, 6: 37923, 8: 42920}, 'crc_checks': 6, 'logical_flips': 173534, 'frames': 600, 'sw_crc': 'bd65573c', 'bytes': 1592416}
 check 1/2 {'check1_frames_written': 600, 'check1_frames_compared': 77256, 'check1_mismatches': 0, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': True}
 check 4 (one flipped data word, CRCs consistent) {'check1_frames_written': 600, 'check1_frames_compared': 77256, 'check1_mismatches': 1, 'check2_crc_checks': 6, 'check2_bad': 0, 'check2_crc_ok_independent': (6, 0), 'header_ok': True, 'pass': False}
 SELFTEST PASSED
@@ -17,7 +17,7 @@ check 3: ours 600 frames, Vivado 5570 frames
   padding blocks (words), template {1: 37862, 4: 45942, 6: 2816369, 8: 42920}, Vivado diff {1: 37862, 4: 45942, 6: 37923, 8: 42920}
 RESULT: OURS IS A SUBSET OF VIVADO, equal content, Vivado extra frames equal the template
 == sizes
-30706688 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/cbt1_A.bit
-908976 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/cbt1_diffA.bit
-1592416 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/cbt1_diffA_keep.bit
-2406924 /tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/4f64b7dd-da07-48db-847b-f00be45bec2d/scratchpad/bits/cbt1_vivdiffA.bit
+30706688 <scratch>/bits/cbt1_A.bit
+908976 <scratch>/bits/cbt1_diffA.bit
+1592416 <scratch>/bits/cbt1_diffA_keep.bit
+2406924 <scratch>/bits/cbt1_vivdiffA.bit

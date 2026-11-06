@@ -1,4 +1,4 @@
-"""JSC data for Track F.
+"""JSC data for the faithful-model study.
 cernbox: port of the official loader (PolyLUT datasets/jet_substructure/dataset.py:37-91, NeuraLUT v1.0.0 identical):
          h5 file -> drop_duplicates -> train_test_split(test_size=0.2, random_state=42) -> StandardScaler fit on the 80% part.
 r2:      the KANELE copy of OpenML 42468 used in R2 (families/simplified/jsc.py).

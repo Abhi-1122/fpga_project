@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mkT.py <L_trained.npz> <gen dir with in.hex/in.bin/patch_Brand.txt> <outdir> : trained L from Track F (families/faithful/L, unpruned IR) -> patch_T.txt for the L template,
+"""mkT.py <L_trained.npz> <gen dir with in.hex/in.bin/patch_Brand.txt> <outdir> : trained L from the faithful-model study (families/faithful/L, unpruned IR) -> patch_T.txt for the L template,
 golden expected_T.bin (same 65,536 inputs as the other L goldens), the RTL of the traditional (trained-netlist) design, and a Vivado run file for the held-out write."""
 import sys, os, json, hashlib
 import numpy as np
@@ -22,4 +22,4 @@ IR.emit_rtl(p, out + '/rtl_trained', 'trained')
 for tag in ('Brand', 'A'):
     e = np.fromfile(os.path.join(gen, 'expected_%s.bin' % tag), '<u4'); print('expected_T vs %s differ in %d of %d words' % (tag, int((e != w).sum()), len(w)))
 print('trained L: neurons %s, cells %d, patch sha256 %s, distinct outputs %d' % ([x['src'].shape[0] for x in p['layers']], len(tmpl_cells), hashlib.sha256(lines.encode()).hexdigest()[:16], len(set(w.tolist()))))
-# class prediction accuracy of the golden on the held-in 5000 real test inputs is not computed here (accuracy is Track F's number, families/faithful/L/L_trained.json)
+# class prediction accuracy of the golden on the held-in 5000 real test inputs is not computed here (accuracy is reported by the faithful-model study, families/faithful/L/L_trained.json)
