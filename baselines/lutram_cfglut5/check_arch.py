@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check_arch.py: regenerate L's wiring from families/simplified/train_fams.py TableNet("poly", F=4, beta=3, hidden=[256,128,64], obits=4, seed=11) + ir.prune,
 hash it (sha256 definition as written in bitpatch/L/arch.json 'sha256_definition': per layer header b"layer %d %d %d %d\\n" % (l, n, k, nb) then the pruned
-src matrix as little-endian int32, C order) and compare, entry by entry, with Track E's arch.json. Exit 1 on any difference."""
+src matrix as little-endian int32, C order) and compare, entry by entry, with bitpatch/L/arch.json. Exit 1 on any difference."""
 import sys, os, json, hashlib, numpy as np
 import rtwlib as W, ir as IR
 import torch, train_fams as tf

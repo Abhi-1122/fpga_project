@@ -13,7 +13,7 @@ def emit(name, k, n, table):
 for k in range(4, 13):
     emit(f"rand_k{k}", k, 8, rand_table(k, 8, rng))
     emit(f"smooth_k{k}", k, 8, smooth_table(k, 8, rng))
-base = "/tmp/claude-1000/-home-abhishekg-Documents-FPGA-Proj/cf6b47f1-32df-4e85-8f23-5b6c2b7557c2/scratchpad/kanele/benchmarks"
+base = os.path.join(os.environ.get("KANELE_REPO", "kanele"), "benchmarks")   # clone of github.com/duchstf/KANELE
 real = [("JSC_OpenML/models/official", 0, 6, 7), ("JSC_OpenML/models/official", 1, 7, 6), ("JSC_CERNBox/models/20250920_175126", 0, 8, 8)]
 for d, L, k, n in real:
     fs = sorted(glob.glob(f"{base}/{d}/firmware/mem/lut_{L}_*.mem"))[:10]

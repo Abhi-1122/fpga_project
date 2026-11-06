@@ -1,5 +1,5 @@
 #!/bin/bash
-# MAIN SESSION ONLY. Run from this folder.
+# Card job: run manually through the course gate, from this folder.
 FS=${FPGA_SUBMIT:-$HOME/fpga-client/fpga-client/fpga-submit}
 $FS --check design.xclbin host
 $FS design.xclbin host --input in.bin --input expected_T.bin --input expected_Brand.bin -- design.xclbin expected_T.bin expected_Brand.bin

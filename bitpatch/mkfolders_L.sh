@@ -7,7 +7,7 @@ mk() { rm -rf $C/$1; mkdir -p $C/$1; cd $C/$1; cp $R2/card/host host; cp $B/gen/
 mk L_brand; cp $B/work/kan_Lt1.xclbin design.xclbin; cp $B/gen/expected_Brand.bin $B/gen/expected_A.bin .
 cat > submit.sh <<EOS
 #!/bin/bash
-# MAIN SESSION ONLY. Run from this folder.
+# Card job: run manually through the course gate, from this folder.
 FS=$FS
 \$FS --check design.xclbin host
 \$FS design.xclbin host --input in.bin --input expected_Brand.bin --input expected_A.bin -- design.xclbin expected_Brand.bin expected_A.bin
@@ -21,17 +21,17 @@ FAIL looks like: RESULT: FAIL ... with mismatches[expected_Brand.bin] > 0 and ex
 EOS
 source ~/lutnn_r0/smoke/env.sh >/dev/null 2>&1; mkdir -p $B/xcl
 xclbinutil -i $B/work/kan_Lt1.xclbin --replace-section BITSTREAM:RAW:$B/up/L_T.bit -o $B/xcl/kan_L_T.xclbin > $B/work/xclbinutil_LT.log 2>&1
-# ---- L_trained: template patched by bitpatch.py to Track F's trained L (families/faithful/L/L_trained.npz)
+# ---- L_trained: template patched by bitpatch.py to the trained L (families/faithful/L/L_trained.npz)
 mk L_trained; cp $B/xcl/kan_L_T.xclbin design.xclbin; cp $B/gen/expected_T.bin expected_T.bin; cp $B/gen/expected_Brand.bin .
 cat > submit.sh <<EOS
 #!/bin/bash
-# MAIN SESSION ONLY. Run from this folder.
+# Card job: run manually through the course gate, from this folder.
 FS=$FS
 \$FS --check design.xclbin host
 \$FS design.xclbin host --input in.bin --input expected_T.bin --input expected_Brand.bin -- design.xclbin expected_T.bin expected_Brand.bin
 EOS
 cat > expect.txt <<'EOS'
-Design: architecture L template patched by bitpatch.py (no Vivado) and xclbinutil --replace-section to the trained L of Track F (families/faithful/L/L_trained.npz, test accuracy 74.22 % on the R2 split, per Track F). The bitstream is byte-identical to a fresh Vivado write of the same contents (results/L/heldout_L_T.log).
+Design: architecture L template patched by bitpatch.py (no Vivado) and xclbinutil --replace-section to the trained L (families/faithful/L/L_trained.npz, test accuracy 74.22 % on the R2 split). The bitstream is byte-identical to a fresh Vivado write of the same contents (results/L/heldout_L_T.log).
 Command: ./submit.sh
 PASS looks like:  RESULT: PASS load=~3500 ms kernel_median=~0.3 ms n=65536 mismatches[expected_T.bin]=0 mismatches[expected_Brand.bin]=65536   (exit 0; metrics.txt pass 1)
 FAIL looks like: mismatches[expected_T.bin] > 0 with exit 1 (if mismatches[expected_Brand.bin]=0 the old bitstream is still loaded), or "host error: ..." exit 3.
@@ -39,7 +39,7 @@ EOS
 mk L_random_A; cp $B/out_L/p_verify.xclbin design.xclbin; cp $B/gen/expected_A.bin $B/gen/expected_Brand.bin .
 cat > submit.sh <<EOS
 #!/bin/bash
-# MAIN SESSION ONLY. Run from this folder.
+# Card job: run manually through the course gate, from this folder.
 FS=$FS
 \$FS --check design.xclbin host
 \$FS design.xclbin host --input in.bin --input expected_A.bin --input expected_Brand.bin -- design.xclbin expected_A.bin expected_Brand.bin

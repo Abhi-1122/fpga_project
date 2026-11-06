@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""precheck_diff.py <tmpl.bit> <full.bit> <diff.bit> <viv_diff.bit>: pre-submission checks of the bitdiff.py stream (main session, 1 Nov).
+"""precheck_diff.py <tmpl.bit> <full.bit> <diff.bit> <viv_diff.bit>: pre-submission checks of the bitdiff.py stream (1 Nov 2026).
 1. non-frame command skeleton (all registers except FAR/FDRI/CRC/MFWR and CMD WCFG/MFW/NULL; reg 30 = SLR forwarding, kept with its length)
    equals Vivado's -reference_bitfile stream, and equals the full patched stream apart from reg-30 lengths;
 2. SLR-forwarding (reg 30) packets: lengths and filler content equal Vivado's;
