@@ -454,12 +454,12 @@ All items are planned and none is done.
 \bibitem{lobstream} crypto-lob-stream dataset. \url{https://huggingface.co/datasets/Goooddy/crypto-lob-stream}. Binance public archive: \url{https://data.binance.vision}.
 \bibitem{quic22} CESNET-QUIC22 dataset. \url{https://zenodo.org/record/7409923}, \url{https://netmon.fit.cvut.cz/datasets/cesnet-quic22/}.
 \bibitem{tlsyear} CESNET-TLS-Year22 dataset. \url{https://zenodo.org/records/10608607}.
-\bibitem{motivation} Literature sweep of 2 November 2026 on applications and prior art: sources consulted, with how far each was read, in \path{supplementary/literature_sweep_sources.md} (ESA Phi-Sat-2, OPS-SAT, LUNA arXiv:2512.07808, AXOL1TL arXiv:2312.10009, CICADA arXiv:2411.19506, Malekghaini et al.\ 2023, IIsy arXiv:2205.08243 and others). Sources marked snippet-only or unverified there are not relied on here.
+\bibitem{motivation} Literature sweep of 2 November 2026 on applications and prior art. Main sources: ESA Phi-Sat-2 and OPS-SAT mission pages, LUNA arXiv:2512.07808, AXOL1TL arXiv:2312.10009, CICADA arXiv:2411.19506, Malekghaini et al.\ 2023 (Computer Networks), IIsy arXiv:2205.08243. Sources seen only in search results are not relied on here.
 \end{thebibliography}
 
 \appendix
 \section{Where the evidence lives}
-Paths are relative to the \path{source/} folder of the submission (the repository root); \path{supplementary/} is at the top level of the submission. \path{REPORT.md} gives every number with a link to its evidence file; \path{CONCLUSIONS.md} gives the derivation and caveats of each conclusion; \path{REPRODUCE.md} gives the reruns and the cluster-only artifacts (template bitstreams, xclbins, routed checkpoints, with sha256).
+Paths are relative to the \path{source/} folder of the submission (the repository root). \path{REPORT.md} gives every number with a link to its evidence file; \path{CONCLUSIONS.md} gives the derivation and caveats of each conclusion; \path{REPRODUCE.md} gives the reruns and the cluster-only artifacts (template bitstreams, xclbins, routed checkpoints, with sha256).
 
 \begin{table}[h]
 \centering\footnotesize
@@ -480,7 +480,7 @@ Method comparison, map cost, amortisation & 4.10 to 4.12 & \path{baselines/amort
 RQ1 cost, pruning, faithful ports & 5 & \path{families/simplified/}, \path{families/faithful/} \\
 RQ3 pilot, data defect, klines study & 6.1, 6.2 & \path{drift/pilot_trades/}, \path{drift/klines/results/} \\
 References, limitations & 7, 8 & \path{related/refs.bib}, \path{CONCLUSIONS.md} \\
-Application sweep; previous report & n/a & \path{supplementary/literature_sweep_sources.md}, \path{reports/intermediate_report.pdf} \\
+Previous report & n/a & \path{reports/intermediate_report.pdf} \\
 \bottomrule
 \end{tabularx}
 \end{table}
