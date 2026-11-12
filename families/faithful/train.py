@@ -18,9 +18,9 @@ CFG = {
 }
 
 
-def tablenet_wiring(hidden, F, seed):
+def tablenet_wiring(hidden, F, seed, nfeat=16, nout=5):
     """wiring drawn exactly as families/simplified/train_fams.py TableNet.__init__ (RandomState(seed), choice(n_prev, F, replace=False) per neuron, layer by layer)"""
-    g = np.random.RandomState(seed); sizes = [16] + list(hidden) + [5]
+    g = np.random.RandomState(seed); sizes = [nfeat] + list(hidden) + [nout]
     return [np.stack([g.choice(sizes[l], size=F, replace=False) for _ in range(sizes[l + 1])]) for l in range(len(sizes) - 1)]
 
 

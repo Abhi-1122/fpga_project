@@ -1,0 +1,39 @@
+#!/bin/bash
+# usage: drift/cesnet_quic22/run_all.sh            full check (GPU): prep if needed, 16 trainings (2 variants x 2 models x 4 Tuesdays), evaluate
+#        SMOKE=1 drift/cesnet_quic22/run_all.sh    tiny run (5000 rows per day, 2 epochs, SMOKE_EPOCHS to change) in $W/smoke; results go to $W/smoke/results; DEVICE=cpu for CPU
+# Needs $RAW/q22_<day>.csv.gz for the four days (default ~/cesnet_work/raw, from fetch.py). Resumable: a finished model (its .json) is skipped.
+# Env: W work dir (~/cesnet_work), RAW, EPOCHS (100), DEVICE (cuda). Logs: drift/cesnet_quic22/logs (smoke: $W/smoke/logs).
+set -e
+H=$(cd "$(dirname "$0")" && pwd); W=${W:-$HOME/cesnet_work}; RAW=${RAW:-$W/raw}; EPOCHS=${EPOCHS:-100}; DEVICE=${DEVICE:-cuda}; NICE=; ROWS=
+if [ -n "$SMOKE" ]; then
+  W=$W/smoke; EPOCHS=${SMOKE_EPOCHS:-2}; ROWS="--rows 5000"
+  RES=$W/results; LOGS=$W/logs
+else
+  RES=$H/results; LOGS=$H/logs
+fi
+mkdir -p "$W/models" "$RES" "$LOGS"; cd "$H"
+t0=$(date +%s)
+{ [ -f "$W/classes.json" ] && [ -f "$RES/class_shares.csv" ]; } || $NICE python3.12 prep.py --raw "$RAW" --work "$W" --results "$RES" $ROWS 2>&1 | tee "$LOGS/prep.log"
+# GPU time estimate: seconds per optimiser step measured on the RTX 3070 Ti with train.py (5 epochs on 20221101, batch 1024): poly_s 5.5 ms, poly_L 8.0 ms,
+# float MLP 1.5 ms; steps = epochs x ceil(0.8 x 400000 x closed-world fraction / 1024). Excludes the golden-model scoring after each run (seconds).
+python3.12 - "$H" "$RES" "${EST_EPOCHS:-100}" <<'EOF'
+import sys, math, pandas as pd
+R, E = sys.argv[2], int(sys.argv[3]); sps = dict(poly_s=0.0055, poly_L=0.0080, mlp=0.0015)
+cs = pd.read_csv(R + "/class_shares.csv"); tot = 0
+for v, m in (("early10", "poly_s"), ("Lcompat", "poly_L")):
+    d = cs[(cs.variant == v) & (cs.day.astype(str) == "20221101")]; keep = d.rows_kept.iloc[0] / (d.n.iloc[0] / d.share_of_all_flows.iloc[0])
+    steps = E * math.ceil(0.8 * 400000 * keep / 1024)
+    for mm in (m, "mlp"): tot += 4 * steps * sps[mm]; print(f"estimate {v} {mm}: {steps} steps/run, {sps[mm]*1000:.1f} ms/step -> {4*steps*sps[mm]/60:.1f} min for 4 days")
+print(f"estimated GPU time for the whole run at {E} epochs: {tot/60:.0f} min")
+EOF
+for v in early10 Lcompat; do
+  case $v in early10) models="poly_s mlp";; Lcompat) models="poly_L mlp";; esac
+  for m in $models; do for d in 20221101 20221108 20221115 20221122; do
+    n=${v}_${m}_$d
+    if [ -f "$W/models/$n.json" ]; then echo "skip $n"; continue; fi
+    s=$(date +%s); $NICE python3.12 train.py $v $d $m --epochs "$EPOCHS" --device "$DEVICE" --work "$W" > "$LOGS/$n.log" 2>&1
+    echo "$n done in $(( $(date +%s) - s )) s: $(tail -1 "$LOGS/$n.log" | python3.12 -c 'import sys,json; r=json.loads(sys.stdin.read()); print("val %.4f test %.4f" % (r["val_acc"], r["test_acc"]), "agree", r.get("float_int_agreement_val"))')"
+  done; done
+done
+$NICE python3.12 evaluate.py --work "$W" --results "$RES" 2>&1 | tee "$LOGS/evaluate.log"
+echo "total $(( $(date +%s) - t0 )) s"
