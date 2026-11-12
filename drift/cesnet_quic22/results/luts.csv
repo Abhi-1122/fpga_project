@@ -1,0 +1,9 @@
+variant,model,train_day,neurons_per_layer,lut6
+early10,poly_s,20221101,"[45, 21, 10]",14592
+early10,poly_s,20221108,"[45, 21, 10]",14592
+early10,poly_s,20221115,"[45, 21, 10]",14592
+early10,poly_s,20221122,"[45, 21, 10]",14592
+Lcompat,poly_L,20221101,"[156, 57, 18, 5]",45632
+Lcompat,poly_L,20221108,"[156, 57, 18, 5]",45632
+Lcompat,poly_L,20221115,"[156, 57, 18, 5]",45632
+Lcompat,poly_L,20221122,"[156, 57, 18, 5]",45632

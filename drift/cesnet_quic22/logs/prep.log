@@ -1,0 +1,9 @@
+early10 20221101 rows 398828 kept 197556 padded 2642 split [157984, 19733, 19839]
+Lcompat 20221101 rows 398828 kept 127060 padded 966 split [101670, 12665, 12725]
+early10 20221108 rows 401032 kept 173371 padded 3832 split [138805, 17360, 17206]
+Lcompat 20221108 rows 401032 kept 76888 padded 704 split [61538, 7676, 7674]
+early10 20221115 rows 399943 kept 175232 padded 3647 split [140382, 17406, 17444]
+Lcompat 20221115 rows 399943 kept 77060 padded 770 split [61679, 7617, 7764]
+early10 20221122 rows 400401 kept 175360 padded 3610 split [140159, 17685, 17516]
+Lcompat 20221122 rows 400401 kept 77117 padded 742 split [61672, 7773, 7672]
+classes {'early10': ['instagram', 'facebook-media', 'facebook-graph', 'facebook-web', 'google-services', 'youtube', 'google-www', 'google-play', 'discord', 'google-gstatic'], 'Lcompat': ['instagram', 'facebook-media', 'facebook-graph', 'facebook-web', 'google-services']}
