@@ -1,15 +1,18 @@
 """Feature matrices for the CESNET-QUIC22 feasibility check.
-usage: python3.12 prep.py [--raw ~/cesnet_work/raw] [--work ~/cesnet_work] [--results DIR] [--rows N]     prep.py --selftest
-Reads q22_<day>.csv.gz (fetch.py output) for the four Tuesdays and writes <work>/<variant>_<day>.npz (X float32, y int, split 0/1/2 = train/val/test,
+usage: python3.12 prep.py [--dataset quic22|tlsy22] [--raw ~/cesnet_work/raw] [--work ~/cesnet_work] [--results DIR] [--rows N]     prep.py --selftest
+Reads <prefix>_<day>.csv.gz (fetch.py output) for the dataset's days (DATASETS) and writes <work>/<variant>_<day>.npz (X float32, y int, split 0/1/2 = train/val/test,
 classes, n_padded), <work>/classes.json and <results>/class_shares.csv. --rows N keeps a random N rows per day (smoke test).
-Classes: top-K services (APP) of 20221101, fixed for all weeks; flows of other services and the background label are dropped (closed world).
+Classes: top-K services (APP) of the first day, fixed for all later days; flows of other services and the background label are dropped (closed world).
   early10  first 10 packets, signed payload size (size x direction) and log1p(inter-packet time) per packet = 20 features, K = 10
   Lcompat  first 8 packets, the same two values = 16 features, K = 5 (the input/output interface of the L template: 16 x 3 bits in, 5 out)
-Features are standardised with mean/std of the 20221101 training split and the same numbers are used for every later day. Flows with fewer packets
+Features are standardised with mean/std of the first day's training split and the same numbers are used for every later day. Flows with fewer packets
 than the window are zero padded (count in class_shares.csv). The few negative inter-packet times (-1) are clipped to 0."""
 import argparse, json, os, sys, numpy as np, pandas as pd
 
-DAYS = ["20221101", "20221108", "20221115", "20221122"]
+DATASETS = {"quic22": ("q22", ["20221101", "20221108", "20221115", "20221122"]),                                  # four Tuesdays, fetch.py
+            "tlsy22": ("tls", ["20220111", "20220208", "20220308", "20220412", "20220510", "20220614", "20220712", "20220809", "20220913",
+                               "20221011", "20221108", "20221206"])}                                               # second Tuesday per month
+PREFIX, DAYS = DATASETS["quic22"]
 VARIANTS = {"early10": dict(n=10, K=10), "Lcompat": dict(n=8, K=5)}
 BACKGROUND = "default-background"
 PPI = [f"{p}{i}" for p in ("ipt", "dir", "size") for i in range(30)]
@@ -23,7 +26,7 @@ def features(ipt, dr, size, n):
 
 
 def load_day(raw, day, rows):
-    df = pd.read_csv(f"{raw}/q22_{day}.csv.gz", usecols=["APP", "PPI_LEN"] + PPI)
+    df = pd.read_csv(f"{raw}/{PREFIX}_{day}.csv.gz", usecols=["APP", "PPI_LEN"] + PPI)
     return df.sample(rows, random_state=0) if rows and rows < len(df) else df
 
 
@@ -34,9 +37,10 @@ def selftest():
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--raw", default="~/cesnet_work/raw"); ap.add_argument("--work", default="~/cesnet_work")
+    global PREFIX, DAYS
+    ap = argparse.ArgumentParser(); ap.add_argument("--dataset", default="quic22", choices=list(DATASETS)); ap.add_argument("--raw", default="~/cesnet_work/raw"); ap.add_argument("--work", default="~/cesnet_work")
     ap.add_argument("--results", default=os.path.dirname(os.path.abspath(__file__)) + "/results"); ap.add_argument("--rows", type=int, default=0)
-    a = ap.parse_args(); raw, W, R = (os.path.expanduser(p) for p in (a.raw, a.work, a.results)); os.makedirs(W, exist_ok=True); os.makedirs(R, exist_ok=True)
+    a = ap.parse_args(); PREFIX, DAYS = DATASETS[a.dataset]; raw, W, R = (os.path.expanduser(p) for p in (a.raw, a.work, a.results)); os.makedirs(W, exist_ok=True); os.makedirs(R, exist_ok=True)
     first = load_day(raw, DAYS[0], a.rows)
     ranked = first.APP[first.APP != BACKGROUND].value_counts().index.tolist()
     meta, shares = {}, []
