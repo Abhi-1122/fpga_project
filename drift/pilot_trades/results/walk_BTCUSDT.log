@@ -1,7 +1,0 @@
-BTCUSDT thr_bps 0.75960076 class share init [0.33466091 0.33337073 0.33196836]
-BTCUSDT 0 best epoch 4
-BTCUSDT 0 done {'never': 0.6426, 'ft_1d': 0.6534, 'ft_6h': 0.6497, 'ft_1h': 0.6102, 'ft_15m': 0.6092, 'ft_5m': 0.5958, 'retrain_1d': 0.649, 'lr_never': 0.644, 'lr_retrain_1d': 0.6536}
-BTCUSDT 1 best epoch 4
-BTCUSDT 1 done {'never': 0.6435, 'ft_1d': 0.6525, 'ft_6h': 0.649, 'ft_1h': 0.6127, 'ft_15m': 0.6126, 'ft_5m': 0.5985, 'retrain_1d': 0.6482, 'lr_never': 0.644, 'lr_retrain_1d': 0.6536}
-BTCUSDT 2 best epoch 4
-BTCUSDT 2 done {'never': 0.644, 'ft_1d': 0.6532, 'ft_6h': 0.6487, 'ft_1h': 0.6109, 'ft_15m': 0.611, 'ft_5m': 0.5955, 'retrain_1d': 0.6495, 'lr_never': 0.644, 'lr_retrain_1d': 0.6536}

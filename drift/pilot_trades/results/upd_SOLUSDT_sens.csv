@@ -1,8 +1,0 @@
-policy,updates_per_seed,median_update_ms,p95_update_ms
-never,0,0.0,0.0
-ft_1d,81,226.7,246.0
-ft_6h,326,226.9,253.6
-ft_1h,1437,262.1,304.1
-ft_15m,1437,279.4,311.0
-ft_5m,2470,272.0,310.4
-retrain_1d,81,1812.7,2069.2
