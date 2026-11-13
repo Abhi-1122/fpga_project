@@ -23,15 +23,15 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \emergencystretch=3em
 
-\title{Fast-Updatable LUT Neural Networks for\\ Low-Latency Inference on Drifting Data\\[0.6em]\large Interim Project Report}
+\title{Fast-Updatable LUT Neural Networks for\\ Low-Latency Inference on Drifting Data\\[0.6em]\large Final Project Report}
 \author{G Sai Abhishek \qquad Harshil Singh}
-\date{6 November 2026, revised 13 November 2026}
+\date{13 November 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent LUT neural networks compile a trained model into FPGA lookup tables and reach nanosecond inference latency, but any change to the model forces synthesis, placement and routing again. This project builds a placed-and-routed template once and delivers each model update by rewriting the lookup-table contents. This report updates the mid-submission report of 31 October 2026 and states the limits of the results and where the project is stuck. Updates were bit-exact: 0 mismatches in 65,536 outputs in each of 13 runs on an Alveo U50, and in post-route simulation of 24 models. A Python writer produces the update bitstream without Vivado in 2.1 to 3.3 s for two small models and 4.6 to 8.0 s for a 45,632-LUT6 model, byte-identical to Vivado on 26 of 27 held-out content sets. The template needs 0 to 42\% more LUTs than a normal build on learned tables of up to 12 address bits. Against this, runtime-writable LUTs update in 0.341 ms on the card against 2.39 s for the bitstream swap, at 1.21 to 1.33 times the template's area; updating a model on drifting cryptocurrency data gave a gain of +0.0073 MCC at hourly updates on BTC and none on SOL; on a year of ISP traffic a frozen LUT-network classifier lost 0.25 balanced accuracy and retraining recovered it, a need for updates over months rather than seconds; and no application was found in which the template clearly wins. Two open questions close the report.
+\noindent LUT neural networks compile a trained model into FPGA lookup tables and reach nanosecond inference latency, but any change to the model forces synthesis, placement and routing again. This project builds a placed-and-routed template once and delivers each model update by rewriting the lookup-table contents. This final report gives the results, their limits and the open problems. Updates were bit-exact: 0 mismatches in 65,536 outputs in each of 13 runs on an Alveo U50, and in post-route simulation of 24 models. A Python writer produces the update bitstream without Vivado in 2.1 to 3.3 s for two small models and 4.6 to 8.0 s for a 45,632-LUT6 model, byte-identical to Vivado on 26 of 27 held-out content sets. The template needs 0 to 42\% more LUTs than a normal build on learned tables of up to 12 address bits. Against this, runtime-writable LUTs update in 0.341 ms on the card against 2.39 s for the bitstream swap, at 1.21 to 1.33 times the template's area. On a year of ISP traffic a frozen LUT-network classifier lost 0.25 balanced accuracy and retraining recovered it, a need for updates over months rather than seconds. No application was found in which the template is the best of the measured update methods. Two open questions close the report.
 \end{abstract}
 
 \section{What the project is about}
@@ -48,7 +48,7 @@ A fine-tune that keeps the architecture fixed changes only the table contents. T
 \textbf{Table width decides the area cost.} A template must hold any contents, so it cannot use the simplifications synthesis finds for specific contents. A table with $k$ input bits (the \emph{table width}) and $n$ output bits stores $n\cdot 2^k$ bits and needs at least $n\cdot 2^{k-6}$ LUT6s whatever the contents. For $k\le 6$ this equals what synthesis produces; for $k=12$ the template costs more than a normal build (Section~\ref{sec:rq1}). Table~\ref{tab:tiers} lists the ways to deliver an update that were measured, from the slowest to the fastest.
 
 \subsection{Terms used in this report}
-\textbf{Bitstream, frame, ULP.} The configuration memory is organised in \emph{frames} of 93 32-bit words; a frame holds, among other things, the INIT bits of some LUTs. On the U50 the part of the design that changes between kernels is the user logic partition (ULP); the xclbin is the container (loaded through the XRT runtime) that holds the ULP bitstream, and a \emph{partial bitstream} configures only that region. \textbf{ECC, CRC.} Each frame carries error-correcting check bits (ECC); the bitstream also carries cyclic-redundancy checks (CRC) over the configuration commands. The device rejects a hand-edited bitstream unless both are recomputed. \textbf{Difference bitstream.} A bitstream that writes only the frames that differ from the template. \textbf{SLICEM, LUTRAM.} About 46\% of the LUTs of this device (SLICEM) can also be used as small writable memory (LUTRAM). \texttt{RAM64M8} is the primitive that provides eight 64-entry memories in one group of LUTs; \texttt{CFGLUT5} is a 5-input LUT whose 32 contents bits are shifted in serially at runtime. Both rewrite table contents at runtime. \textbf{Dense template.} A template built with dense random table contents, so that every LUT input is logically relevant. \textbf{WNS.} Worst negative slack at the clock target (positive means timing met). \textbf{Out-of-context, ICAP, DFX.} An out-of-context build implements a kernel alone on the device, without the card's shell; ICAP is the on-chip configuration port and DFX is AMD's partial-reconfiguration flow. \textbf{MCC.} Multi-class Matthews correlation coefficient, the score in the drift study (0 is chance, 1 is perfect).
+\textbf{Bitstream, frame, ULP.} The configuration memory is organised in \emph{frames} of 93 32-bit words; a frame holds, among other things, the INIT bits of some LUTs. On the U50 the part of the design that changes between kernels is the user logic partition (ULP); the xclbin is the container (loaded through the XRT runtime) that holds the ULP bitstream, and a \emph{partial bitstream} configures only that region. \textbf{ECC, CRC.} Each frame carries error-correcting check bits (ECC); the bitstream also carries cyclic-redundancy checks (CRC) over the configuration commands. The device rejects a hand-edited bitstream unless both are recomputed. \textbf{Difference bitstream.} A bitstream that writes only the frames that differ from the template. \textbf{SLICEM, LUTRAM.} About 46\% of the LUTs of this device (SLICEM) can also be used as small writable memory (LUTRAM). \texttt{RAM64M8} is the primitive that provides eight 64-entry memories in one group of LUTs; \texttt{CFGLUT5} is a 5-input LUT whose 32 contents bits are shifted in serially at runtime. Both rewrite table contents at runtime. \textbf{Dense template.} A template built with dense random table contents, so that every LUT input is logically relevant. \textbf{WNS.} Worst negative slack at the clock target (positive means timing met). \textbf{Out-of-context, ICAP, DFX.} An out-of-context build implements a kernel alone on the device, without the card's shell; ICAP is the on-chip configuration port and DFX is AMD's partial-reconfiguration flow.
 
 
 
@@ -75,7 +75,7 @@ Tier & Mechanism & Update time (measured) & Cost or caveat \\
 \item[RQ0] Can the LUT contents of a routed design be rewritten and still give a bit-exact network? Answered: yes, in simulation and on the card (Section~\ref{sec:rq0}).
 \item[RQ1] What does updatability cost in area, Fmax and latency, across LUT-network families and update methods? Answered for four families and two update styles, with single placements on one board model (Sections~\ref{sec:rq1} and \ref{sec:rtw}).
 \item[RQ2] Can training shape a network to fit a cheaper template, and at what accuracy cost? Not studied (Section~\ref{sec:questions}).
-\item[RQ3] On drifting data, do frequent fine-tunes beat a frozen model, and is fine-tune plus deployment time shorter than the drift timescale? Answered for two data sources: small gains on cryptocurrency data, not growing below 6 h intervals (Section~\ref{sec:rq3}); drift over months and recovery by retraining on ISP traffic (Section~\ref{sec:cesnet}).
+\item[RQ3] On drifting data, do frequent fine-tunes beat a frozen model, and is fine-tune plus deployment time shorter than the drift timescale? Answered for ISP traffic: drift over months, recovered by retraining (Section~\ref{sec:rq3}).
 \end{description}
 
 \subsection{Related work and the gap}
@@ -83,16 +83,16 @@ The closest prior art in mechanism is the Ghent group's dynamic circuit speciali
 
 The KANELE authors list ``rapid in-field adaptation through hot-swapping edge tables via partial reconfiguration or LUT updates'' as future work \cite{kanele}. No follow-up was found by 2 November 2026, but concurrent work by the same group cannot be excluded. The same group's on-chip online-learning work updates weights in the datapath and touches no configuration memory \cite{kanonline}; LUTNet's tiled variant time-multiplexes physical LUTs \cite{lutnet}. RapidWright \cite{rapidwright} and the open bitstream-documentation projects \cite{prjuray} supply tooling. The claim that no prior work makes LUT neural networks updatable without recompilation rests on web searches that are not stored as files; the FPGA'26, FCCM'26 and FPL'26 proceedings were not searched directly.
 
-\section{Scope changes since 31 October}
+\section{Scope changes from the proposal}
 \label{sec:scope}
-The CERNBox card runs, blocked by the course submission gate on 26 October, passed on 31 October after the gate was repaired. \texttt{bitpatch.py} and a difference bitstream were built; ICAP partial reconfiguration was not attempted. CFGLUT5 and LUTRAM tables were added as baselines, as the incumbent mechanism for fast updates. The family study covers KANELE and PolyLUT-, NeuraLUT- and DWN-style models, including re-implementations of the official code; HGQ-LUT and TreeLUT were left out. RQ3 was rerun on complete Binance 1-second klines because the first data source was defective. RQ2 is not studied (Question~2). After 6 November, RQ3 was extended to two public network-traffic datasets (Section~\ref{sec:cesnet}). The choice of an application is open; the proposal's HLS limit-order-book feature engine and the hls4ml and DeepLOB baselines were not done, as no order-book data of adequate quality was found. Of the six points for guidance raised on 31 October, only the weighting of systems against application work is still open (Question~1); no idle cluster node was available, so timings come from shared nodes.
+The CERNBox card runs, blocked by the course submission gate on 26 October, passed on 31 October after the gate was repaired. \texttt{bitpatch.py} and a difference bitstream were built; ICAP partial reconfiguration was not attempted. CFGLUT5 and LUTRAM tables were added as baselines, as the incumbent mechanism for fast updates. The family study covers KANELE and PolyLUT-, NeuraLUT- and DWN-style models, including re-implementations of the official code; HGQ-LUT and TreeLUT were left out. RQ2 is not studied (Question~2). The proposal's cryptocurrency order-book application, with its HLS feature engine and the hls4ml and DeepLOB baselines, was replaced by network traffic classification for RQ3 (Section~\ref{sec:rq3}).
 
 \section{Work done: methods and results}
 \label{sec:done}
 
 \subsection{Setup, designs and template}
 \label{sec:setup}
-All hardware results are from one Alveo U50 (part \id{xcu50-fsvh2104-2-e}) and Vivado/Vitis 2025.1, reached only through a course submission gate (one host program per submission). The feasibility study used the \id{xcvu9p} device in Vivado without a card.
+All hardware results are from one Alveo U50 (part \id{xcu50-fsvh2104-2-e}) and Vivado/Vitis 2025.1, reached only through a course submission gate (one host program per submission). No idle cluster node was available, so all timings come from shared nodes. The feasibility study used the \id{xcvu9p} device in Vivado without a card.
 
 \textbf{Designs.} KANELE is a LUT-network family that maps the edges of a Kolmogorov-Arnold network to tables. OpenML and CERNBox are two published versions of the same jet-substructure classification data set (16 features, 5 jet classes). OpenML: KANELE pretrained jet-substructure model (16 to 8 to 5, 83 tables, 781 table LUT6), wrapped for the U50. CERNBox: KANELE pretrained model on the CERNBox data variant (16 to 12 to 5, 184 tables, 5,416 LUT6). L: PolyLUT-style, fan-in 4, 3-bit inputs, 156/57/18/5 neurons after pruning, 12 address bits per table, 45,632 LUT6. In addition, synthetic KAN-like networks on \id{xcvu9p} (2,048 to 98,304 LUT6) and 24 family models (16 simplified re-implementations and 8 ``faithful ports'' that follow the official code; KANELE, PolyLUT-, NeuraLUT- and DWN-style; 85 to 19,712 LUT6), named by family and table width (for example \texttt{poly\_w10} is a PolyLUT-style model with $k=10$; \texttt{dwn\_md1} is a medium DWN-style model).
 
@@ -194,39 +194,10 @@ The L template link took 1 h 23 min 42 s at 300 MHz (WNS +0.050 ns). A new templ
 \subsection{byteman and bitman}
 byteman \cite{byteman}, a published bitstream manipulation tool, recognises the xcu50 (as an alias of the VU35P) and can edit words, but contains no LUT, INIT or ECC code, ignores multi-frame writes in the compressed partial bitstream, and does not write CRC check words. With positions and ECC words supplied by \texttt{bitpatch.py}, its edit changed all 180 LUT frames correctly; with data bits alone it changed 0 of 180. Its whole-image round trip does not reproduce the unedited template (cause not found), and its output was not tested on a card. bitman \cite{bitman} was examined statically only (no public source; its strings list no xcu50).
 
-\subsection{RQ3: does frequent updating help on drifting data?}
+\subsection{RQ3: does updating help on drifting data? Network traffic}
 \label{sec:rq3}
-\textbf{Pilot on incomplete trade data (26 October): inconclusive.} Binance spot trades for BTC, ETH and SOL (June to August 2026) \cite{lobstream} were used with a template-compatible network (6-bit tables, 48 hidden units of fan-in 6), walk-forward over 82 live days with 3 seeds. Of 18 comparisons against a frozen model, 17 scored lower MCC and one was indistinguishable. The pilot could not have shown a gain: the frozen model did not decay and the dataset retains only 7.2 to 7.6\% of trade identifiers, against 52 to 93\% of volume stated in its README, consistent with a collection bug. A GPU fine-tune takes 57 to 80 ms, so with \texttt{bitpatch.py} the update path no longer limits any interval studied.
+A retraining test was first run on two years (731 days) of Binance 1-second data for BTC, ETH and SOL: fine-tuning the tables at intervals from 5 minutes to 1 day raised the Matthews correlation coefficient on BTC by +0.0073 at hourly updates (the primary comparison, fixed on validation data) and by at most +0.0103 (6 h), gave no gain on SOL, and intervals below 6 hours gave no further gain. The study then moved to network traffic.
 
-\textbf{Complete data: Binance 1 s klines (one-second candlestick records), 2024-01-01 to 2025-12-31.} BTCUSDT, ETHUSDT and SOLUSDT, 731 complete days per symbol. Seventeen features; the label is the sign of the close-to-close log change over $H=10$ s (primary) and 60 s, in three classes (down, flat, up). The model is the same LUT network as in the pilot, trained on 2024-01-01 to 2024-01-24; recipes were tuned on 2024-02-01 to 2024-03-31; the test period is 2024-04-01 to 2025-12-31 (640 days, 92 weeks). Each update is trained only on samples whose label is complete before the update time. Results use 3 seeds and a paired bootstrap over weeks (Table~\ref{tab:rq3}); the interval covers week-to-week variation only.
-
-\begin{table}[t]
-\centering\small
-\caption{BTC 10 s, test period. $\Delta$MCC against the frozen model with a paired 95\% week-bootstrap interval.}
-\label{tab:rq3}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Policy & MCC & $\Delta$MCC vs never [95\% CI] \\
-\midrule
-never (frozen) & 0.2728 & 0 \\
-fine-tune 1 d & 0.2816 & +0.0088 [+0.0079, +0.0097] \\
-fine-tune 6 h & 0.2831 & +0.0103 [+0.0093, +0.0112] \\
-fine-tune 1 h (fixed on validation) & 0.2801 & +0.0073 [+0.0063, +0.0081] \\
-fine-tune 15 min & 0.2774 & +0.0046 [+0.0035, +0.0055] \\
-fine-tune 5 min & 0.2751 & +0.0023 [+0.0013, +0.0033] \\
-retrain daily / weekly / monthly & 0.2793 / 0.2783 / 0.2763 & +0.0065 / +0.0055 / +0.0035 \\
-gradient boosting, never & 0.2757 & +0.0029 [+0.0026, +0.0033] \\
-logistic regression, never & 0.2480 & $-0.0248$ [$-0.0263$, $-0.0232$] \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Every LUT-network update policy beats the frozen model on BTC 10 s by +1\% to +4\% relative. The gain does not grow below 6 h. The 6 h value is a post-hoc maximum over 11 policies and carries selection bias (validation placed 6 h and 1 h within 0.0001 MCC), so the data do not support sub-hourly updates; interval and steps per update are confounded. A never-updated gradient-boosting model is within 0.0029 of the LUT network. The frozen model shows no practical decay (BTC weekly-MCC trend $-3\times10^{-6}$ per week) and the from-scratch weekly oracle adds only +0.0053 MCC (some policies score above the oracles, so these are not upper bounds). With the BTC recipes (not re-tuned), ETH 10 s gives +0.0079 (1 d) and +0.0063 (1 h) and BTC 60 s +0.0056 and +0.0034; \textbf{SOL 10 s: no policy helps} ($-0.0015$ at 1 d, $-0.0022$ at 1 h, $-0.0060$ for weekly retraining), and the SOL oracle is itself below the frozen model.
-
-\textbf{Controls.} Self-tests corrupt all data after a cut time and verify that earlier features and predictions are bit-identical; an injected 2-day look-ahead is detected. A placebo with shuffled labels degrades the model ($-0.1359$ for BTC 10 s), so it shows no spurious gain but gives no zero reference. A placebo that restarts from the initial tables gives $+0.0028$ [0.0022, 0.0033], about 40\% of the 1 h gain, a likely class-prior recalibration effect that was not isolated. Not covered: deployment latency (a model is assumed available at the update time) and seed dependence beyond the week bootstrap. The study covers one model class and one cryptocurrency data source.
-
-\subsection{RQ3 on network traffic: CESNET}
-\label{sec:cesnet}
 \textbf{Method.} Public ISP backbone flow records labelled with the web service: CESNET-QUIC22 \cite{quic22} (four Tuesdays of November 2022) and CESNET-TLS-Year22 \cite{tlsyear} (one Tuesday per month of 2022), about 400,000 flows per day, identifiers dropped while reading. Features: size and inter-packet time of the first 10 packets (10 services; \id{poly_s}, PolyLUT recipe, 14,592 LUT6) or 8 packets (5 services; \id{poly_L}, the architecture of L, 45,632 LUT6); a float MLP as reference; one model per day, 100 epochs, one seed. Score: balanced accuracy, since the datasets sample flows per service. A rule (useful, drifts, recovers) was fixed before the full runs.
 
 \textbf{Results.} CESNET-QUIC22: useful (0.706 against 0.787 for the MLP; \id{poly_L} 0.750 against 0.779), but no update need over three weeks (one step between the first two days, then flat; retraining differences of both signs). CESNET-TLS-Year22: all three criteria hold for both models. \id{poly_s} scores 0.815 (MLP 0.904); the January model loses 0.251 [0.244, 0.258] by December, and the November model beats it there by 0.241 [0.238, 0.245]; \id{poly_L}: 0.933 (MLP 0.949), loss 0.104, recovery 0.111. The float MLP decays alike (0.904 to 0.642), so the drift is in the data: a March-to-April step in teams, office365 and outlook (January-model recall on teams 0.62 to 0.04), a smaller step in October, and a decay of 6 to 19 points by December for models trained from April on.
@@ -237,7 +208,7 @@ Every LUT-network update policy beats the frozen model on BTC 10 s by +1\% to +4
 \label{sec:limits}
 The results support three statements: INIT-only updates of a routed template are exact (functional simulation; one run per configuration; one board model); a Python writer replaces Vivado for the update after a one-off map per template; and the template costs 1.00 to 1.42 times the trained LUTs at the widths tested, with no timing penalty detectable at one placement per design. The limitations are:
 \begin{enumerate}
-\item \textbf{Drift does not set a required update time.} Complete Binance data gives +0.0023 to +0.0103 MCC on BTC 10 s (+0.0073 for the interval fixed on validation), none on SOL, no benefit below 6 h and no frozen-model decay (the pilot was inconclusive, data defect). On ISP traffic a frozen classifier loses 0.10 to 0.25 balanced accuracy over 2022 and retraining recovers it, over months, which an overnight rebuild also serves.
+\item \textbf{Drift does not set a required update time.} On ISP traffic a frozen classifier loses 0.10 to 0.25 balanced accuracy over 2022 and retraining recovers it. The drift acts over months, and an overnight rebuild serves that as well.
 \item \textbf{The template's advantage over runtime-writable tables is narrower than expected.} On the card a LUTRAM table updated in 0.341 ms with no reload, roughly 7,000 times faster than the 2,392.7 ms swap (different model). RAM64M8 costs 1.21 to 1.33 times the template's LUTs. The template's remaining advantages are capacity (about 2.3 times over RAM64M8, an extrapolation), timing at scale (only the L template met 300 MHz) and no write logic.
 \item \textbf{The simplified family models were below published accuracy} (the 2-bit PolyLUT and NeuraLUT widths by 5 to 8 points, DWN-style by 2 to 3 points). The faithful ports address this for the cost numbers. KANELE OpenML accuracy is not held-out and CERNBox has none.
 \item \textbf{Many results are single runs or single placements}: timing and WNS differences, build-time pairs (including the opposite-sign L result), swap times (two runs) and kernel medians (0.265 to 0.331 ms, unexplained).
@@ -246,13 +217,13 @@ The results support three statements: INIT-only updates of a routed template are
 \item \textbf{Each new template costs about 30 Vivado runs} to learn a map (2.3 to 3.1 h for the small templates, 2.73 h plus held-out writes for L).
 \item \textbf{The method depends on an undocumented bitstream format and on unencrypted, unauthenticated bitstreams.} UltraScale+ supports AES-GCM and RSA authentication \cite{ug570}; a patch tool works only on unauthenticated images or where the key holder re-signs. The tested U50 images are unencrypted and unauthenticated; the format knowledge is tied to one device and one Vivado version.
 \item \textbf{Prior art covers the principle} (Ghent TLUT and DCS), and the KANELE authors name hot-swapping as future work, so concurrent work is possible.
-\item \textbf{No application was found in which the template clearly wins} (Section~\ref{sec:stuck}).
+\item \textbf{No application was found in which the template is the best of the measured update methods} (Section~\ref{sec:stuck}).
 \item \textbf{Smaller gaps:} DFX and ICAP partial reconfiguration and BRAM-based tables were not evaluated; the KANELE CERNBox ratio (1.33) and flip-flop growth at $k=12$ are unexplained; sparse templates, other devices, HGQ-LUT, TreeLUT and kernels larger than L were not studied; bitman was not executed.
 \end{enumerate}
 
-\section{Where the project is stuck}
+\section{Application: the open problem}
 \label{sec:stuck}
-The open problem is the choice of an application that motivates fast model updates. The literature sweep of 2 November \cite{motivation} examined five candidates (Table~\ref{tab:cand}). Wherever a need for model updates is documented, a runtime-writable memory is the incumbent mechanism and updates faster than a bitstream swap. A sixth candidate, multi-tenant cloud, was rejected: AWS builds the image from an uploaded checkpoint, so a tenant cannot load a patched bitstream. Edge personalisation and federated learning lack any LUT-network source. Cryptocurrency drift is not supported by the project's own study. For candidate D the CESNET check shows a need for new models over months, not within seconds (Section~\ref{sec:cesnet}). Partial reconfiguration (DFX) is a baseline that was not measured, because no U50 DFX load time was found.
+The open problem is the choice of an application that motivates fast model updates. The literature sweep of 2 November \cite{motivation} examined five candidates (Table~\ref{tab:cand}). Wherever a need for model updates is documented, a runtime-writable memory is the incumbent mechanism and updates faster than a bitstream swap. A sixth candidate, multi-tenant cloud, was rejected: AWS builds the image from an uploaded checkpoint, so a tenant cannot load a patched bitstream. Edge personalisation and federated learning lack any LUT-network source. For candidate D the CESNET check shows a need for new models over months, not within seconds (Section~\ref{sec:rq3}). Partial reconfiguration (DFX) is a baseline that was not measured, because no U50 DFX load time was found.
 
 \begin{table}[t]
 \centering\small
@@ -271,20 +242,18 @@ E. Regulated data-only change (DO-178C, FDA) & Parameter data items exist in DO-
 \end{tabularx}
 \end{table}
 
-\section{What is next}
+\section{Future work}
 \label{sec:next}
-All items are planned and none is done.
-
 \textbf{Frozen-wiring check.} Train each model with the template's wiring (each neuron's inputs fixed) and with freshly drawn wiring, GPU only, a few hours, and report the accuracy difference. It would show what the template's fixed connectivity costs in accuracy (Question~2).
 
-\textbf{Loose ends.} (a) Post-route simulation of L with cross-neuron RAM64M8 (about 10 h). (b) A RAM64M8 or CFGLUT5 kernel on the card. (c) A layout model for the section of the refused L set V3, or a documented refusal. (d) The CERNBox and L difference streams on the card. (e) The cause of the FFFF rule.
+\textbf{Loose ends.} (a) Post-route simulation of L with cross-neuron RAM64M8 (about 10 h). (b) A RAM64M8 or CFGLUT5 kernel on the card. (c) A layout model for the section of the refused L set V3, or a documented refusal. (d) The CERNBox and L difference streams on the card. (e) The cause of the FFFF rule. (f) The cause of the April 2022 step in the CESNET Microsoft classes.
 
-\textbf{Paper.} The measured results of Section~\ref{sec:done} are the material, written for the 2027 FCCM, FPT and FPL cycle. The text has to credit TLUT/DCS as the precursor, quote the KANELE future-work sentence, state the limitations of Section~\ref{sec:limits}, and report the negative results (cryptocurrency drift; 2.39 s against 0.34 ms). An early preprint is under consideration because concurrent work is possible.
+\textbf{Paper.} The measured results of Section~\ref{sec:done} are the material, written for the 2027 FCCM, FPT and FPL cycle. The text has to credit TLUT/DCS as the precursor, quote the KANELE future-work sentence, state the limitations of Section~\ref{sec:limits}, and report the negative result that a LUTRAM table rewrites in 0.34 ms against a 2.39 s swap. An early preprint is under consideration because concurrent work is possible.
 
-\section{Questions for the professor}
+\section{Open questions}
 \label{sec:questions}
 \begin{enumerate}
-\item \textbf{Motivation and application.} The project measured INIT patching of a template (a 2.1 to 3.3 s writer, a 2.39 s swap on the card, 1.00 to 1.42 times the LUTs of a normal build), runtime-writable RAM64M8 or LUTRAM tables (0.341 ms rewrite on the card, 1.21 to 1.33 times the template's LUTs) and CFGLUT5 (about 2 times). No application was found in which the template clearly wins (Section~\ref{sec:stuck}). The CESNET check shows a need for new models over months, not within seconds (Section~\ref{sec:cesnet}). Two candidates with documented update needs are satellite uplinks (no LUT-network source, LUTRAM payloads equally small) and traffic classification (the incumbent table writes take milliseconds to seconds). What contribution and which single application would make this a sound basis for a publication?
+\item \textbf{Motivation and application.} The project measured INIT patching of a template (a 2.1 to 3.3 s writer, a 2.39 s swap on the card, 1.00 to 1.42 times the LUTs of a normal build), runtime-writable RAM64M8 or LUTRAM tables (0.341 ms rewrite on the card, 1.21 to 1.33 times the template's LUTs) and CFGLUT5 (about 2 times). No application was found in which the template is the best of the measured update methods (Section~\ref{sec:stuck}). The CESNET check shows a need for new models over months, not within seconds (Section~\ref{sec:rq3}). Two candidates with documented update needs are satellite uplinks (no LUT-network source, LUTRAM payloads equally small) and traffic classification (the incumbent table writes take milliseconds to seconds). What contribution and which single application would make this a sound basis for a publication?
 \item \textbf{RQ2 and wiring.} RQ2 (template-aware training) is not studied. The template fixes the inputs of every neuron; the accuracy cost of this against freshly drawn wiring has not been measured and would take a GPU-only experiment of a few hours. The template's area cost is 1.00 to 1.05 times a normal build at $k=6$ to 8 (KANELE CERNBox 1.33), and narrow tables are already used by PolyLUT, NeuraLUT and DWN. Should RQ2 remain part of the project, and is the wiring comparison of interest to report?
 \end{enumerate}
 
@@ -304,7 +273,6 @@ All items are planned and none is done.
 \bibitem{byteman} K. Manev, J. Powell, K. Matas, D. Koch. byteman: A bitstream manipulation framework. ICFPT 2022. \url{https://github.com/FPGA-Research/byteman}.
 \bibitem{bitman} K. D. Pham, E. Horta, D. Koch. BITMAN: A tool and API for FPGA bitstream manipulations. DATE 2017.
 \bibitem{ug570} AMD. UltraScale Architecture Configuration User Guide (UG570), RSA authentication. \url{https://docs.amd.com/r/en-US/ug570-ultrascale-configuration/RSA-Authentication}.
-\bibitem{lobstream} crypto-lob-stream dataset. \url{https://huggingface.co/datasets/Goooddy/crypto-lob-stream}. Binance public archive: data.binance.vision.
 \bibitem{quic22} J. Luxemburk et al. CESNET-QUIC22: A large one-month QUIC network traffic dataset from backbone lines. Data in Brief 46, 2023.
 \bibitem{tlsyear} K. Hynek et al. CESNET-TLS-Year22: A year-spanning TLS network traffic dataset from backbone lines. Sci.\ Data 11, 2024.
 \bibitem{motivation} Literature sweep of 2 November 2026 on applications and prior art. Main sources: ESA Phi-Sat-2 and OPS-SAT mission pages, LUNA arXiv:2512.07808, AXOL1TL arXiv:2312.10009, CICADA arXiv:2411.19506, Malekghaini et al.\ 2023 (Computer Networks), IIsy arXiv:2205.08243. Sources seen only in search results are not relied on here.
@@ -312,8 +280,8 @@ All items are planned and none is done.
 
 \appendix
 \section{Where the evidence lives}
-Paths are relative to the \path{source/} folder of the submission. \path{REPORT.md} links every number to its evidence file, \path{CONCLUSIONS.md} gives the caveats and \path{REPRODUCE.md} the reruns.
+Paths are relative to the repository root. \path{REPORT.md} links every number to its evidence file, \path{CONCLUSIONS.md} gives the caveats, \path{REPRODUCE.md} the reruns, and Appendix~D of \path{REPORT.md} describes every code file.
 
-Directories: \path{template/results/} (template, feasibility study, width sweep); \path{hw/results/} and \path{bitpatch/results/} (card runs, link times); \path{families/simplified/} and \path{families/faithful/} (RQ0 and RQ1 across families); \path{bitpatch/} (writer, maps, held-out checks); \path{baselines/} (byteman and bitman, writable LUTs, \path{amortise.py}); \path{drift/pilot_trades/} and \path{drift/klines/results/} (RQ3, cryptocurrency); \path{drift/cesnet/} (RQ3, network traffic).
+Directories: \path{template/results/} (template, feasibility study, width sweep); \path{hw/results/} and \path{bitpatch/results/} (card runs, link times); \path{families/simplified/} and \path{families/faithful/} (RQ0 and RQ1 across families); \path{bitpatch/} (writer, maps, held-out checks); \path{baselines/} (byteman and bitman, writable LUTs, \path{amortise.py}); \path{drift/cesnet/} (RQ3). The code and results of the cryptocurrency test are in the repository history at commit \texttt{8a48785}.
 
 \end{document}

@@ -62,7 +62,7 @@ baselines/   other ways to update a model
 drift/       RQ3
   cesnet/        network traffic, CESNET-QUIC22 (results_quic22/, logs_quic22/) and CESNET-TLS-Year22 (results_tls/, logs_tls/)
 related/     refs.bib and refs_checked.csv (verified references)
-reports/     dated progress reports (PDF and LaTeX source) and the original project proposal
+reports/     final report (PDF and LaTeX source), the 31 October progress report and the original project proposal
 slides/      presentation (Beamer)
 ```
 
