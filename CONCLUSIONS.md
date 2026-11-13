@@ -1,6 +1,6 @@
 # Conclusions and how they were reached
 
-Each conclusion below states the claim with its key number, the experiments behind it, the reasoning from numbers to claim (including alternative explanations that were ruled out), the evidence files and the confidence. Full tables are in [REPORT.md](REPORT.md); reruns are described in [REPRODUCE.md](REPRODUCE.md). Paths are relative to the repository root. Conclusion 15 is a design rule derived from conclusions 4, 7 and 8; it is not a claim about any application.
+Each conclusion below states the claim with its key number, the experiments behind it, the reasoning from numbers to claim (including alternative explanations that were ruled out), the evidence files and the confidence. Full tables are in [REPORT.md](REPORT.md); reruns are described in [REPRODUCE.md](REPRODUCE.md). Paths are relative to the repository root. Conclusion 14 is a design rule derived from conclusions 4, 7 and 8; it is not a claim about any application.
 
 | # | Conclusion | Key number |
 |---|---|---|
@@ -15,11 +15,10 @@ Each conclusion below states the claim with its key number, the experiments behi
 | 9 | The template path pays from a few models | break-even N = 4 (OpenML) |
 | 10 | byteman and bitman do not give this update alone | byteman edits words only; no map, ECC, CRC |
 | 11 | Faithful ports reach published accuracy | within 0.3 points on the official split |
-| 12 | Updating gives small gains on two of three assets; sub-hourly does not help | best +0.0073 MCC at 1 h (BTC) |
-| 13 | The FFFF rule changes layout; contents stay identical | inverted rule: image-equal, card PASS |
-| 14 | The map must be learned; prjuray does not cover xcu50 | 28 to 38 Vivado writes per template |
-| 15 | Design-space rule: template for model-sized updates, LUTRAM for fast small ones | follows from 4, 7, 8 |
-| 16 | On ISP traffic a frozen LUT-network classifier decays over months and retraining recovers it; three weeks show no update need | January model -0.251 by December, November model +0.241 over it (`poly_s`, balanced accuracy) |
+| 12 | The FFFF rule changes layout; contents stay identical | inverted rule: image-equal, card PASS |
+| 13 | The map must be learned; prjuray does not cover xcu50 | 28 to 38 Vivado writes per template |
+| 14 | Design-space rule: template for model-sized updates, LUTRAM for fast small ones | follows from 4, 7, 8 |
+| 15 | On ISP traffic a frozen LUT-network classifier decays over months and retraining recovers it; three weeks show no update need | January model -0.251 by December, November model +0.241 over it (`poly_s`, balanced accuracy) |
 
 ## 1. INIT-only patching of a routed template is exact
 
@@ -33,7 +32,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Evidence.** [`template/results/`](template/results/) (R0 logs), [`hw/checkpoint1/results/`](hw/checkpoint1/results/), [`hw/results/card_cb/`](hw/results/card_cb/), [`bitpatch/results/card/`](bitpatch/results/card/), [`families/simplified/results_pr/`](families/simplified/results_pr/), [`families/faithful/results/`](families/faithful/results/); [REPORT.md sections 2, 3, 5.2](REPORT.md).
 
-**Confidence and caveats.** Strong for the designs tested. Simulation is functional (zero-delay netlist), not timing simulation; card checks use 65,536 random vectors, one run each; the design set is KANELE, three simplified families and L, all on one board model; everything depends on the dense-template rule.
+**Confidence and caveats.** Strong for the designs tested. Simulation is functional (zero-delay netlist), not timing simulation; card checks use 65,536 random vectors, one run each; the design set is KANELE, three simplified families and L, all on one board model; all of these results depend on the dense-template rule.
 
 ## 2. Updates without Vivado: seconds instead of minutes
 
@@ -54,11 +53,11 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Conclusion.** Writing only the 180 changed frames gives a 0.76 MB stream (2.5% of the file; 0.24% of the frames) that loads through XRT and takes effect: the swap from the template to model A takes 2,392.7 ms against 3,962.4 ms for the full bitpatch xclbin, so about 60% of the time remains with a stream 40 times smaller, i.e. most of the load time is fixed XRT/shell overhead.
 
-**How it was reached.** `bitdiff.py` keeps the template's skeleton, replaces frame writes by plain runs of the changed frames and recomputes ECC, all six CRC checks, `SW_CRC` and the length. Four checks: (1) an independent decoder replays the written frames onto the template image and compares with the decoded Vivado golden (0 mismatches over 77,185 to 77,270 frames, seven file/set combinations); (2) all CRC checks recomputed (6 of 6 valid); (3) every frame written is also written by Vivado's own difference stream at the same address with the same content (0 frames only ours, 0 different; Vivado writes about 4,900 more frames); (4) a one-word corruption is detected (1 mismatch). Frame addresses were certified by walking from anchors (leave-one-out on 8,000 anchors: 7,953 reproduced, 0 wrong, 47 not certifiable). On the card, `swap_host` loads the template, runs, releases, loads the next xclbin and runs again, for the full and the difference variants; both second designs matched model A (0 of 65,536) and differed from the first in 65,533 words, with different UUIDs, so the new bitstream, not the old one, ran.
+**How it was reached.** `bitdiff.py` keeps the template's skeleton, replaces frame writes by plain runs of the changed frames and recomputes ECC, all six CRC checks, `SW_CRC` and the length. Four checks: (1) an independent decoder replays the written frames onto the template image and compares with the decoded Vivado golden (0 mismatches over 77,185 to 77,270 frames, seven file/set combinations); (2) all CRC checks recomputed (6 of 6 valid); (3) every frame written is also written by Vivado's own difference stream at the same address with the same content (0 frames written only by `bitdiff.py`, 0 different; Vivado writes about 4,900 more frames); (4) a one-word corruption is detected (1 mismatch). Frame addresses were certified by walking from anchors (leave-one-out on 8,000 anchors: 7,953 reproduced, 0 wrong, 47 not certifiable). On the card, `swap_host` loads the template, runs, releases, loads the next xclbin and runs again, for the full and the difference variants; both second designs matched model A (0 of 65,536) and differed from the first in 65,533 words, with different UUIDs, so the card ran the new bitstream.
 
 **Evidence.** [`bitpatch/results/e2_*.log`](bitpatch/results/), [`L/e2_L_*.log`](bitpatch/results/L/), [`precheck_diff_t3A.log`](bitpatch/results/precheck_diff_t3A.log), [`farwalk_loo.log`](bitpatch/results/farwalk_loo.log), [`card/fpga-results-20261101-220516-*`](bitpatch/results/card/), [`card/fpga-results-20261101-220612-*`](bitpatch/results/card/); [REPORT.md sections 4.5, 4.9](REPORT.md).
 
-**Confidence and caveats.** Two card runs; the run-to-run spread of the load time is unmeasured, so "most of the load is overhead" is an observation, and no decomposition of the load time was made. The padding block lengths are copied from Vivado's difference stream (why they are needed was not established; shorter padding was not tried). Frames Vivado writes that the model could not address were not verified. Tested for t3 on the card only; cbt1 and L streams passed the offline checks.
+**Confidence and caveats.** Two card runs; the run-to-run spread of the load time is unmeasured, so "most of the load is overhead" is an observation, and no decomposition of the load time was made. The padding block lengths are copied from Vivado's difference stream (the reason for the padding was not established; shorter padding was not tried). Frames Vivado writes that the model could not address were not verified. Tested for t3 on the card only; cbt1 and L streams passed the offline checks.
 
 ## 4. The cost of updatability grows with table width but stays modest for learned tables
 
@@ -84,7 +83,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Conclusion.** The R0 post-synthesis curve (1.14, 1.33, 1.77, 2.85 for k = 6, 8, 10, 12) is an upper bound for compressible contents; learned tables have 0% constant output bits and full support (100% for k >= 8), so synthesis has nothing to drop and the measured ratios at k = 10 and 12 (1.12 and 1.16 to 1.30) lie below it.
 
-**How it was reached.** R0 swept a single table of 4 to 12 address bits with random and smooth (tanh) contents: the template cost doubles with each address bit, while synthesis shrinks smooth tables (191 against 544 LUT6 at k = 12) and not random ones (584 against 544). Real KANELE tables gave 1.06 to 1.33. R2 then measured the support of every learned table (`table_stats.csv`) and found full support, which explains why the full-model ratios sit below the smooth curve.
+**How it was reached.** R0 swept a single table of 4 to 12 address bits with random and smooth (tanh) contents: the template cost doubles with each address bit, while synthesis shrinks smooth tables (191 against 544 LUT6 at k = 12) and not random ones (584 against 544). Real KANELE tables gave 1.06 to 1.33. R2 then measured the support of every learned table (`table_stats.csv`) and found full support, so the full-model ratios sit below the smooth curve.
 
 **Evidence.** [`template/results/sweep_summary.txt`](template/results/sweep_summary.txt), [`families/simplified/results/table_stats.csv`](families/simplified/results/table_stats.csv); [REPORT.md sections 5.1, 5.2](REPORT.md).
 
@@ -98,7 +97,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Evidence.** [`baselines/lutram_cfglut5/results/summary.csv`](baselines/lutram_cfglut5/results/summary.csv), [`capacity_L.csv`](baselines/lutram_cfglut5/results/capacity_L.csv), [`results/d6/`](baselines/lutram_cfglut5/results/d6/), [`results/card/`](baselines/lutram_cfglut5/results/card/fpga-results-20261101-204409-272e718fca8dd7594a9ffb839062a9f9/out/metrics.txt), [`results/old_perneuron/`](baselines/lutram_cfglut5/results/old_perneuron/); [REPORT.md section 4.8](REPORT.md).
 
-**Confidence and caveats.** Single placement per design; -0.009 ns for CFGLUT5 on L is within noise, the other two L failures are not. L with the cross-neuron RAM64M8 and with inferred LUTRAM has no post-route function check (simulation impractical); the card kernel is the inferred variant, so RAM64M8 and CFGLUT5 were not run on hardware. CFGLUT5 maps to `SRLC32E` by observed tool behaviour, not documentation. Capacity is an extrapolation without routing limits.
+**Confidence and caveats.** Single placement per design; -0.009 ns for CFGLUT5 on L is within noise, the other two L failures are not. L with the cross-neuron RAM64M8 and with inferred LUTRAM has no post-route function check (simulation impractical); the card kernel is the inferred variant, so RAM64M8 and CFGLUT5 were not run on hardware. The mapping of CFGLUT5 to `SRLC32E` rests on observed tool behaviour; no documentation states it. Capacity is an extrapolation without routing limits.
 
 ## 8. Link time: the template costs +7% for a small kernel and the traditional link is slower for L
 
@@ -140,20 +139,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Confidence and caveats.** Quantisers were not compared numerically with brevitas (not installable); DWN was trained on the R2 split because no official JSC loader exists, so its match is not a same-data comparison; PolyLUT/NeuraLUT on the R2 split score 1.5 to 1.6 points above the official split (cause not isolated); single seed; DWN md may be under-trained; JSC-XL and JSC-5L (14-bit first layer) were not run.
 
-## 12. RQ3: updating gives small gains on two of three assets; sub-hourly updating does not help; the R1 pilot is inconclusive
-
-**Conclusion.** On complete Binance 1 s data (731 days, BTC/ETH/SOL), fine-tuning the table contents gives a small significant MCC gain on BTC and ETH (BTC 10 s: +0.0023 at 5 min, +0.0046 at 15 min, +0.0073 at 1 h [0.0063, 0.0081], +0.0103 at 6 h, +0.0088 at 1 d, over 0.273) and none on SOL; the gain does not grow as the interval shrinks below 6 h, so the data gives no case for sub-hourly updates. The earlier pilot on incomplete trade data stays worded as inconclusive.
-
-**How it was reached.**
-- *Pilot (R1).* All 18 update comparisons were equal or lower than never updating (17 significantly), but the frozen model showed no decay (per-day MCC trend CIs contain 0), the 15 min and 1 h policies made identical updates because the data comes in hourly chunks, and 93% of trade ids were missing (7.2 to 7.6% retained, against a README claim of 52 to 93%). The pilot could not have shown a gain, so it was labelled inconclusive.
-- *Complete data (R2).* 731 of 731 days with 86,400 rows, no gaps. A frozen model showed no practical decay (BTC weekly trend CI contains 0). Policies were evaluated walk-forward on 640 test days with recipes and the primary policy fixed on 2024-02 to 2024-03; paired week bootstrap, 3 seeds. Headroom by oracles was small (+0.005 to +0.007) and some policies exceed the oracles, which are therefore not upper bounds.
-- *Alternative explanations.* Leakage: feature and walk-forward selftests (corrupting all later data leaves earlier predictions identical, and an injected 2-day look-ahead is detected). Spurious gain: shuffled-label placebo with accumulating updates gives -0.136 (the model is destroyed, so no leakage-like gain), and a restart-from-initial placebo gives +0.0028, about 40% of the 1 h gain, consistent with class-prior recalibration (not isolated). Confounding: steps per update fall with the interval (4 at 5 min against 240 at 6 h), so "less frequent is better" and "more steps is better" cannot be separated. SOL: the oracle is itself below never, so there is no headroom. Model strength: never-updated gradient boosting (0.2757) is within 0.003 of the LUT network.
-
-**Evidence.** [`drift/klines/results/policy_table_BTCUSDT_10.csv`](drift/klines/results/policy_table_BTCUSDT_10.csv), [`decay_*.csv`](drift/klines/results/), [`grid_BTCUSDT_10.csv`](drift/klines/results/grid_BTCUSDT_10.csv), [`overfit_BTCUSDT_10.csv`](drift/klines/results/overfit_BTCUSDT_10.csv), [`completeness.csv`](drift/klines/results/completeness.csv), [`b1_screen.csv`](drift/klines/results/b1_screen.csv), [`drift/pilot_trades/results/metrics_all.csv`](drift/pilot_trades/results/metrics_all.csv), [`drift_daily.csv`](drift/pilot_trades/results/drift_daily.csv); [REPORT.md section 6](REPORT.md).
-
-**Confidence and caveats.** Effect sizes are small (1% to 4% relative); the CI covers week-to-week variation only, not seeds or recipes; the 6 h maximum is post hoc over 11 policies; other assets reuse the BTC recipes; deployment latency is not modelled; one model class and one data source; the result covers this data and says nothing on whether drift matters elsewhere.
-
-## 13. The FFFF rule affects layout, not configuration contents
+## 12. The FFFF rule affects layout, not configuration contents
 
 **Conclusion.** Inverting the empirical rule "frames whose word 0 low half is `FFFF` are not merged with equal-content frames" changes the grouping into multi-frame writes (30,488,032 against 30,488,344 bytes) but not the frame contents: the frame images are identical (77,185 frames, 0 differ), and the inverted stream passes on the card (0 of 65,536 against V2).
 
@@ -161,9 +147,9 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Evidence.** [`bitpatch/results/ffff_t3_V2.log`](bitpatch/results/ffff_t3_V2.log), [`r2_exercise.log`](bitpatch/results/r2_exercise.log), [`card/fpga-results-20261101-230408-*`](bitpatch/results/card/); [REPORT.md section 4.6](REPORT.md).
 
-**Confidence and caveats.** One set exercises the rule; the reason for Vivado's behaviour was not found (about 40 minutes spent; candidates are column or minor). The rule is a proxy. A different template could expose a case it mispredicts, which the read-back check would catch.
+**Confidence and caveats.** One set exercises the rule; the reason for Vivado's behaviour was not found (about 40 minutes spent; candidates are column or minor). The rule is a proxy, and a different template could expose a case it mispredicts; the read-back check would catch such a case.
 
-## 14. The map must be learned; prjuray does not cover xcu50
+## 13. The map must be learned; prjuray does not cover xcu50
 
 **Conclusion.** No open database covers the xcu50 LUT-INIT-to-frame mapping, so it was learned from Vivado output at a one-off cost of about 30 Vivado writes per template (2.3 h for OpenML, 3.1 h for CERNBox, 2.73 h plus held-out for L).
 
@@ -173,7 +159,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Confidence and caveats.** The prjuray statement rests on GitHub pages fetched on 31 Oct 2026 (not stored in the repository). A map is valid for one routed template, so every new template needs a new set of Vivado runs; the 2.3 to 3.1 h includes a difference-bitstream test.
 
-## 15. Design-space rule: template update versus runtime-writable tables
+## 14. Design-space rule: template update versus runtime-writable tables
 
 **Conclusion.** From 4, 7 and 8: updating the INIT bits of a template costs 0 to 42% in LUTs on learned tables of up to 12 address bits, holds 300 MHz even for L, gives the largest table capacity per device (52.5 Mbit) and updates in seconds (bitstream path) plus a 2.4 to 4.0 s xclbin swap; runtime-writable LUTs update in microseconds to about a millisecond without reload, but cost 1.21 to 1.33x (RAM64M8) or about 2x (CFGLUT5) the template's LUTs, hold about 2.3 times less data per device and did not meet 300 MHz at the largest model built. The choice depends on the required update interval and on model size; the repository assumes no application requirement.
 
@@ -181,9 +167,9 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Evidence.** [REPORT.md sections 4.10 and 5.5](REPORT.md) and the evidence of conclusions 2, 3, 4, 7, 8.
 
-**Confidence and caveats.** The rule inherits the caveats of its premises: single placements, one board, a runtime-writable kernel on hardware only for the inferred-LUTRAM variant, and no measured update-interval requirement (RQ3 gives small gains and no sub-hourly benefit on cryptocurrency data, conclusion 12, and drift over months, not hours, on network traffic, conclusion 16). BRAM tables and DFX were not evaluated.
+**Confidence and caveats.** The rule inherits the caveats of its premises: single placements, one board, a runtime-writable kernel on hardware only for the inferred-LUTRAM variant, and no measured update-interval requirement (RQ3 finds drift over months, not hours, on network traffic, conclusion 15). BRAM tables and DFX were not evaluated.
 
-## 16. Network traffic: a frozen classifier decays over a year and retraining recovers it; three weeks show no update need
+## 15. Network traffic: a frozen classifier decays over a year and retraining recovers it; three weeks show no update need
 
 **Conclusion.** On CESNET-TLS-Year22 (one sampled day per month of 2022, ISP backbone TLS traffic, 10 services), a LUT network is accurate enough to be useful (balanced accuracy 0.815 for `poly_s` against 0.904 for a float MLP; 0.933 for `poly_L` on 5 services against 0.949), the January model loses 0.251 [0.244, 0.258] by December (`poly_L` 0.104 [0.097, 0.110]), and the November model beats the January model on December by 0.241 [0.238, 0.245] (`poly_L` 0.111 [0.108, 0.115]). All three criteria of the pre-registered rule hold for both variants. On CESNET-QUIC22 (four Tuesdays of November 2022) the LUT networks are useful (0.706 against 0.787; 0.750 against 0.779) but there is no update need: one step between the first two days, flat afterwards, and retraining differences of both signs (-0.013 to +0.011). The result shows that a traffic classifier on this data needs model updates over months; it does not show that an update must take seconds rather than an overnight rebuild.
 
@@ -194,7 +180,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 - *Alternatives ruled out.* Class-share artefact: both datasets sample flows per service, so shares change between days by construction (google-ads 12 to 24% of a `early10` day); the rule uses balanced accuracy, which is insensitive to class shares. Weakness of the LUT network: the float MLP decays in the same way (January model 0.904 on its own month, 0.642 on December), so the drift is in the data. Harder later months rather than drift: models trained in later months score 0.810 to 0.870 on their own month (`poly_s`), so the later data can be learned; the loss is of the old model. On CESNET-QUIC22 the `poly_s` drift criterion is met narrowly (0.022 against 0.02), but the 1 November model scores 0.684 on all three later days and the later models score 0.676 to 0.690 on their own day, so the later days are harder for every model and retraining does not help.
 - *Structure of the drift.* A step between March and April concentrated in teams, office365 and outlook (January `poly_s` recall from 0.62, 0.67, 0.65 on its own test split to 0.04, 0.16, 0.40 in April), a smaller step between September and October, and gradual decay: models trained from April to November lose 0.065 to 0.189 by December (`poly_s`).
 
-**Evidence.** [`drift/cesnet/logs_tls/evaluate.log`](drift/cesnet/logs_tls/evaluate.log), [`results_tls/acc_matrix.csv`](drift/cesnet/results_tls/acc_matrix.csv), [`results_tls/bootstrap.csv`](drift/cesnet/results_tls/bootstrap.csv), [`results_tls/per_class.csv`](drift/cesnet/results_tls/per_class.csv), [`results_tls/class_shares.csv`](drift/cesnet/results_tls/class_shares.csv), [`results_tls/luts.csv`](drift/cesnet/results_tls/luts.csv), [`logs_tls/`](drift/cesnet/logs_tls/) (one log per training); [`drift/cesnet/logs_quic22/evaluate.log`](drift/cesnet/logs_quic22/evaluate.log), [`results_quic22/`](drift/cesnet/results_quic22/); [REPORT.md section 6.3](REPORT.md).
+**Evidence.** [`drift/cesnet/logs_tls/evaluate.log`](drift/cesnet/logs_tls/evaluate.log), [`results_tls/acc_matrix.csv`](drift/cesnet/results_tls/acc_matrix.csv), [`results_tls/bootstrap.csv`](drift/cesnet/results_tls/bootstrap.csv), [`results_tls/per_class.csv`](drift/cesnet/results_tls/per_class.csv), [`results_tls/class_shares.csv`](drift/cesnet/results_tls/class_shares.csv), [`results_tls/luts.csv`](drift/cesnet/results_tls/luts.csv), [`logs_tls/`](drift/cesnet/logs_tls/) (one log per training); [`drift/cesnet/logs_quic22/evaluate.log`](drift/cesnet/logs_quic22/evaluate.log), [`results_quic22/`](drift/cesnet/results_quic22/); [REPORT.md section 6.1](REPORT.md).
 
 **Confidence and caveats.** Strong for the existence and size of the drift on this data (narrow intervals, the float reference shows the same pattern, and from May on every previous-month `poly_s` model beats the January model). Single seed, so training variation is not in the intervals; 100 of 1,000 official epochs, with the best validation epoch in the last five for 46 of 64 models, so the models may be under-trained; one day per month; closed world with the first day's classes. The cause of the April step is not established. The 12 TLS `poly_L` models fit the routed L template, but no traffic model was written into a bitstream or run on the card. The monthly time scale gives no requirement for update times of seconds.
 
@@ -202,9 +188,9 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 | Item | State |
 |---|---|
-| Update-time requirement | No application was identified that needs an update within seconds; conclusion 16 shows a need for updates over months on network traffic, not a need for speed. |
+| Update-time requirement | No application was identified that needs an update within seconds; conclusion 15 shows a need for updates over months on network traffic and sets no requirement on update speed. |
 | RQ2 | Template-aware training was not studied. |
-| FFFF cause | The reason Vivado separates `FFFF` frames is unknown (conclusion 13). |
+| FFFF cause | The reason Vivado separates `FFFF` frames is unknown (conclusion 12). |
 | L with cross-neuron RAM64M8 | No post-route function check (simulation impractical); no RAM64M8 or CFGLUT5 kernel on the card. |
 | Difference-bitstream padding | Neither the need for the padding nor the loading of shorter padding was tested; `swap_diff_viv` was not run. |
 | Other items | bitman execution, byteman whole-image mismatch cause, higher KANELE CERNBox ratio, larger kernels, other devices, HGQ-LUT and TreeLUT. See [REPORT.md section 8](REPORT.md). |

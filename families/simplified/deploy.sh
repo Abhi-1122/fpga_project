@@ -7,4 +7,4 @@ for m in "$@"; do
   cp ~/rq1_work/ir/$m.json $H/results/train/
   rsync -a ~/rq1_work/$MB/$m fpga:lutnn_r2/rq1/$MB/
 done
-ssh fpga "cd ~/lutnn_r2/rq1 && MODBASE=$MB RESBASE=${RESBASE:-results} CLK=${CLK:-3.333} sbatch --export=ALL $DEP -J $J job.sh $*"
+ssh fpga "cd ~/lutnn_r2/rq1 && MODBASE=$MB RESBASE=${RESBASE:-results} CLK=${CLK:-3.333} sbatch --export=ALL $DEP -J $J build_and_sim.sh $*"

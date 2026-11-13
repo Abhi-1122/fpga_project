@@ -1,4 +1,0 @@
-what,value,lo,hi,first4,last4,mean_all
-never weekly MCC slope per week,-3e-06,-0.000376,0.000347,0.221539,0.283869,0.244922
-oracle minus never weekly MCC slope per week,-4.9e-05,-0.000116,1e-05,-0.001365,0.00096,-6e-05
-oracle_ft minus never weekly MCC slope per week,-7.7e-05,-0.000145,-1.6e-05,0.000571,0.0009,0.001184

@@ -343,7 +343,7 @@ def _word_diffs(a, b):
     return out
 
 def load_crc_cache(mpath, tm):
-    """frame -> CRC contribution cache of the template (maps/<tag>.crc.npz, made by mkcache.py); None = build it (about 3 s)"""
+    """frame -> CRC contribution cache of the template (maps/<tag>.crc.npz, made by mk_crc_cache.py); None = build it (about 3 s)"""
     import readback
     p = mpath[:-4] + '.crc.npz' if mpath.endswith('.npz') else mpath + '.crc.npz'
     if not os.path.exists(p): return None

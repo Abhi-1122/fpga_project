@@ -7,7 +7,7 @@ Results fall into three groups: (1) checks that run on any machine with Python 3
 | Item | Value |
 |---|---|
 | Local | Linux, `/usr/bin/python3.12` (standard library for the bitstream tools; numpy, pandas for drift/model code; torch for training; matplotlib optional for plots). RTX 3070 Ti for training. No script installs a package. |
-| Cluster | `ssh fpga` (rce.iiit.ac.in, campus network or VPN only), Slurm `-A <account> -p debug -x node04,node05` (the account is written in the `#SBATCH -A` lines of the scripts) (GPU nodes fail for Vivado jobs), never run tools on the login node. Vivado/Vitis 2025.1 at `/home/Xilinx/2025.1/`, `LM_LICENSE_FILE=2100@rce.iiit.ac.in`. Cluster Python is 3.6 (the bitstream tools run under 3.6 and 3.12). Quota 20 GB. |
+| Cluster | `ssh fpga` (rce.iiit.ac.in, campus network or VPN only), Slurm `-A <account> -p debug -x node04,node05` (the account is written in the `#SBATCH -A` lines of the scripts) (GPU nodes fail for Vivado jobs), no tools on the login node. Vivado/Vitis 2025.1 at `/home/Xilinx/2025.1/`, `LM_LICENSE_FILE=2100@rce.iiit.ac.in`. Cluster Python is 3.6 (the bitstream tools run under 3.6 and 3.12). Quota 20 GB. |
 | Environment script | `~/lutnn_r0/smoke/env.sh` on the cluster (sources Vivado/Vitis settings); it is not part of this repository. Scripts under `template/smoke/` are the original smoke test. |
 | Device | Part `xcu50-fsvh2104-2-e`, platform `xilinx_u50_gen3x16_xdma_5_202210_1`; R0 feasibility runs used `xcvu9p-flgb2104-2-i`. |
 
@@ -18,12 +18,12 @@ Scripts contain paths such as `~/lutnn_r2/bitmap`. These are real directories on
 | Cluster directory | Repository directory it was copied from | Contents |
 |---|---|---|
 | `~/lutnn_r0/smoke`, `~/lutnn_r0/kan`, `~/lutnn_r0/hw` | `template/`, `hw/checkpoint1/` | smoke test, R0 template flow, first card run |
-| `~/lutnn_r1/hw`, `~/lutnn_r1/drift` | `hw/`, `drift/pilot_trades/` | OpenML/CERNBox links (`_x_<tag>`), xclbins, gate files |
+| `~/lutnn_r1/hw` | `hw/` | OpenML/CERNBox links (`_x_<tag>`), xclbins, gate files |
 | `~/lutnn_r2/bitmap`, `~/lutnn_r2/rq1` | `bitpatch/`, `families/simplified/` | map learning, template bitstreams, family cost builds |
 | `~/lutnn_r3/bitmap`, `~/lutnn_r3/fam`, `~/lutnn_r3/rtw` | `bitpatch/`, `families/faithful/`, `baselines/lutram_cfglut5/` | difference bitstream, L, faithful models, runtime-writable builds |
 | `~/cesnet_q22` | `drift/cesnet/` (`fetch.py`, `fetch.sh`) | sampled CESNET days, both datasets |
 
-Local work directories outside the repository: `~/rq1_work` (IR files and model directories of the simplified families), `~/fam_work` (faithful models and checkpoints), `~/rtw_work` (runtime-writable model directories), `~/data/lob` (Binance trades, pilot), `~/data/binance_1s` (1 s klines, about 10 GB), `~/jsc_data` (KANELE copy of OpenML JSC), `~/jsc_cernbox` (official JSC file), `~/cesnet_work` (CESNET raw samples, feature files and models; section 7).
+Local work directories outside the repository: `~/rq1_work` (IR files and model directories of the simplified families), `~/fam_work` (faithful models and checkpoints), `~/rtw_work` (runtime-writable model directories), `~/jsc_data` (KANELE copy of OpenML JSC), `~/jsc_cernbox` (official JSC file), `~/cesnet_work` (CESNET raw samples, feature files and models; section 7).
 
 ## 3. Checks that run from the repository alone
 
@@ -33,9 +33,6 @@ python3.12 bitpatch/mkarch.py --check                              # arch.json s
 cd baselines/lutram_cfglut5 && python3.12 selftest.py poly_w6 dwn_md1 L poly_w12     # needs ~/rq1_work/ir/*.npz for the R2 models
 cd families/simplified && python3.12 selftest.py poly_w6 dwn_sm neura_w12b3
 cd families/faithful  && python3.12 -P selftest.py                 # fast == literal PolyLUT, golden == float, EFD == brute force
-cd drift/klines && python3.12 feat.py --selftest && python3.12 walk.py --selftest      # about 30 s on CPU
-cd drift/klines && python3.12 analyze.py --recompute BTCUSDT 10 ft_1h mcc              # one CI from the stored CSV/NPZ
-cd drift/pilot_trades && python3.12 bars.py --selftest
 cd drift/cesnet && python3.12 prep.py --selftest && python3.12 fetch.py --selftest      # feature and row-conversion checks
 cd families/simplified && python3.12 tables.py results_pr          # per-model table from summary.csv
 cd baselines/lutram_cfglut5 && python3.12 capacity.py L            # capacity table from stored reports
@@ -45,7 +42,7 @@ Regenerable items (not stored or not kept): `__pycache__`, `template/gen_scale_*
 
 ## 4. Bitstream tools (need cluster-only template bitstreams)
 
-Template bitstreams are the `BITSTREAM` section of the `v++` xclbins (`xclbinutil --dump-section BITSTREAM:RAW:tmpl.bit`). Copy them from the cluster work directories (`~/lutnn_r2/bitmap/work/`, `~/lutnn_r3/bitmap/work/`), then:
+Template bitstreams are the `BITSTREAM` section of the `v++` xclbins (`xclbinutil --dump-section BITSTREAM:RAW:tmpl.bit`). They are copied from the cluster work directories (`~/lutnn_r2/bitmap/work/`, `~/lutnn_r3/bitmap/work/`) before the commands below:
 
 ```
 cd bitpatch
@@ -56,7 +53,7 @@ python3.12 bitdiff.py tmpl_t3.bit maps/t3.npz ../template/gen_openml/patch_A.txt
 xclbinutil -i kan_t3.xclbin --replace-section BITSTREAM:RAW:out.bit -o kan_t3A_bp.xclbin
 ```
 
-CERNBox: template `tmpl_cbt1.bit`, map `maps/cbt1.npz`, patch `../template/gen_cernbox/patch_A.txt`. Large model: `maps/L.npz`, `L/arch.json`, `mkL.py`, `mkT.py` (see the usage line at the top of each script); `run_e2.sh <scratch>` repeats the difference-bitstream checks for t3 and cbt1. `learn_generic.sh` / `learn_generic.tcl` are the generalised map-learning job (`learn.sh` / `learn.tcl` are the original, per-template ones); a new map needs about 30 `write_bitstream` runs: `sbatch learn.sh t3` (after `genruns.py`), copy the `.bit` files, `harvest.py <dir> h.pkl`, `learn.py h.pkl cells_info.txt <patch_dir> maps/t3.npz <template.bit>`, `mkcache.py <template.bit> maps/t3.crc.npz`. Golden held-out bitstreams (`golden_t3/`, `golden_cbt1/`) stay on the cluster.
+CERNBox: template `tmpl_cbt1.bit`, map `maps/cbt1.npz`, patch `../template/gen_cernbox/patch_A.txt`. Large model: `maps/L.npz`, `L/arch.json`, `mk_L_inputs.py`, `mk_trained_L.py` (usage line at the top of each script); `run_diff_checks.sh <scratch>` repeats the difference-bitstream checks for t3 and cbt1. `learn_generic.sh` / `learn_generic.tcl` are the generalised map-learning job (`learn.sh` / `learn.tcl` are the original, per-template ones); a new map needs about 30 `write_bitstream` runs: `sbatch learn.sh t3` (after `genruns.py`), copying the `.bit` files, `harvest.py <dir> h.pkl`, `learn.py h.pkl cells_info.txt <patch_dir> maps/t3.npz <template.bit>`, `mk_crc_cache.py <template.bit> maps/t3.crc.npz`. Golden held-out bitstreams (`golden_t3/`, `golden_cbt1/`) stay on the cluster.
 
 Cluster-only artifacts (sha256 as recorded in the evidence logs):
 
@@ -79,39 +76,26 @@ Cluster locations: `~/lutnn_r1/hw/kan_t3.xclbin`, `kan_cbt1.xclbin`, `kan_t3A.xc
 
 ## 5. Vivado and `v++` flows
 
-All steps go through Slurm; see the header of each script for usage.
+All steps go through Slurm; the header of each script gives its usage.
 
 | Goal | Scripts | Notes |
 |---|---|---|
 | Template build and patch (xcvu9p, R0) | `template/gen_kanele.py`, `tmpl.py`, `build.tcl`, `patch_kan.tcl`, `patch_bit.tcl`, `run_*.sh` | needs the KANELE firmware directories (github.com/duchstf/KANELE); `template/gen_cernbox`, `gen_openml` hold the generated sources and patch files |
-| U50 kernel: HLS movers, packaging, link | `hw/hls.sh`, `hw/pack.sh`, `hw/pack.tcl`, `hw/link.sh` (`sbatch link.sh <xo> <tag>`), `hw/link.cfg`, `hw/lock.tcl` (opt_design pre-hook, pin locks), `--save-temps` | wrapper `hw/kan_axis.v` (`kan_axis_c.v`: 128-bit input); first-run variants in `hw/checkpoint1/` |
+| U50 kernel: HLS movers, packaging, link | `hw/hls.sh`, `hw/pack.sh`, `hw/pack.tcl`, `hw/link.sh` (`sbatch link.sh <xo> <tag>`), `hw/link.cfg`, `hw/lock.tcl` (opt_design pre-hook, pin locks), `--save-temps` | wrapper `hw/kan_axis.v` (`kan_axis_cernbox.v`: 128-bit input); first-run variants in `hw/checkpoint1/` |
 | Golden simulation | `hw/gen_io.py <bits> <prefix>`, `hw/sim.sh`, `hw/tb_axis.v`, `hw/hex2bin.py` | random gaps and back-pressure, seeds 11, 22, 33 |
 | Vivado patch path | `hw/patch.sh`, `hw/patch_hw.tcl` | open checkpoint, set INIT, `write_bitstream -cell level0_i/ulp`, `xclbinutil --replace-section` |
-| Family cost builds | `families/simplified/build.tcl`, `patch.tcl`, `xsim.sh`, `job.sh`, `deploy.sh <job> <model>...`; `families/faithful/` equivalents | `train_fams.py` (simplified), `train.py`, `dwn.py`, `run_dwn.sh` (faithful) train on the local GPU; `jsc.py`/`get_data.sh`, `data.py` fetch data |
-| Clean link pair | `families/simplified/c5/c5_run.sh` (copies of `link.sh`, `pack.sh`, `pack.tcl`, `lock.tcl`, `link.cfg`) | one job, four sequential links; `c5_parse.py` parses the logs |
-| L build pair | `bitpatch/buildpair.sh`, `bitpatch/pairparse.py results/pair` | trained against template link |
-| Runtime-writable builds | `baselines/lutram_cfglut5/deploy.sh <model> <lutram8|lutram|cfglut>`, `job.sh`, `gen_*.py`, `collect.py`, `tables.py`; card kernel in `hw/` of that directory | `rtwlib.py` needs the IR files in `~/rq1_work/ir` |
+| Family cost builds | `families/simplified/build.tcl`, `patch.tcl`, `xsim.sh`, `build_and_sim.sh`, `deploy.sh <job> <model>...`; `families/faithful/` equivalents | `train_fams.py` (simplified), `train.py`, `dwn.py`, `run_dwn.sh` (faithful) train on the local GPU; `jsc.py`/`get_data.sh`, `data.py` fetch data |
+| Clean link pair | `families/simplified/c5/link_pair_openml.sh` (copies of `link.sh`, `pack.sh`, `pack.tcl`, `lock.tcl`, `link.cfg`) | one job, four sequential links; `parse_links.py` parses the logs |
+| L build pair | `bitpatch/link_pair_L.sh`, `bitpatch/parse_link_pair.py results/pair` | trained against template link |
+| Runtime-writable builds | `baselines/lutram_cfglut5/deploy.sh <model> <lutram8|lutram|cfglut>`, `build_and_sim.sh`, `gen_*.py`, `collect.py`, `tables.py`; card kernel in `hw/` of that directory | `rtwlib.py` needs the IR files in `~/rq1_work/ir` |
 
 ## 6. Card runs
 
-The card is reachable only through the cluster's card submission gate. Run `fpga-submit --check <xclbin> host ...` first, then one submission per folder (the folder scripts `submit.sh`, `expect.txt` are in [`bitpatch/results/card_expect/`](bitpatch/results/card_expect/) and [`baselines/lutram_cfglut5/card_lutram_poly_w10/`](baselines/lutram_cfglut5/card_lutram_poly_w10/)). Rules learned: the gate places the xclbin as `design.xclbin`; reference files are passed by bare name (the host prefixes `inputs/`); the host exits 1 whenever any reference mismatches, which one of the two always does; the host in `hw/host.cpp` loads the xclbin (timed), runs 1 warm-up and 10 timed runs and compares with each expected file. Host build: the g++ line in `~/fpga-client/fpga-client/README.md` on a compute node (`bitpatch/buildhost.sh`, `build_swap.sh`). Results of the runs reported here are in the `results/card*` directories listed in [REPORT.md section 3.4](REPORT.md).
+The card is reachable only through the cluster's card submission gate. A `fpga-submit --check <xclbin> host ...` comes first, then one submission per folder (the folder scripts `submit.sh`, `expect.txt` are in [`bitpatch/results/card_expect/`](bitpatch/results/card_expect/) and [`baselines/lutram_cfglut5/card_lutram_poly_w10/`](baselines/lutram_cfglut5/card_lutram_poly_w10/)). Rules learned: the gate places the xclbin as `design.xclbin`; reference files are passed by bare name (the host prefixes `inputs/`); the host exits 1 whenever any reference mismatches, which one of the two always does; the host in `hw/host.cpp` loads the xclbin (timed), runs 1 warm-up and 10 timed runs and compares with each expected file. Host build: the g++ line in `~/fpga-client/fpga-client/README.md` on a compute node (`bitpatch/buildhost.sh`, `build_swap_host.sh`). Results of the runs reported here are in the `results/card*` directories listed in [REPORT.md section 3.4](REPORT.md).
 
-## 7. Data and drift
+## 7. Drift study (network traffic)
 
-```
-cd drift/klines                                                    # RQ3 on 1 s klines (about 10 GB in ~/data/binance_1s)
-python3.12 fetch.py ; python3.12 feat.py BTCUSDT                   # data and features
-python3.12 walk.py init BTCUSDT 10 ; python3.12 walk.py grid BTCUSDT 10 ft_1h rt_7d oracle_ft ...
-python3.12 walk.py choose BTCUSDT 10
-python3.12 walk.py test BTCUSDT 10 never ft_1h placebo:ft_1h ...
-python3.12 baselines.py BTCUSDT 10 ; python3.12 analyze.py BTCUSDT 10
-cd ../pilot_trades                                                 # pilot, needs the three Binance parquet months per asset in ~/data/lob/trades/binance/ASSET/
-python3.12 bars.py --selftest ; python3.12 bars.py SOLUSDT ; python3.12 walk.py SOLUSDT 0,1,2 ; python3.12 analyze.py ; python3.12 sens.py
-```
-
-The pilot takes about 30 to 40 min for 3 seeds per asset, three assets in parallel on one GPU.
-
-**Network traffic (CESNET, REPORT section 6.3).** Code in `drift/cesnet/`; evidence in `results_quic22/`, `logs_quic22/` (CESNET-QUIC22) and `results_tls/`, `logs_tls/` (CESNET-TLS-Year22).
+Code in `drift/cesnet/`; evidence in `results_quic22/`, `logs_quic22/` (CESNET-QUIC22) and `results_tls/`, `logs_tls/` (CESNET-TLS-Year22); results in [REPORT.md section 6.1](REPORT.md#61-network-traffic-cesnet-quic22-and-cesnet-tls-year22).
 
 ```
 # on the cluster (Slurm only; copy fetch.py and fetch.sh to ~/cesnet_q22 first)
@@ -124,7 +108,7 @@ SMOKE=1 DEVICE=cpu drift/cesnet/run_all.sh    # tiny run (5,000 rows per day, 2 
 cd drift/cesnet && python3.12 evaluate.py --dataset tlsy22 --work ~/cesnet_work/tls --results /tmp/ev   # recompute the CSVs from stored predictions
 ```
 
-`fetch.py` reads the Zenodo archives by HTTP range requests and needs no disk space for the archives; Zenodo may refuse connections from some networks; the fetch for the reported results ran on a cluster node. A day whose three output files agree is skipped, so an interrupted job can be resubmitted. Approximate times: the CESNET-TLS-Year22 fetch about 1.5 h on four jobs; `run_all.sh` about 36 min for CESNET-TLS-Year22 and about 11 min for CESNET-QUIC22 on the RTX 3070 Ti. `run_all.sh` skips models whose `.json` exists, and rerunning `evaluate.py` on the stored predictions reproduces the committed CSVs byte for byte. Not in the repository: the raw samples (`~/cesnet_work/raw`), the feature files (`<variant>_<day>.npz`) and the trained models and predictions (`~/cesnet_work/models`, `~/cesnet_work/tls/models`). `drift/klines/cproj_s17.diff` is a historical patch against a project log that no longer exists; it is kept because the evidence ledger of the klines work cites it.
+`fetch.py` reads the Zenodo archives by HTTP range requests and needs no disk space for the archives; Zenodo may refuse connections from some networks; the fetch for the reported results ran on a cluster node. A day whose three output files agree is skipped, so an interrupted job can be resubmitted. Approximate times: the CESNET-TLS-Year22 fetch about 1.5 h on four jobs; `run_all.sh` about 36 min for CESNET-TLS-Year22 and about 11 min for CESNET-QUIC22 on the RTX 3070 Ti. `run_all.sh` skips models whose `.json` exists, and rerunning `evaluate.py` on the stored predictions reproduces the committed CSVs byte for byte. Not in the repository: the raw samples (`~/cesnet_work/raw`), the feature files (`<variant>_<day>.npz`) and the trained models and predictions (`~/cesnet_work/models`, `~/cesnet_work/tls/models`).
 
 ## 8. Historical logs
 

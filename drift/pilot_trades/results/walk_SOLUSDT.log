@@ -1,7 +1,0 @@
-SOLUSDT thr_bps 1.531902 class share init [0.33571712 0.33333333 0.33094954]
-SOLUSDT 0 best epoch 7
-SOLUSDT 0 done {'never': 0.6558, 'ft_1d': 0.7004, 'ft_6h': 0.6993, 'ft_1h': 0.6783, 'ft_15m': 0.6778, 'ft_5m': 0.6656, 'retrain_1d': 0.6985, 'lr_never': 0.6661, 'lr_retrain_1d': 0.6991}
-SOLUSDT 1 best epoch 11
-SOLUSDT 1 done {'never': 0.644, 'ft_1d': 0.6997, 'ft_6h': 0.6994, 'ft_1h': 0.6831, 'ft_15m': 0.6829, 'ft_5m': 0.6721, 'retrain_1d': 0.6981, 'lr_never': 0.6661, 'lr_retrain_1d': 0.6991}
-SOLUSDT 2 best epoch 5
-SOLUSDT 2 done {'never': 0.6749, 'ft_1d': 0.7003, 'ft_6h': 0.6993, 'ft_1h': 0.6802, 'ft_15m': 0.6801, 'ft_5m': 0.6676, 'retrain_1d': 0.6992, 'lr_never': 0.6661, 'lr_retrain_1d': 0.6991}

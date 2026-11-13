@@ -10,7 +10,7 @@
 source /home/Xilinx/2025.1/Vivado/settings64.sh; export LM_LICENSE_FILE=2100@rce.iiit.ac.in
 B=$HOME/lutnn_r3/bitmap; H=$HOME/lutnn_r1/hw; T=$HOME/lutnn_r0/kan/gen_openml/tmpl_Brand; PF=$1; TAG=$2
 W=/tmp/t3sim_${USER}_$TAG; rm -rf $W; mkdir -p $W; cd $W; cp $H/in.hex in.hex; cp $T/* .
-[ "$PF" != - ] && python3 $B/hw/subinit.py $T/tables.vhd $PF tables.vhd
+[ "$PF" != - ] && python3 $B/hw/set_init_vhd.py $T/tables.vhd $PF tables.vhd
 LOG=$B/work/simt3_$TAG.log; { echo NODE $(hostname); echo START $(date +%T); } > $LOG
 xvhdl -nolog PkgKAN.vhd PkgLUT.vhd tables.vhd KAN.vhd top.vhd > xvhdl.log 2>&1; echo xvhdl $? >> $LOG
 xvlog -nolog $H/kan_axis.v $H/tb_axis.v > xvlog.log 2>&1; echo xvlog $? >> $LOG

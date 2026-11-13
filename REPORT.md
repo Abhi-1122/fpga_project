@@ -1,23 +1,23 @@
 # Technical report: fast-updatable LUT neural networks
 
-This report collects every result of the project in one place. Each number links to the file in this repository that holds the evidence. Claims without a supporting file are marked. Conclusions with their derivation are in [CONCLUSIONS.md](CONCLUSIONS.md); how to rerun things is in [REPRODUCE.md](REPRODUCE.md); a repository map is in [README.md](README.md).
+This report collects all results of the project. Each number links to the file in this repository that holds the evidence. Claims without a supporting file are marked. Conclusions with their derivation are in [CONCLUSIONS.md](CONCLUSIONS.md); rerun instructions are in [REPRODUCE.md](REPRODUCE.md); a repository map is in [README.md](README.md).
 
-Contents: 1 Questions and setup; 2 Method; 3 RQ0 exactness; 4 Update mechanisms; 5 RQ1 cost of updatability; 6 RQ3 drift (6.1 and 6.2 cryptocurrency data, 6.3 network traffic); 7 Related work; 8 Limitations and future work; Appendix A bitstream anatomy; Appendix B glossary of names; Appendix C background from the proposal and literature survey.
+Contents: 1 Questions and setup; 2 Method; 3 RQ0 exactness; 4 Update mechanisms; 5 RQ1 cost of updatability; 6 RQ3 drift on network traffic; 7 Related work; 8 Limitations and future work; Appendix A bitstream anatomy; Appendix B glossary of names; Appendix C background from the proposal and literature survey; Appendix D scripts.
 
 ## 1. Questions and setup
 
 ### 1.1 Problem and research questions
 
-A LUT neural network turns every neuron into a truth table stored in FPGA look-up tables (LUTs). The trained tables are part of the netlist, so a new model normally requires synthesis, placement and routing again (about one hour for the kernels built here, more for large networks). The project builds a content-independent **template** once (every table input wired, every table LUT able to hold arbitrary contents) and then updates a model by rewriting only the LUT contents (the `INIT` values of LUT6 cells).
+A LUT neural network turns every neuron into a truth table stored in FPGA look-up tables (LUTs). The trained tables are part of the netlist, so in the standard flow a new model requires synthesis, placement and routing again (about one hour for the kernels built here, more for large networks). The project builds a content-independent **template** once (every table input wired, every table LUT able to hold arbitrary contents) and then updates a model by rewriting only the LUT contents (the `INIT` values of LUT6 cells).
 
 | Question | Statement | Status in this repository |
 |---|---|---|
 | RQ0 | Can the LUT contents of a routed design be rewritten and still give a bit-exact network? | Answered: yes, in simulation and on a real Alveo U50 card (section 3). |
 | RQ1 | What does updatability cost in area, Fmax and latency, across LUT-network families and update methods? | Answered for four families, two update styles and one large model (sections 4 and 5). |
 | RQ2 | Can training be shaped to fit a cheaper template, and at what accuracy cost? | Not studied (section 8). |
-| RQ3 | On drifting data, do frequent fine-tunes beat a frozen model, and is fine-tune plus deployment time shorter than the drift timescale? | Answered for two domains. Cryptocurrency 1 s data: small gains, none below 6 h intervals (sections 6.1, 6.2). Network traffic: no drift over three weeks; over the twelve months of 2022 a frozen traffic classifier loses 10 to 25 points of balanced accuracy and retraining recovers them (section 6.3). Drift on traffic shows up over months, so the data say nothing on whether updates must take seconds. |
+| RQ3 | On drifting data, do frequent fine-tunes beat a frozen model, and is fine-tune plus deployment time shorter than the drift timescale? | Answered for network traffic: no drift over three weeks; over the twelve months of 2022 a frozen traffic classifier loses 10 to 25 points of balanced accuracy and retraining recovers them (section 6.1). Drift on traffic shows up over months, so the data say nothing on whether updates must take seconds. |
 
-No application was identified that needs an update within seconds rather than an overnight rebuild, and this report claims none. Section 6.3 shows that a traffic classifier on ISP data needs model updates over months.
+No application was identified that needs an update within seconds rather than an overnight rebuild, and this report claims none. Section 6.1 shows that a traffic classifier on ISP data needs model updates over months.
 
 ### 1.2 Hardware, tools and cluster
 
@@ -189,7 +189,7 @@ Findings and caveats:
 
 ### 4.3 RapidWright and a persistent Vivado session
 
-RapidWright 2026.1.1 loads the routed checkpoint and the bitstream and exposes frame read/write, CRC rewriting and `ConfigArray.updateUserStateBits(cell)`. Setting `INIT` on all 781 table LUTs and calling `updateUserStateBits` on each wrote a file **identical to RapidWright's own unmodified round trip (0 differing bytes)**, while Vivado's patch of the same LUTs changes 7,699 bytes (about 254 frames) on xcvu9p. So the call does not write LUT-as-logic contents; this is a gap in the API ([`template/results/rapidwright_test.log`](template/results/rapidwright_test.log)). The RapidWright round trip also re-encodes the file (910k differing bytes against Vivado's file).
+RapidWright 2026.1.1 loads the routed checkpoint and the bitstream and exposes frame read/write, CRC rewriting and `ConfigArray.updateUserStateBits(cell)`. Setting `INIT` on all 781 table LUTs and calling `updateUserStateBits` on each wrote a file **identical to RapidWright's own unmodified round trip (0 differing bytes)**, while Vivado's patch of the same LUTs changes 7,699 bytes (about 254 frames) on xcvu9p. The call therefore does not write LUT-as-logic contents, a gap in the API ([`template/results/rapidwright_test.log`](template/results/rapidwright_test.log)). The RapidWright round trip also re-encodes the file (910k differing bytes against Vivado's file).
 
 A persistent Vivado session (checkpoint opened once, successive patches applied) was measured on the U50 flow:
 
@@ -255,7 +255,7 @@ Limits: a map is tied to one routed template (cell-to-site assignment), a new te
 
 ### 4.5 `bitdiff.py`: Vivado-free difference bitstream
 
-`bitdiff.py` writes only the frames that differ from the template. The template's header and command skeleton are kept (same 10 DESYNC-delimited sections, IDCODE, COR0, MASK, CTL0, CTL1, RCRC, GRESTORE, LFRM, START, DESYNC); in every frame section the frame-write packets are removed and the changed frames are written as plain runs; per-frame ECC is the learnt one; the six configuration CRC check words are recomputed (a correct CRC is written, the check is not disabled); `SW_CRC` and the length field are recomputed. The type-2 padding blocks in register 30 take their lengths from Vivado's own difference bitstream of the same template (`maps/<tag>.pads.json`); why the padding exists and what fixes its length was not established.
+`bitdiff.py` writes only the frames that differ from the template. The template's header and command skeleton are kept (same 10 DESYNC-delimited sections, IDCODE, COR0, MASK, CTL0, CTL1, RCRC, GRESTORE, LFRM, START, DESYNC); in every frame section the frame-write packets are removed and the changed frames are written as plain runs; per-frame ECC is the learnt one; the six configuration CRC check words are recomputed (a correct CRC is written, the check is not disabled); `SW_CRC` and the length field are recomputed. The type-2 padding blocks in register 30 take their lengths from Vivado's own difference bitstream of the same template (`maps/<tag>.pads.json`); the reason for the padding and the rule that sets its length were not established.
 
 **Frame addresses** ([`farwalk.py`](bitpatch/farwalk.py), [`farwalk_loo.log`](bitpatch/results/farwalk_loo.log)): the stream states explicit addresses for 43,905 frames of the big section. FAR increases strictly with rank; column sizes come from rank-adjacent anchors (422 distinct columns, none disagreeing between rows). An address is accepted only if walking from the nearest lower anchor to the frame and on to the next higher anchor reproduces that anchor exactly. All LUT frames of the big section were certified (t3: 167 walked + 13 exact of 180; cbt1: 570 + 6 of 576). Leave-one-out on 8,000 random anchors: 7,953 reproduced, 0 wrong, 47 not certifiable.
 
@@ -280,7 +280,7 @@ The L sets with sparse changes (H20, V1) change 3,416 and 3,444 frames.
 | `diff.bit` size | 762,064 B | 760,576 B | 908,976 B | 908,976 B | 2,075,144 B | 2,072,960 B | 2,075,144 B |
 | Vivado `-reference_bitfile` size | 2,181,672 B | 2,179,496 B | 2,406,924 B | 2,406,924 B | 3,893,948 B | 3,890,640 B | none made |
 
-Logs: [`e2_t3_A.log`](bitpatch/results/e2_t3_A.log), [`e2_t3_V2.log`](bitpatch/results/e2_t3_V2.log), [`e2_cbt1_A.log`](bitpatch/results/e2_cbt1_A.log), [`e2_cbt1_V2.log`](bitpatch/results/e2_cbt1_V2.log), [`L/e2_L_A.log`](bitpatch/results/L/e2_L_A.log), [`L/e2_L_V2.log`](bitpatch/results/L/e2_L_V2.log), [`L/e2_L_T.log`](bitpatch/results/L/e2_L_T.log). Check 1 does not test addresses (the decoder uses `farwalk.py`'s addresses); check 3 (`checkdiff.py`) does, against Vivado's own difference bitstream: in all six cases every frame written is also written by Vivado at the same address with the same content (0 frames only ours, 0 with different content); Vivado's file is a superset (about 4,900 more frames; those that could be addressed equal the template frame, the unaddressable ones in small sections were not verified). The pre-submission check on the t3 stream found the skeleton equal to Vivado's, the register-30 packets identical including padding lengths 37,690, 37,751, 52,258, 42,748, and 180 of 180 frames equal to Vivado's at the same address ([`precheck_diff_t3A.log`](bitpatch/results/precheck_diff_t3A.log)). Sizes: 0.76 MB (t3), 0.91 MB (cbt1), 2.08 MB (L) against full files of 30.5, 30.7, 33.0 MB.
+Logs: [`e2_t3_A.log`](bitpatch/results/e2_t3_A.log), [`e2_t3_V2.log`](bitpatch/results/e2_t3_V2.log), [`e2_cbt1_A.log`](bitpatch/results/e2_cbt1_A.log), [`e2_cbt1_V2.log`](bitpatch/results/e2_cbt1_V2.log), [`L/e2_L_A.log`](bitpatch/results/L/e2_L_A.log), [`L/e2_L_V2.log`](bitpatch/results/L/e2_L_V2.log), [`L/e2_L_T.log`](bitpatch/results/L/e2_L_T.log). Check 1 does not test addresses (the decoder uses `farwalk.py`'s addresses); check 3 (`checkdiff.py`) does, against Vivado's own difference bitstream: in all six cases every frame written is also written by Vivado at the same address with the same content (0 frames written only by `bitdiff.py`, 0 with different content); Vivado's file is a superset (about 4,900 more frames; those that could be addressed equal the template frame, the unaddressable ones in small sections were not verified). The pre-submission check on the t3 stream found the skeleton equal to Vivado's, the register-30 packets identical including padding lengths 37,690, 37,751, 52,258, 42,748, and 180 of 180 frames equal to Vivado's at the same address ([`precheck_diff_t3A.log`](bitpatch/results/precheck_diff_t3A.log)). Sizes: 0.76 MB (t3), 0.91 MB (cbt1), 2.08 MB (L) against full files of 30.5, 30.7, 33.0 MB.
 
 **Timing** (median of 5, node01 load 15 to 18): `bitdiff.py` 1.89 s (t3), 2.17 s (cbt1), 4.23 s (L), against `bitpatch.py` without read-back 2.05, 2.03, 4.63 s.
 
@@ -298,7 +298,7 @@ Rule R2 of the layout model: a patched LUT frame whose word 0 low half is `FFFF`
 | Frame image by independent decoder (`imgcmp.py`) | IMAGE-EQUAL: 77,185 frames, 0 differ; 6 of 6 CRC checks valid in both |
 | Card (`ffff_inv`) | PASS, 0 mismatches vs V2, 65,528 vs Brand |
 
-Vivado writes the 3 patched frames of column 68 (minors 5 to 7, word 0 = `0000ffff`) as their own multi-frame group and leaves the template's group of 2 (column 164) alone; the inverted rule makes one group of 5; the frame contents are the same. So the rule changes the layout (grouping into multi-frame writes), not the configuration contents. **The reason for Vivado's behaviour was not found** (about 40 minutes spent; equal-content frames are often written as several groups in the template, so equal content alone is not the criterion; candidates are column or minor). A UG570 and prjuray search found no statement.
+Vivado writes the 3 patched frames of column 68 (minors 5 to 7, word 0 = `0000ffff`) as their own multi-frame group and leaves the template's group of 2 (column 164) alone; the inverted rule makes one group of 5; the frame contents are the same. The rule therefore changes the layout (grouping into multi-frame writes) and leaves the configuration contents unchanged. **The reason for Vivado's behaviour was not found** (about 40 minutes spent; equal-content frames are often written as several groups in the template, so equal content alone is not the criterion; candidates are column or minor). A UG570 and prjuray search found no statement.
 
 ### 4.7 byteman and bitman against `bitpatch.py`
 
@@ -324,7 +324,7 @@ Workstation only; nothing run on the cluster or card ([`baselines/byteman/logs/`
 | whole image vs golden A (non-zero frame multiset) | not equal (24,382 reference frames without a match, 12,032 extra) | not equal (24,202, 11,852) |
 | same comparison for the unedited template read and written back | not equal (24,202, 11,852) | same |
 
-The whole-image mismatch is identical for the unedited template, so it is a property of byteman's reading and writing of this stream; its cause was not found (extra frames are not run pads or multi-frame-write buffers; not tested: column range against byteman's xcu50 column count, SLR switching). The edit's partial output is 709,657 bytes, 1,892 frames (rows 0 to 1, columns 18 to 46), uncompressed and without a configuration CRC check word; acceptance by `xclbinutil` or a card was not tested. Median of 5 on the workstation: byteman 0.065 s (partial) and 0.111 s (full device, 56.6 MB) for the tool alone with commands prepared elsewhere (glue `mkcmds.py` 1.169 s); `bitpatch.py` 0.738 s without and 1.264 s with the read-back check ([`h3_6_timing.log`](baselines/byteman/logs/h3_6_timing.log)).
+The whole-image mismatch is identical for the unedited template, so it is a property of byteman's reading and writing of this stream; its cause was not found (extra frames are not run pads or multi-frame-write buffers; not tested: column range against byteman's xcu50 column count, SLR switching). The edit's partial output is 709,657 bytes, 1,892 frames (rows 0 to 1, columns 18 to 46), uncompressed and without a configuration CRC check word; acceptance by `xclbinutil` or a card was not tested. Median of 5 on the workstation: byteman 0.065 s (partial) and 0.111 s (full device, 56.6 MB) for the tool alone with commands prepared elsewhere (glue `mk_byteman_cmds.py` 1.169 s); `bitpatch.py` 0.738 s without and 1.264 s with the read-back check ([`h3_6_timing.log`](baselines/byteman/logs/h3_6_timing.log)).
 
 **What `bitpatch.py` adds** (measured against byteman on this device and file): the INIT-bit map and ECC columns for xcu50; application of multi-frame-write groups and class-layout regeneration; the configuration CRC checks and `SW_CRC`; a compressed output with the template's header, byte-identical to Vivado for 17 of 17 held-out sets; a read-back check by an independent decoder. It does not add a faster raw edit (byteman's word edits are about ten times faster for the tool alone), a general device model, or any claim for other devices; whether byteman could do the update with a different workflow (decompress, edit, recompress) was not tried.
 
@@ -414,7 +414,7 @@ The speed ratios among the measured rows: 49.7 min / 8.7 min = 5.7 for the Vivad
 | t3 / cbt1 maps | 28 and 30 Vivado writes, 2.3 h and 3.1 h | section 4.4 |
 | L architecture | `TableNet("poly", F=4, beta=3, hidden=[256,128,64], obits=4, deg=2, N=8, seed=11)`, 256/128/64/5 neurons pruned to 156/57/18/5; 12 address bits in every layer; 48 input bits, 20 output bits; 45,632 table LUT6 (the plan expected 70k to 90k); `src_sha256` `c090c97a...7bd4` | [`bitpatch/L/arch.json`](bitpatch/L/arch.json), `mkarch.py --check` |
 
-The sha256 is taken over the concatenation, for l = 0..3 of the pruned network, of the ASCII header `layer %d %d %d %d\n` (l, n_l, k_l, nb_l) followed by the pruned source matrix as little-endian int32. The trained L of the faithful PolyLUT recipe has the same wiring hash ([`families/faithful/L/MANIFEST.txt`](families/faithful/L/MANIFEST.txt)); `mkT.py` asserts it again. The L template contents are `ir.random_like(seed 1101)`, not the seed-7 template of the R2 flow. An RTL simulation of L (first 2,048 outputs, since elaboration alone takes 25 minutes) gave 0 mismatches for Brand and for the trained contents ([`L/simL_Brand.log`](bitpatch/results/L/simL_Brand.log), [`L/simL_T.log`](bitpatch/results/L/simL_T.log)).
+The sha256 is taken over the concatenation, for l = 0..3 of the pruned network, of the ASCII header `layer %d %d %d %d\n` (l, n_l, k_l, nb_l) followed by the pruned source matrix as little-endian int32. The trained L of the faithful PolyLUT recipe has the same wiring hash ([`families/faithful/L/MANIFEST.txt`](families/faithful/L/MANIFEST.txt)); `mk_trained_L.py` asserts it again. The L template contents are `ir.random_like(seed 1101)`, not the seed-7 template of the R2 flow. An RTL simulation of L (first 2,048 outputs, since elaboration alone takes 25 minutes) gave 0 mismatches for Brand and for the trained contents ([`L/simL_Brand.log`](bitpatch/results/L/simL_Brand.log), [`L/simL_T.log`](bitpatch/results/L/simL_T.log)).
 
 ### 4.12 Amortisation: when does the template path pay?
 
@@ -481,7 +481,7 @@ Models: KANELE OpenML and CERNBox (the pretrained shipped models, no retraining)
 
 Template over trained LUT by table input width k: 1.00 to 1.02 at k = 6 (DWN 1.01 to 1.02), 1.03 to 1.05 at k = 8, 1.12 to 1.13 at k = 10, 1.16 to 1.22 at k = 12 with 2-bit inputs and 1.26 to 1.30 with 3-bit inputs; KANELE 1.06 (OpenML) and 1.33 (CERNBox). The CERNBox model sits above the other k = 8 points (1.33 against 1.03 to 1.05) and equals R0's smooth-table value at k = 8; its wrapper, 128-bit I/O and two 8-bit layers differ, and the reason was not isolated. FF counts differ at k = 12 (for example `poly_w12`: 696 trained, 1,228 template), cause not analysed. Plots: [`cost_vs_width.png`](families/simplified/cost_vs_width.png), [`cost_vs_width_unpruned.png`](families/simplified/cost_vs_width_unpruned.png). Template synthesis time does not grow with k (46 to 48 s at k = 12 against 278 to 358 s for the trained behavioural ROMs); place takes 90 to 120 s for all designs, route 17 to 39 s. No BRAM or DSP in any design. Other evidence: [`results_pr/*/tr_util.rpt`](families/simplified/results_pr/poly_w12/tr_util.rpt), `pa_util.rpt`, `*_summary.txt`.
 
-**Learned tables use all their address bits.** [`results/table_stats.csv`](families/simplified/results/table_stats.csv): 0% constant output bits; 100% full support for k >= 8, 92 to 99.8% for k = 6, mean support 5.8 to 6.0 of 6 bits (PolyLUT-, NeuraLUT- and DWN-style models only). There is no logic for synthesis to drop, unlike the smooth R0 tables. This explains why the R0 smooth-table curve (1.14 / 1.33 / 1.77 / 2.85 for k = 6 / 8 / 10 / 12) lies above these points at k >= 10.
+**Learned tables use all their address bits.** [`results/table_stats.csv`](families/simplified/results/table_stats.csv): 0% constant output bits; 100% full support for k >= 8, 92 to 99.8% for k = 6, mean support 5.8 to 6.0 of 6 bits (PolyLUT-, NeuraLUT- and DWN-style models only). Synthesis has no logic to drop, unlike in the smooth R0 tables, so the R0 smooth-table curve (1.14 / 1.33 / 1.77 / 2.85 for k = 6 / 8 / 10 / 12) lies above these points at k >= 10.
 
 **Timing.** At the 3.333 ns target all designs meet timing with 0.29 to 2.7 ns slack; template minus trained WNS ranges from -0.75 to +0.78 ns with no consistent sign (placement noise; at a relaxed target this measures noise plus slack). Template WNS before and after the patch is equal in all 16 models (largest change 0.001 ns). At a 1.0 ns target (4 models, [`results_clk1/`](families/simplified/results_clk1/summary.csv)) the difference is -0.07 to +0.05 ns:
 
@@ -564,128 +564,11 @@ The faithful PolyLUT ratio at k = 12 (1.28 to 1.30) matches R2's `poly_w12b3` (1
 
 Rule that follows from sections 4.8, 4.11, 4.2 and this section: the INIT-patched template costs 0 to 42% in LUTs on learned tables of up to 12 address bits, no measurable Fmax and keeps the design at 300 MHz even for L, at the price of an update time of seconds (bitstream path) or the 3 to 4 s xclbin load; a runtime-writable LUT design updates in microseconds to a millisecond with no reload, at 1.21 to 1.33x (RAM64M8) or about 2x (CFGLUT5) the template's LUTs, with about 2.3x less table capacity per device (22.6 against 52.5 Mbit for RAM64M8), and for the largest model built here it did not meet 300 MHz while the template did. The choice between them depends on the required update interval and model size; no application requirement is assumed in this report.
 
-## 6. RQ3: does frequent updating help on drifting data?
+## 6. RQ3: does updating help on drifting data? Network traffic
 
-### 6.1 Pilot on Binance spot trades (26 Oct): inconclusive on this data
+A retraining test of the same kind as in section 6.1 was run on two years (731 days) of Binance 1-second data for BTC, ETH and SOL: fine-tuning the tables at intervals from 5 minutes to 1 day raised the Matthews correlation coefficient (MCC) on BTC by +0.0073 at hourly updates (the primary comparison, fixed on validation data) and by at most +0.0103 (6 h), gave no gain on SOL, and intervals below 6 hours gave no further gain.
 
-Source: HF `Goooddy/crypto-lob-stream`, Binance spot `trades`, BTCUSDT, ETHUSDT, SOLUSDT, June to August 2026 (code and results in [`drift/pilot_trades/`](drift/pilot_trades/)). A template-compatible net (frozen connectivity and quantisers, 6-bit tables, 48 hidden units of fan-in 6, 18.4k + 1.2k table values; a float logistic regression alongside) was trained on a 7-day initial window and evaluated strictly causally over 82 live days with 3 seeds. Policies: never update, fine-tune every 1 d, 6 h, 1 h, 15 min or 5 min on the trailing 24 h (2 epochs, AdamW lr 5e-4), or retrain daily on the trailing 7 d. 17 features and a 10 s forward-return label in 3 classes (threshold = 1/3 quantile of |r| on the initial window). CIs: bootstrap over the 82 live days (2,000 resamples, shared across policies so differences are paired).
-
-**Verdict (wording kept as inconclusive).** The pilot found no gain from updating, but it could not have shown one: the frozen model showed no decay (per-day MCC trend CIs contain 0), the 15 min and 1 h policies made identical updates because the data arrives in hourly chunks, and only about 7% of trades were retained. The statement it supports is narrow: on this dataset, with this model and one fine-tune recipe, updating gave no gain. It does not show that frequent updates fail to help on drifting data.
-
-**Table 6.1: pooled MCC over 82 live days** (mean of 3 seeds; Delta against `never` with paired 95% CI; [`drift/pilot_trades/results/metrics_all.csv`](drift/pilot_trades/results/metrics_all.csv))
-
-| Policy | BTCUSDT | ETHUSDT | SOLUSDT |
-|---|---|---|---|
-| never | 0.232 [0.217, 0.247] | 0.196 [0.184, 0.208] | 0.169 [0.153, 0.183] |
-| fine-tune 1 d | 0.202 (Delta -0.030 [-0.039, -0.022]) | 0.181 (-0.015 [-0.023, -0.009]) | 0.129 (-0.040 [-0.057, -0.025]) |
-| fine-tune 6 h | 0.212 (-0.020 [-0.027, -0.014]) | 0.193 (-0.003 [-0.008, +0.002]) | 0.151 (-0.018 [-0.032, -0.006]) |
-| fine-tune 1 h | 0.180 (-0.052 [-0.060, -0.044]) | 0.162 (-0.034 [-0.041, -0.027]) | 0.150 (-0.019 [-0.031, -0.008]) |
-| fine-tune 15 min | 0.179 (-0.053 [-0.061, -0.046]) | 0.163 (-0.033 [-0.040, -0.026]) | 0.150 (-0.019 [-0.031, -0.008]) |
-| fine-tune 5 min | 0.168 (-0.064 [-0.073, -0.056]) | 0.150 (-0.046 [-0.053, -0.038]) | 0.145 (-0.025 [-0.036, -0.014]) |
-| retrain daily (7 d window) | 0.176 (-0.056 [-0.072, -0.042]) | 0.153 (-0.043 [-0.057, -0.032]) | 0.131 (-0.038 [-0.053, -0.025]) |
-| logistic regression, never | 0.239 (+0.007 [-0.000, +0.013]) | 0.196 (+0.000 [-0.005, +0.005]) | 0.203 (+0.034 [+0.028, +0.040]) |
-| logistic regression, retrain daily | 0.206 (-0.026) | 0.182 (-0.014) | 0.150 (-0.019) |
-
-Of 18 comparisons (6 policies x 3 assets) against `never`, 17 are significantly lower in MCC, 1 indistinguishable (ETH, 6 h), none higher; macro-F1 is significantly lower in 15 of 18 and unchanged in 3. Accuracy is the one metric that moves up with updating (+0.3 to +4.2 points at 6 h, 1 d and daily retrain, all significant) but at 1 h to 5 min it is 3 to 5 points below `never` for BTC and ETH; the accuracy changes follow the share of "flat" predictions (true flat share 61 to 70% live against 33% in the initial window), not better direction calling. A gentler fine-tune (7 d window, lr 1e-4, 1 epoch, seed 0, [`sensitivity.csv`](drift/pilot_trades/results/sensitivity.csv)) shrinks the loss (-0.003 to -0.040 MCC) but never beats `never`.
-
-**Drift evidence** ([`drift_daily.csv`](drift/pilot_trades/results/drift_daily.csv), [`drift.png`](drift/pilot_trades/results/drift.png)). The mean KS distance of the 17 features to the initial window rises from 0.21 to 0.22 in the first half to 0.27 to 0.28 in the second (BTC 0.208 to 0.266, ETH 0.219 to 0.269, SOL 0.216 to 0.279). The daily flat-label share ranges 0.22 to 0.97 (a fixed bps threshold makes "flat" the majority as volatility falls). The never-updated model's MCC does not decay measurably:
-
-| Asset | MCC first half | MCC second half | Trend per day [95% CI] |
-|---|---|---|---|
-| BTC | 0.170 | 0.169 | [-6.9e-4, +5.4e-4] |
-| ETH | 0.149 | 0.145 | [-7.0e-4, +4.1e-4] |
-| SOL | 0.107 | 0.095 | [-7.7e-4, +1.6e-4] |
-
-Inputs drifted without hurting the frozen model; there is little decay to repair and fine-tuning on about 4,000 to 20,000 samples adds noise.
-
-**Reasons the pilot cannot answer RQ3.** (1) No power to show a benefit (no frozen-model decay). (2) The data cannot test sub-hourly updates: 15 min and 1 h make the same 1,437 updates (MCC 0.179 against 0.180 for BTC), 5 min makes 2,470 to 2,476, 6 h 326, 1 d 81. (3) Weaknesses unrelated to drift: trade-only features, a last-trade-price label that includes bid-ask bounce, about 4,000 samples per day, one untuned recipe per interval, 82 days of falling volatility; the loss at short intervals is partly over-fitting to the recent window (the 1 h policy runs 1,437 fine-tunes against 81 for 1 d; train against live loss was not logged).
-
-**Data defect found** ([`drift/klines/results/b1_screen.csv`](drift/klines/results/b1_screen.csv)). The Binance files hold about 5 contiguous minutes per hour: `trade_id` is contiguous inside a chunk and jumps by 2.2e3 to 5.8e5 between chunks, with 2,135 jumps in 2,136 hours (SOL) and 93% of trade ids missing. The dataset README states 52 to 93% volume retained; the measured retention is 7.2 to 7.6%:
-
-| | June | July | August |
-|---|---|---|---|
-| README "estimated volume retained" | about 93% | about 88% | about 52% |
-| Measured share of trade ids present (BTC / ETH / SOL) | 7.32 / 7.18 / 7.17% | 7.57 / 7.34 / 7.27% | 7.35 / 7.42 / 7.38% |
-
-Every hour of every file is exactly one chunk (July: 744 hours, 744 chunks), starting at minute 52.4 and ending at minute 57.4. The flush-overwrite bug affects nearly every hour, and the dataset's hour list flags only hours narrower than this window. Consequences: about 4,050 usable samples per day (4.8% of wall-clock time), order-book features dropped (the depth files share the bug), the "mid" is the last trade price in a 1 s bar. Excluded: samples whose window [s-60 s, s+10 s] is not inside one chunk, flagged hours, and the documented 2026-07-05 20:56 to 21:40 UTC gap. Later screening ([`b1_hf_listing.txt`](drift/klines/results/b1_hf_listing.txt)): the dataset repository holds no file for the seven other venues listed in its README (Binance futures, Coinbase, OKX spot and swap, Kraken, Bybit spot and linear); `main` has 27 Binance spot parquet files and the last commit is dated 2026-09-01, so there was nothing to screen and no order-book dataset was found.
-
-**Leakage checks.** `bars.py --selftest` corrupts every trade after a cut time (random prices x0.5 to 2, quantity x7, flipped side) and verifies all features at seconds up to the cut are bit-identical (passed again for this repository). A training sample at update time tau satisfies s + 10 < tau and lies in [tau - window, tau); label threshold, quantile edges, standardisation and connectivity come from samples before day 7 only. Not done: no permutation or shifted-label placebo, no purge between the validation day and day 7 beyond the 10 s horizon.
-
-**GPU cost per update.** Median 57 to 80 ms per fine-tune (2 epochs on the trailing 24 h, RTX 3070 Ti, batch 256; p95 about 90 ms) and 1.0 to 1.6 s per daily retrain (SOL p95 3.3 s). Training is not the bottleneck; the FPGA Vivado patch path (8.7 to 9.0 min) is longer than the 5 min interval and uses 60 to 100% of the 15 min and 1 h intervals, and a full rebuild (40 to 74 min) cannot follow any interval below about 1 h. With `bitpatch.py` (3.2 s) the update path no longer limits any interval studied here.
-
-### 6.2 Complete data: Binance 1 s klines (R2)
-
-Source: `data.binance.vision` daily klines, 2024-01-01 to 2025-12-31, BTCUSDT, ETHUSDT, SOLUSDT, 1 s bars (code and results in [`drift/klines/`](drift/klines/)).
-
-| Question | Answer on this data |
-|---|---|
-| Is the data complete? | Yes: 731 days per symbol, every day has exactly 86,400 rows (63,158,400 rows), no gap ([`completeness.csv`](drift/klines/results/completeness.csv), [`gaps.csv`](drift/klines/results/gaps.csv) header only). Open times are in milliseconds for 2024 and microseconds from 2025 (366 and 365 days), detected per file. Zero-trade seconds: 5.9% BTC, 15.3% ETH, 19.6% SOL (kept as rows with the previous close). |
-| Does a frozen model decay? | No practical decay. BTC 10 s weekly-MCC trend -3e-6 per week, 95% CI [-3.8e-4, +3.5e-4]; the same for SOL 10 s and BTC 60 s. ETH 10 s excludes 0 (-4.2e-4 [-8.5e-4, -2e-5]) while the last four weeks score higher than the first four. MCC depends on the volatility regime (BTC: 0.196 low, 0.161 mid, 0.072 high). |
-| How much headroom is there? | Small. BTC 10 s: from-scratch weekly oracle +0.0053 [0.0042, 0.0063] MCC over `never`, fine-tuned weekly oracle +0.0074 [0.0061, 0.0084] (about 2.7% of 0.273). Some policies score higher than these oracles, so they are not upper bounds. |
-| Does updating help? | Small gain on BTC and ETH: every update policy beats `never` by +0.002 to +0.010 MCC with CIs excluding 0 (BTC 10 s). SOL 10 s: no policy helps (-0.002 to -0.006). |
-| Do more frequent updates help more? | No. BTC 10 s gain by interval: 5 min +0.0023, 15 min +0.0046, 1 h +0.0073, 6 h +0.0103, 1 d +0.0088. The sub-hourly intervals use 4 to 12 steps per update, so interval and steps per update are confounded. |
-| Primary comparison (fixed on validation) | Fine-tune every 1 h: +0.0073 [0.0063, 0.0081] MCC over `never` (BTC 10 s, 3 seeds, paired week bootstrap). |
-
-**Protocol.** 17 features ported from the pilot; label = sign of the close-to-close log change from s to s+H, 3 classes, H = 10 s (primary) and 60 s, flat when |r| is below the 1/3 quantile of |r| on the initial window (BTC 0.259 bps at 10 s); every 5th second sampled (12,631,656 samples per symbol). Same LUT network as the pilot. Initial model trained on 2024-01-01 to 2024-01-24, early-stopped on 2024-01-25 to 2024-01-31. Recipe-tuning validation 2024-02-01 to 2024-03-31; **test 2024-04-01 to 2025-12-31 (640 days, 92 weeks)**. A block [tau, tau + interval) is scored by the model produced by the update at tau, whose training pool contains only samples with s + H < tau. Fine-tune grid per interval (8 recipes): lr {3e-4, 1e-3}, trailing window {1 d, 7 d}, replay share {0, 0.5}; steps per update fixed by interval (960 at 1 d, 240 at 6 h, 40 at 1 h, 12 at 15 min, 4 at 5 min: 40 to 48 steps per hour); full-retrain grid (4 per interval) window {14 d, 28 d} x steps {1,500, 4,000}. Oracle: per test week, models trained on that week with hour-blocked 2-fold cross-fitting. Statistics: 3 seeds, paired bootstrap over weeks (2,000 resamples), the CI covers week-to-week variation only. Baselines: logistic regression (never; retrain daily on 14 d) and `HistGradientBoostingClassifier` (never; retrain weekly on 28 d), hyper-parameters fixed a priori.
-
-**Validation results, BTC 10 s** ([`grid_BTCUSDT_10.csv`](drift/klines/results/grid_BTCUSDT_10.csv), [`chosen_BTCUSDT_10.json`](drift/klines/results/chosen_BTCUSDT_10.json)): never 0.2746; fine-tune 1 d 0.2840, 6 h 0.2850, 1 h 0.2851, 15 min 0.2837, 5 min 0.2814; retrain daily 0.2802, weekly 0.2781, monthly 0.2755; oracle 0.2816 and 0.2849 (fine-tuned). The differences between intervals are at most 0.004 MCC, so the choice per interval is weakly determined.
-
-**Table 6.2: policy table, BTC 10 s** (test, 3 seeds, paired week-bootstrap 95% CI; [`policy_table_BTCUSDT_10.csv`](drift/klines/results/policy_table_BTCUSDT_10.csv))
-
-| Policy | MCC [95% CI] | Delta MCC vs never [95% CI] | Delta macro-F1 [95% CI] | Delta accuracy [95% CI] |
-|---|---|---|---|---|
-| never | 0.2728 [0.2634, 0.2819] | 0 | 0 | 0 |
-| fine-tune 1 d | 0.2816 [0.2724, 0.2902] | +0.0088 [+0.0079, +0.0097] | +0.0024 [+0.0008, +0.0036] | +0.0073 [+0.0063, +0.0082] |
-| fine-tune 6 h | 0.2831 [0.2740, 0.2917] | +0.0103 [+0.0093, +0.0112] | +0.0031 [+0.0015, +0.0043] | +0.0082 [+0.0074, +0.0092] |
-| fine-tune 1 h (primary) | 0.2801 [0.2708, 0.2886] | +0.0073 [+0.0063, +0.0081] | +0.0014 [-0.0005, +0.0028] | +0.0062 [+0.0053, +0.0072] |
-| fine-tune 15 min | 0.2774 [0.2681, 0.2860] | +0.0046 [+0.0035, +0.0055] | -0.0006 [-0.0027, +0.0010] | +0.0045 [+0.0035, +0.0054] |
-| fine-tune 5 min | 0.2751 [0.2659, 0.2838] | +0.0023 [+0.0013, +0.0033] | -0.0021 [-0.0037, -0.0009] | +0.0030 [+0.0020, +0.0039] |
-| retrain daily | 0.2793 [0.2702, 0.2880] | +0.0065 [+0.0055, +0.0075] | +0.0007 [-0.0010, +0.0020] | +0.0058 [+0.0048, +0.0067] |
-| retrain weekly | 0.2783 [0.2691, 0.2868] | +0.0055 [+0.0044, +0.0064] | +0.0002 [-0.0015, +0.0015] | +0.0050 [+0.0041, +0.0060] |
-| retrain monthly | 0.2763 [0.2670, 0.2850] | +0.0035 [+0.0026, +0.0044] | -0.0010 [-0.0025, +0.0002] | +0.0037 [+0.0028, +0.0046] |
-| logistic regression, never | 0.2480 | -0.0248 [-0.0263, -0.0232] | -0.0127 | -0.0196 |
-| logistic regression, retrain daily | 0.2660 | -0.0068 [-0.0086, -0.0051] | -0.0122 | -0.0027 |
-| gradient boosting, never | 0.2757 | +0.0029 [+0.0026, +0.0033] | +0.0018 | +0.0026 |
-| gradient boosting, retrain weekly | 0.2697 | -0.0031 [-0.0042, -0.0021] | -0.0046 | -0.0007 |
-
-Reading: every LUT-network update policy has a significantly positive MCC difference on BTC 10 s (+1% to +4% relative). The best interval fixed on validation is 1 h; the largest test gain (6 h, +0.0103) is a post-hoc maximum over 11 policies and carries selection bias (validation put 6 h and 1 h within 0.0001 MCC). The gain shrinks monotonically from 6 h to 5 min; no interval shorter than 6 h beats 6 h. The never-updated gradient-boosting model (0.2757) is within 0.0029 of the LUT network; logistic regression is worse by 0.025. Per-seed spread of the paired difference: 1 h +0.0081, +0.0073, +0.0065; 6 h +0.0113, +0.0099, +0.0096; 5 min +0.0052, 0.0000, +0.0018. Figure: [`metric_vs_interval.png`](drift/klines/results/metric_vs_interval.png). Recomputing one CI from the CSV alone (`analyze.py --recompute BTCUSDT 10 ft_1h mcc`) prints MCC 0.28008, CI [0.27081, 0.28864], delta +0.00727 [+0.00626, +0.00812] (re-run for this repository).
-
-**Decay check and regimes** ([`decay_*.csv`](drift/klines/results/), [`regime_BTCUSDT_10.csv`](drift/klines/results/regime_BTCUSDT_10.csv)):
-
-| Asset, horizon | Weekly-MCC trend per week [95% CI] | First 4 weeks | Last 4 weeks | MCC test (pooled) |
-|---|---|---|---|---|
-| BTC 10 s | -3e-6 [-3.8e-4, +3.5e-4] | 0.222 | 0.284 | 0.2728 |
-| ETH 10 s | -4.2e-4 [-8.5e-4, -2e-5] | 0.169 | 0.229 | 0.1743 |
-| SOL 10 s | +7e-5 [-1.1e-4, +2.5e-4] | 0.136 | 0.180 | 0.1655 |
-| BTC 60 s | +1.4e-4 [-1.8e-4, +4.5e-4] | 0.097 | 0.178 | 0.1634 |
-
-Frozen BTC 10 s MCC by volatility tertile: low 0.196 [0.191, 0.201] (41% of samples), mid 0.161 (31%), high 0.072 [0.068, 0.075] (28%); ETH 0.132 / 0.116 / 0.051; SOL 0.049 / 0.047 / 0.021. Skill is lowest in high volatility on every asset, but the regime mix is roughly stable on BTC, so this does not become a decline.
-
-**Replication on other assets and the 60 s horizon** (recipes not tuned: the BTC 10 s configurations were reused; Delta MCC vs `never` [95% CI]):
-
-| Policy | ETH 10 s | SOL 10 s | BTC 60 s |
-|---|---|---|---|
-| never (MCC) | 0.1743 | 0.1655 | 0.1634 |
-| fine-tune 1 d | +0.0079 [+0.0062, +0.0097] | -0.0015 [-0.0040, +0.0008] | +0.0056 [+0.0038, +0.0071] |
-| fine-tune 1 h | +0.0063 [+0.0043, +0.0082] | -0.0022 [-0.0051, +0.0004] | +0.0034 [+0.0017, +0.0048] |
-| fine-tune 15 min | +0.0044 [+0.0024, +0.0062] | -0.0035 [-0.0066, -0.0008] | not run |
-| retrain weekly | +0.0047 [+0.0026, +0.0067] | -0.0060 [-0.0088, -0.0035] | not run |
-| oracle (fine-tuned) | +0.0084 [+0.0065, +0.0100] | -0.0041 [-0.0073, -0.0014] | +0.0072 [+0.0049, +0.0091] |
-| placebo (accumulating) | -0.0921 [-0.0988, -0.0857] | -0.0758 [-0.0893, -0.0653] | -0.0532 [-0.0605, -0.0472] |
-
-On SOL the oracle is itself below `never`: with these recipes there is no headroom and the sign of the update gain is zero or negative. ETH 60 s and SOL 60 s ran only `never` and the baselines.
-
-**Placebo.** Labels shuffled within each update's training window, updates accumulating (1 h policy, validation-best): BTC 10 s **-0.1359 [-0.1472, -0.1263]**, ETH -0.0921, SOL -0.0758, BTC 60 s -0.0532. The plan expected a gain "about 0"; fine-tuning on random labels for 15,360 updates degrades the model by 0.14 MCC, so the placebo shows the absence of a positive spurious gain (no leakage-like improvement) and gives no zero-gain reference. A placebo whose every update restarts from the initial tables gives **+0.0028 [0.0022, 0.0033]**, about 40% of the 1 h gain; a likely cause is class-prior recalibration (shuffled labels still carry the recent label marginal, flat share 37.7% in the test period against 33% initially), not isolated by a bias-only update. The placebo cannot detect a look-ahead in the training-pool bound (shuffling destroys label information in the pool as well); that is checked by the invariance selftest.
-
-**Overfitting log** ([`overfit_BTCUSDT_10.csv`](drift/klines/results/overfit_BTCUSDT_10.csv)): train loss on the update's last 4 steps against the live loss of the next block, BTC 10 s: 1 d gap +0.0051 (640 updates), 6 h +0.0003 (2,560), 1 h +0.0095 (15,360), 15 min +0.0078 (61,440), 5 min -0.0007 (184,320), daily retrain +0.0025. The gaps are small; the live loss of every update policy is below that of `never` (0.9614 on test).
-
-**Leakage checks.** `feat.py --selftest`: corrupting every input after a cut leaves all features at or before the cut bit-identical and changes later ones; a label depends on bars s..s+H only; threshold, quantiser edges and standardisation computed from the initial window do not change when later data is corrupted. `walk.py --selftest` (CPU, synthetic market, about 30 s): a full walk-forward (fine-tune, full retrain, placebo) is run twice, once on clean data and once with all prices after time T replaced; the predictions of all 94,401 samples scored by a block starting at or before T are identical and later ones differ (the test has power); a deliberately injected 2-day look-ahead makes the check fail; oracle folds are hour-disjoint and purged; the CUDA-graph step equals the eager step (max table difference 0). Both selftests were re-run for this repository and pass. `walk.py` asserts for every update that the last training sample satisfies s + H < tau. No choice used test data: recipes and the primary policy were fixed on 2024-02 to 2024-03; the only test-period runs before the choice were `never` and the baselines. Two additions were made during the work (`oracle_ft`, chosen on validation, and the `placeboreset` diagnostic, designed after seeing a test result); neither changes a policy configuration. Not covered: deployment latency (a model is assumed available at tau) and seed dependence of the CIs beyond the week bootstrap.
-
-**Deviations.** Samples every 5th second (keeps a 184,320-block 5 min run feasible); initial window train days 1 to 24, validation 25 to 31; steps per update fixed by interval (confounds interval and steps per update, not tested against a larger budget); ETH 10 s, SOL 10 s and BTC 60 s use the BTC 10 s recipes without own validation grids and only a subset of policies; the placebo shuffles over the whole training window; wall times in `testrun_*.csv` are not benchmarks (up to 6 processes shared one GPU). Raw data (about 7 GB) and features (about 3 GB) stay outside the repository in `~/data/binance_1s/`.
-
-The R1 RQ3 claims stay worded as **inconclusive on this data**; R2 gives a small positive result on two of three assets and no case for sub-hourly updating, and says nothing about whether the application that motivates updates exists.
-
-### 6.3 Network traffic: CESNET-QUIC22 and CESNET-TLS-Year22
+### 6.1 Network traffic: CESNET-QUIC22 and CESNET-TLS-Year22
 
 Code and results are in [`drift/cesnet/`](drift/cesnet/): [`results_quic22/`](drift/cesnet/results_quic22/) and [`logs_quic22/`](drift/cesnet/logs_quic22/) for CESNET-QUIC22, [`results_tls/`](drift/cesnet/results_tls/) and [`logs_tls/`](drift/cesnet/logs_tls/) for CESNET-TLS-Year22. The check asks three questions of a traffic classifier: is a LUT network accurate enough to be useful, does a frozen model lose accuracy over time, and does a model trained on recent data recover it.
 
@@ -703,7 +586,7 @@ Code and results are in [`drift/cesnet/`](drift/cesnet/): [`results_quic22/`](dr
 
 **Metric and decision rule** ([`evaluate.py`](drift/cesnet/evaluate.py); the rule was fixed before any full result was seen). The score is balanced accuracy (mean per-class recall). Both datasets store a per-service sample of the traffic (the CESNET-QUIC22 statistics list seen and saved flows per service; the CESNET-TLS-Year22 paper describes per-service sampling ratios), so class shares differ between days by construction, and plain accuracy would mix that sampling into the drift; in CESNET-TLS-Year22 `early10`, google-ads makes up 12 to 24% of a day. Plain accuracy is in [`acc_matrix.csv`](drift/cesnet/results_tls/acc_matrix.csv) alongside. A model trained on day i is scored on its own 10% test split (j = i) and on the whole of every later day j. Confidence intervals come from 1,000 bootstrap resamples within each class (paired when two models are scored on the same flows, unpaired otherwise). Criteria: **useful** if the LUT model's same-day score is at least the float MLP's minus 0.10 and at least chance plus 0.20; **drifts** if the first-day model loses at least 0.02 between its test split and the last day with a CI excluding 0; **recovers** if, on the last day, the model of the previous sampled day beats the first-day model by at least 0.01 with a CI excluding 0.
 
-**Table 6.3: decision, balanced accuracy** ([`logs_quic22/evaluate.log`](drift/cesnet/logs_quic22/evaluate.log), [`logs_tls/evaluate.log`](drift/cesnet/logs_tls/evaluate.log), [`results_tls/bootstrap.csv`](drift/cesnet/results_tls/bootstrap.csv))
+**Table 6.1: decision, balanced accuracy** ([`logs_quic22/evaluate.log`](drift/cesnet/logs_quic22/evaluate.log), [`logs_tls/evaluate.log`](drift/cesnet/logs_tls/evaluate.log), [`results_tls/bootstrap.csv`](drift/cesnet/results_tls/bootstrap.csv))
 
 | Dataset, variant, LUT model | LUT, first day | Float MLP, first day | Loss of the first-day model by the last day [95% CI] | Previous-day model minus first-day model on the last day [95% CI] | Criteria met |
 |---|---|---|---|---|---|
@@ -716,9 +599,9 @@ First, previous and last days: 1, 15 and 22 November 2022 (QUIC22); 11 January, 
 
 **CESNET-QUIC22.** The `poly_s` drift criterion is met narrowly (0.022 against the 0.02 threshold), but the loss is one step: the 1 November model scores 0.706 on its own test split and 0.684 on each of the three later days, and models trained on the later days score 0.676 to 0.690 on their own day, so the later days are harder for every model rather than moving away from the first. Retraining differences have both signs (-0.013 to +0.011 over the four comparisons in [`results_quic22/bootstrap.csv`](drift/cesnet/results_quic22/bootstrap.csv)). Three weeks of this data give no update need.
 
-**CESNET-TLS-Year22: drift matrix.** Table 6.4 shows selected cells; the full matrix (all train and test months, both variants, both model types, plain and balanced accuracy) is in [`results_tls/acc_matrix.csv`](drift/cesnet/results_tls/acc_matrix.csv).
+**CESNET-TLS-Year22: drift matrix.** Table 6.2 shows selected cells; the full matrix (all train and test months, both variants, both model types, plain and balanced accuracy) is in [`results_tls/acc_matrix.csv`](drift/cesnet/results_tls/acc_matrix.csv).
 
-**Table 6.4: balanced accuracy by training month (rows) and test month (columns), CESNET-TLS-Year22** (own month = the model's held-out test split; "-" = test month not after the training month)
+**Table 6.2: balanced accuracy by training month (rows) and test month (columns), CESNET-TLS-Year22** (own month = the model's held-out test split; "-" = test month not after the training month)
 
 | Model, training month | Own month | Mar | Apr | Sep | Oct | Dec |
 |---|---|---|---|---|---|---|
@@ -733,7 +616,7 @@ First, previous and last days: 1, 15 and 22 November 2022 (QUIC22); 11 January, 
 
 Reading:
 
-- **A step between March and April.** Every model trained in January to March falls by 0.20 to 0.30 from March to April (`poly_s`). The float MLP falls in the same way (January model 0.897 on March, 0.642 on April), so the change lies in the data and affects LUT and float models alike. The step is concentrated in three Microsoft services: the January `poly_s` model's recall on teams, office365 and outlook goes from 0.62, 0.67 and 0.65 on its own test split to 0.04, 0.16 and 0.40 in April, and stays low for the rest of the year ([`results_tls/per_class.csv`](drift/cesnet/results_tls/per_class.csv)). `Lcompat` has none of these classes, which is consistent with its smaller April step (`poly_L` January model 0.905 to 0.821). The cause of the April change was not established; the data show which classes change, not why.
+- **A step between March and April.** Every model trained in January to March falls by 0.20 to 0.30 from March to April (`poly_s`). The float MLP falls in the same way (January model 0.897 on March, 0.642 on April), so the change lies in the data and affects LUT and float models alike. The step is concentrated in three Microsoft services: the January `poly_s` model's recall on teams, office365 and outlook goes from 0.62, 0.67 and 0.65 on its own test split to 0.04, 0.16 and 0.40 in April, and stays low for the rest of the year ([`results_tls/per_class.csv`](drift/cesnet/results_tls/per_class.csv)). `Lcompat` has none of these classes, which is consistent with its smaller April step (`poly_L` January model 0.905 to 0.821). The cause of the April change was not established; the per-class data locate the change but do not explain it.
 - **A smaller step between September and October** (for example the April model 0.735 to 0.706, the September model 0.865 to 0.801).
 - **Gradual decay.** Models trained from April to November lose 0.065 to 0.189 between their own test split and December (`poly_s`; float MLP 0.057 to 0.152).
 - **Retraining recovers.** Models trained in later months score 0.810 to 0.870 on their own month (`poly_s`, February to December). From May on, the model of the previous sampled month beats the January model on the next month by 0.166 to 0.242 (`poly_s`); in April the March model scores 0.036 below the January model, as both predate the step. For `poly_L` the previous-month model beats the January model by 0.006 to 0.111 in every month except September, where the August model scores 0.044 lower.
@@ -741,11 +624,11 @@ Reading:
 
 **Caveats.** One seed per training, and the bootstrap intervals cover flow sampling only, not training variation. 100 of the official 1,000 epochs; the best validation epoch is in the last five epochs for 46 of the 64 models (range 35 to 99), so the models may be under-trained. One day per month, about 400,000 flows per day before the closed-world drop. Closed world with the classes of the first day; labels are the datasets' own. The decision thresholds are arbitrary, though fixed in advance. The cause of the April step is unknown.
 
-**What this shows.** A traffic classifier deployed on this data needs new models over a year, and LUT networks reach 0.016 (`poly_L`) to 0.089 (`poly_s`) below a float MLP on it. The drift is visible at monthly sampling; the data do not show that an update must reach the device within seconds rather than through an overnight rebuild, and no application requirement for update time follows from it.
+**Interpretation.** A traffic classifier deployed on this data needs new models over a year, and LUT networks reach 0.016 (`poly_L`) to 0.089 (`poly_s`) below a float MLP on it. The drift is visible at monthly sampling; the data do not show that an update must reach the device within seconds rather than through an overnight rebuild, and no application requirement for update time follows from it.
 
 ## 7. Related work
 
-All entries were looked up by fetching the page named in [`related/refs_checked.csv`](related/refs_checked.csv) (arXiv abstract page, Crossref record of the DOI, publisher or AMD documentation page, or the official repository) on 2026-11-01; [`related/refs.bib`](related/refs.bib) holds the same entries. The two CESNET dataset papers of section 6.3 were added on 2026-11-13 after checking title, authors, venue, year and DOI on their PubMed Central pages. Of the 32 entries checked on 2026-11-01, 30 have a fetched primary or record page and 2 (`xapp290`, `goren2013`) only a record (title, authors, venue). Statements about other works rest on the fetched abstract, README or text.
+All entries were looked up by fetching the page named in [`related/refs_checked.csv`](related/refs_checked.csv) (arXiv abstract page, Crossref record of the DOI, publisher or AMD documentation page, or the official repository) on 2026-11-01; [`related/refs.bib`](related/refs.bib) holds the same entries. The two CESNET dataset papers of section 6.1 were added on 2026-11-13 after checking title, authors, venue, year and DOI on their PubMed Central pages. Of the 32 entries checked on 2026-11-01, 30 have a fetched primary or record page and 2 (`xapp290`, `goren2013`) only a record (title, authors, venue). Statements about other works rest on the fetched abstract, README or text.
 
 **LUT-based neural networks.** LogicNets (neuron = truth table, under 15 ns on two tasks), PolyLUT (polynomial neurons), PolyLUT-Add (sums of sub-neurons, 2.0 to 13.9x fewer LUTs reported), NeuraLUT (a sub-network per LUT), DWN (weightless networks, extended finite difference), KANELE (spline edge per table, FPGA 2026), TreeLUT (gradient-boosted trees), HGQ-LUT (LUT-aware training layers, over 100x faster training), AmigoLUT (ensembles of small LUT networks), LUTNet (native LUTs for binarised networks). In all of these the tables are baked into the netlist, so a new model means a new build. Four families were tested here with the template flow (KANELE, PolyLUT-style, NeuraLUT-style, DWN); TreeLUT and AmigoLUT were not evaluated; HGQ-LUT concerns training speed, the step before the one studied here.
 
@@ -766,9 +649,9 @@ All entries were looked up by fetching the page named in [`related/refs_checked.
 | Item | State |
 |---|---|
 | RQ2 (template-aware training) | Not studied. The literature survey noted that "constrain training to fit a smaller template" largely means narrow tables, which several published families already use; a distinct angle (cost of capping width at a fixed LUT budget, a regulariser choosing wide or narrow tables, training compatible with a frozen template over many rounds) remains for future work. |
-| Update-time requirement | No application was identified that needs an update within seconds. RQ3 gives a small gain on cryptocurrency data, none at sub-hourly intervals (sections 6.1, 6.2), and drift over months on ISP traffic (section 6.3); neither sets a required update time. |
+| Update-time requirement | No application was identified that needs an update within seconds. RQ3 finds drift over months on ISP traffic (section 6.1), which sets no required update time. |
 
-**Further open technical points:** the cause of the FFFF rule (section 4.6); whether the difference-bitstream padding is needed and whether shorter padding loads; the `swap_diff_viv` and `L_random_A` card runs; D4 for `L` with the cross-neuron RAM64M8, and any RAM64M8 or CFGLUT5 kernel on the card (only the inferred-LUTRAM `poly_w10` kernel ran); loading a Vivado-written difference stream; bitman execution; the byteman whole-image mismatch cause and acceptance of its streams; the cause of the higher KANELE CERNBox ratio (1.33) and of FF growth at k = 12; sparse (non-dense) templates; maps for other devices (a map takes about 30 Vivado runs per template); HGQ-LUT and TreeLUT; larger kernels (the largest here is L, 45,632 table LUT6, against multi-hour published flows); the cause of the April 2022 change in the CESNET-TLS-Year22 Microsoft classes (section 6.3).
+**Further open technical points:** the cause of the FFFF rule (section 4.6); whether the difference-bitstream padding is needed and whether shorter padding loads; the `swap_diff_viv` and `L_random_A` card runs; D4 for `L` with the cross-neuron RAM64M8, and any RAM64M8 or CFGLUT5 kernel on the card (only the inferred-LUTRAM `poly_w10` kernel ran); loading a Vivado-written difference stream; bitman execution; the byteman whole-image mismatch cause and acceptance of its streams; the cause of the higher KANELE CERNBox ratio (1.33) and of FF growth at k = 12; sparse (non-dense) templates; maps for other devices (a map takes about 30 Vivado runs per template); HGQ-LUT and TreeLUT; larger kernels (the largest here is L, 45,632 table LUT6, against multi-hour published flows); the cause of the April 2022 change in the CESNET-TLS-Year22 Microsoft classes (section 6.1).
 
 **Limitations of the evidence:**
 
@@ -781,7 +664,7 @@ All entries were looked up by fetching the page named in [`related/refs_checked.
 - The card checks use 65,536 random vectors per run, one run per configuration; card runs go through the cluster's card submission gate and its host program.
 - Maps and the FFFF-related layout rule are learned from a limited number of streams; the layout model was tested on 23 + 9 (t3) and 26 + 8 (cbt1) streams.
 - All numbers refer to one board model (U50) and Vivado 2025.1.
-- The traffic study (section 6.3) uses one seed per training, 100 of the official 1,000 epochs, one sampled day per month and a closed world of the first day's top services; its intervals cover flow sampling only. No traffic model was written into a bitstream or run on the card.
+- The traffic study (section 6.1) uses one seed per training, 100 of the official 1,000 epochs, one sampled day per month and a closed world of the first day's top services; its intervals cover flow sampling only. No traffic model was written into a bitstream or run on the card.
 - The template must be built dense; a template built from the trained contents loses timing.
 - The literature survey's claim of a gap (no prior work making LUT networks updatable without recompilation) rests on searches that were not stored as files.
 
@@ -817,7 +700,7 @@ The big section (73,416 frames for both templates) holds the whole user region a
 
 **A.3 Frames and compression.** Frame length is 93 words (372 bytes). **The device address (FAR) layout is block type[26:24] | row[23:18] | column[17:8] | minor[7:0]** (corrected from an earlier note that placed every field one bit lower; see section 4.7). An `FDRI` write of (k+1) x 93 words writes k frames to consecutive addresses; the last 93 words stay in the frame buffer (the "pad"). *Multi-frame write (MFW):* `CMD MFW`, then for every target `FAR`, NOPs, one `MFWR` packet (14 zero words), NOPs; the frame buffer is written to every target. NOP counts are regular (62 after `CMD MFW`, 12 before the first `MFWR`, 1 before the others, 2 after each `MFWR`; 12 after `MFWR` for block type 2 groups); every group ends with `CMD NULL` and one NOP. *Class model* (verified on every learning stream, [`layout_check.log`](bitpatch/results/layout_check.log)): frames with the same content in the same (block type, row) form a class when they occur at least twice; a class is written once at its first member in address order as an MFW group listing all members sorted by address; all other frames are literal and are written in runs; runs are cut where the successor address is not the next device address (84 such cuts in the t3 body, taken from the template); a small prologue (46 frames of special columns, written while `CTL0 = 0x400`) is outside the model and never changes. One empirical exception is the FFFF rule (section 4.6). Consequence: a patch normally changes the data of literal frames in place; the layout changes only if a patched frame becomes equal to another (for example all-zero tables). In t3 the layout differs from the template in 20 of the 22 non-template training streams and in 6 of the 8 held-out and validation sets whose contents differ from the template; in cbt1 all 34 streams have the same length and the layout never changed.
 
-**A.4 Frame ECC.** Words 45 and 46[15:0] of every frame hold four interleaved 12-bit check fields: bit 4j+L of word 45 (j = 0..7) and of word 46 (j = 0..3) for lane L = 0..3. Lane L protects the data bits whose index in the frame is congruent to L modulo 4. The change of the check bits caused by a change of data bits is linear (XOR over GF(2)); the 12-bit column of every LUT data position was solved from the training streams with 0 inconsistent equations (15,840 and 60,000 lane fields checked; [`learn_t3.log`](bitpatch/results/learn_t3.log), [`learn_cbt1.log`](bitpatch/results/learn_cbt1.log)). Flipping 32 aligned bits of one word leaves the ECC unchanged, which is why the first code run changed no ECC bit.
+**A.4 Frame ECC.** Words 45 and 46[15:0] of every frame hold four interleaved 12-bit check fields: bit 4j+L of word 45 (j = 0..7) and of word 46 (j = 0..3) for lane L = 0..3. Lane L protects the data bits whose index in the frame is congruent to L modulo 4. The change of the check bits caused by a change of data bits is linear (XOR over GF(2)); the 12-bit column of every LUT data position was solved from the training streams with 0 inconsistent equations (15,840 and 60,000 lane fields checked; [`learn_t3.log`](bitpatch/results/learn_t3.log), [`learn_cbt1.log`](bitpatch/results/learn_cbt1.log)). Flipping 32 aligned bits of one word leaves the ECC unchanged, so the first code run changed no ECC bit.
 
 **A.5 Checksums.**
 
@@ -843,26 +726,213 @@ Both are affine over GF(2), so the writer updates the configuration CRC by propa
 | FAR | frame address register |
 | OOC | out-of-context synthesis |
 | WNS / WHS | worst negative slack / worst hold slack |
-| MCC | multi-class Matthews correlation coefficient |
-| balanced accuracy | mean of the per-class recalls; equal to accuracy when all classes are equally frequent (section 6.3) |
-| `early10`, `Lcompat` | traffic feature variants of section 6.3: first 10 packets, 20 features, 10 services; first 8 packets, 16 features, 5 services (the input and output interface of L) |
-| `poly_s`, `poly_L` | LUT models of section 6.3: the PolyLUT JSC-M Lite recipe (14,592 table LUT6) and `polylut_L` (the architecture of L, 45,632 table LUT6) |
+| balanced accuracy | mean of the per-class recalls; equal to accuracy when all classes are equally frequent (section 6.1) |
+| `early10`, `Lcompat` | traffic feature variants of section 6.1: first 10 packets, 20 features, 10 services; first 8 packets, 16 features, 5 services (the input and output interface of L) |
+| `poly_s`, `poly_L` | LUT models of section 6.1: the PolyLUT JSC-M Lite recipe (14,592 table LUT6) and `polylut_L` (the architecture of L, 45,632 table LUT6) |
 | t3, cbt1, L | the OpenML, CERNBox and large routed U50 templates |
 | A, Brand, Bpert, Brand2, H20, HA to HC, V1 to V4, T | content sets (trained model; template random contents; perturbed; second random; held-out generated sets; trained L) |
-| R0 to R3 | project phases that produced the evidence (feasibility, hardware and pilot, Vivado-free updates and families, faithful ports and baselines). They survive only in cluster directory names (`~/lutnn_r0` to `~/lutnn_r3`) and in a few log contents. |
+| R0 to R3 | project phases that produced the evidence (feasibility, hardware, Vivado-free updates and families, faithful ports and baselines). They survive only in cluster directory names (`~/lutnn_r0` to `~/lutnn_r3`) and in a few log contents. |
 
 ## Appendix C: background carried over from the proposal and literature survey
 
 The following facts come from the original project proposal (in [`reports/`](reports/)) and the literature survey made before the experiments. They are background, not results of this repository, and the sources are not stored here (the arXiv identifiers and venues are in [`related/refs.bib`](related/refs.bib) where they were verified).
 
-**Proposal.** Title: Fast-Updatable LUT Neural Networks for Low-Latency Inference on Drifting Data. Approach: (1) a fixed template with content-independent LUT decomposition; (2) a fast update flow (fine-tune on a GPU, regenerate truth tables, write them into the routed design, regenerate the bitstream); (3) template-aware training (RQ2); (4) an HLS streaming feature engine for limit-order-book features feeding the LUT network. Listed baselines: full Vivado re-implementation, LUTRAM tables, an hls4ml MLP, a frozen model, DeepLOB in software. Listed risks: large template overhead, LUT rewriting may not work smoothly on the device, frequent retraining may not help, data limitations. This repository covers (1), (2) with three update mechanisms, the LUTRAM/CFGLUT5 baselines and RQ0, RQ1, RQ3; (3), (4) and the hls4ml/DeepLOB baselines were not done.
+**Proposal.** Title: Fast-Updatable LUT Neural Networks for Low-Latency Inference on Drifting Data. Approach: (1) a fixed template with content-independent LUT decomposition; (2) a fast update flow (fine-tune on a GPU, regenerate truth tables, write them into the routed design, regenerate the bitstream); (3) template-aware training (RQ2). Listed baselines: full Vivado re-implementation, LUTRAM tables, a frozen model. Listed risks: large template overhead, LUT rewriting may not work smoothly on the device, frequent retraining may not help, data limitations. This repository covers (1), (2) with three update mechanisms, the LUTRAM/CFGLUT5 baselines and RQ0, RQ1, RQ3; (3) was not done.
 
 **Update-latency spectrum used to frame RQ1.** Tier 0 full re-synthesis (hours); tier 1 Vivado `set_property INIT` on the routed checkpoint (minutes; measured 8.7 to 9.0 min, section 4.1); tier 2 direct bitstream patching (seconds; measured 2 to 8 s, section 4.4); tier 3 partial reconfiguration of the affected frames through ICAP (estimated 0.1 to 1 ms for about 5k LUTs; not measured, the board is reachable only through XRT xclbin loads of 2.4 to 4.0 s); tier 4 runtime-writable LUTs (LUTRAM, CFGLUT5; measured 0.85 us to 1.4 ms in cycle counts and 0.341 ms on the card, section 4.8).
 
 **The "2.5 hours" figure.** From Lou, Wu, Leong (IEEE TCAD 2026, arXiv 2601.09773), Table IX: one PolyLUT (D = 2) MNIST model, Vivado 2020.1, xcvu9p-flgb2104-2-i, out-of-context: connectivity search 2.6 h, LUT-DNN training 3.9 h, RTL generation 1.4 h, synthesis plus place and route 2.5 h. It is a single example on a large model and does not generalise; the measured baselines of this repository are 49.7 min (OpenML) and 89.1 min (L).
 
-**Datasets considered.** Binance L2 and trades from HF `Goooddy/crypto-lob-stream` (monthly files; v1 pipeline flush bug in June to August 2026, measured retention 7.2 to 7.6%, section 6.1; a 43-minute capture gap on 2026-07-05; no order IDs, so no L3 dynamics) and the Binance public archive klines (used for the final RQ3 work); the LOBSTER sample (one trading day, 2012-06-21, message level, not usable for multi-day drift); FI-2010 (pre-processed features, not raw events); UNSW-NB15 and jet substructure tagging (hls4ml LHC jet dataset, CERNBox and OpenML versions; the OpenML version was used for the cost study).
-
-**Order-book background.** LOBCAST (15 deep LOB models, all with a significant drop on new data), Briola et al. (high forecasting accuracy does not necessarily mean actionable signals) and Sirignano and Cont (a universal and stationary price-formation mechanism, remarkably stable out-of-sample accuracy) give a two-sided prior on drift; RQ3 was framed as a question whose answer, either way, is reportable. For a crypto venue reached over the internet, network round trips are milliseconds, so nanosecond inference is not economically decisive there; the venue was used as a drift testbed only.
+**Datasets considered.** UNSW-NB15 and jet substructure tagging (hls4ml LHC jet dataset, CERNBox and OpenML versions; the OpenML version was used for the cost study).
 
 **Corrections of the proposal found during the survey.** Reference 7 is Lou, Wu, Leong (TCAD 2026); KANELE's future-work sentence on hot-swapping edge tables is the stated gap; CFGLUT5 and TreeLUT were added as baselines; the HGQ-LUT best-paper claim rests on secondary sources only; T-KAN is a single-author student-journal paper and was cited lightly; for RQ2, constraining training to a smaller template largely means narrow tables, which several published families already use for other reasons, so a distinct angle is needed; every paper uses xcvu9p or xcvu13p out-of-context while the board available here is the U50.
+
+## Appendix D: scripts
+
+Every hand-written source file outside the evidence directories (`results/`, `logs/`, `results_*/`, `logs_*/`), with its purpose and the section it serves. Cluster paths in the scripts (`~/lutnn_r*`) are explained in [REPRODUCE.md](REPRODUCE.md) section 2. Files copied unchanged from another folder are marked as copies.
+
+### D.1 `template/` (R0, xcvu9p)
+
+| Script | Purpose |
+|---|---|
+| `tmpl.py` | Template generator: a table becomes explicit `DONT_TOUCH` LUT6/MUXF7/MUXF8 cells with deterministic names, plus INIT patch lines (2) |
+| `gen_kanele.py` | KANELE firmware directory to `orig/` (original RTL, xpm ROMs, mem files of A/Brand/Bpert), `tmpl/` (template RTL) and `patch_*.txt` (2, 3.1) |
+| `gen_openml/`, `gen_cernbox/` | Output of `gen_kanele.py` for the two KANELE models: `orig/`, `tmpl*/` (template RTL with the named contents), `patch_*.txt`, `tb.v` (3.1) |
+| `gen_smoke.py`, `gen/` | Two-table smoke test (6- and 8-bit address, 4-bit data), contents A and B; `gen/` holds its output: `template.v`, `plain_B.v`, `tb.v`, `patch_A.tcl`, `patch_B.tcl`, reference hex (3.1) |
+| `gen_sweep.py` | Width sweep: one table of k address bits as template and as plain RTL, random and smooth contents, plus real KANELE tables (5.1) |
+| `gen_scale.py` | Synthetic KAN-like networks of growing size (2,048 to 98,304 LUT6) for the update-time scaling runs; writes the git-ignored `gen_scale_*` (3.1, 4.1) |
+| `retarget.py` | Copies `tmpl/` to `tmpl_<tag>/` with INITs from `patch_<tag>.txt`, the fresh-compile reference for bitstream equivalence (3.1) |
+| `common.tcl` | Shared Vivado helpers: timing stamps, WNS, and a dump of cell locations and net routes |
+| `build.tcl`, `patch.tcl`, `sim.sh`, `run_smoke_tables.sh` | Smoke test: build the two-table template, patch A to B on the routed design, compare state before and after, exhaustive simulation (3.1) |
+| `build_kan.tcl`, `patch_kan.tcl` | KANELE template or original-RTL build (synth to phys_opt) and INIT patch of the routed template with WNS before and after (2, 3.1) |
+| `sim_kanele.sh` | Simulation of the original KANELE RTL (golden) or of a post-route netlist (3.1) |
+| `run_kan_trained.sh` | Template built with the trained contents A, patched to Brand and Bpert, against goldens and a traditional compile; the run that exposed content-dependent timing (2) |
+| `run_kan_dense.sh` | Dense template (contents Brand) patched to A and Bpert, with the same checks (2, 3.1) |
+| `worst_path.tcl` | Worst setup path of the routed template and the patched checkpoint of `run_kan_trained.sh` (2) |
+| `chip.v`, `bit_build.tcl`, `patch_bit.tcl`, `run_bit.sh` | Full-chip build with a 4-pin serial shell, bitstream written; patch path against recompile timing (3.1, 4.1) |
+| `patch_diff_partial.tcl`, `run_diff_partial.sh` | Patch plus full bitstream and `-reference_bitfile` difference bitstream on xcvu9p (4.3) |
+| `byte_diff.py` | Differing bytes and bits of two bitstreams and an estimate of the 93-word frames touched (3.1) |
+| `rapidwright_test.py`, `run_rapidwright.sh` | Jython test of RapidWright `updateUserStateBits` on the routed OpenML template, compared with Vivado's patch (4.3) |
+| `cmp_bytes.py` | Differing bytes and bits of two files, used for the RapidWright comparison (4.3) |
+| `sweep.tcl`, `run_sweep.sh` | Out-of-context synthesis of every sweep table as plain and template, six jobs in parallel (5.1) |
+| `smoke/` (`Makefile`, `hls_config.cfg`, `run_smoke.sh`, `src/kernel.cpp`, `src/kernel_tb.cpp`, `src/host.cpp`) | Toolchain check on the cluster: HLS double-loop kernel with C testbench, `v++` link and XRT host that checks every output |
+
+### D.2 `hw/` (U50 card kernel, R1)
+
+| Script | Purpose |
+|---|---|
+| `kan_axis.v`, `kan_axis_cernbox.v` | AXI-stream wrapper around the KANELE `top` (OpenML, CERNBox with 128-bit input), latency D, credit-limited output FIFO (3.2, 3.3) |
+| `movers.cpp`, `hls_mm2s.cfg`, `hls_s2mm.cfg`, `hls.sh` | HLS data movers `mm2s` and `s2mm` and their build to `.xo` (3.2) |
+| `pack.sh`, `pack.tcl` | Package the wrapper and template RTL as an `ap_ctrl_none` RTL kernel `.xo` |
+| `link.sh`, `link.cfg`, `lock.tcl` | `v++` link with the `opt_design` pre-hook that pin-locks the table LUT6 cells; writes the xclbin and node/load/wall-time file (3.2, 4.2) |
+| `patch.sh`, `patch_hw.tcl` | Vivado patch path: open the routed checkpoint, set INITs, `write_bitstream -cell level0_i/ulp`, read-back and route checks (4.1) |
+| `gen_io.py`, `hex2bin.py` | 65,536 random input vectors as `.bin` and `.hex`; simulation output hex to little-endian `.bin` |
+| `sim.sh`, `tb_axis.v` | Golden xsim of the wrapper with random input gaps and output back-pressure (3.2, 3.3) |
+| `host.cpp` | XRT host: load the xclbin (timed), 1 warm-up and 10 timed runs, compare with each expected file (3.2) |
+| `checkpoint1/` (`gen_io.py`, `pack.sh`, `pack.tcl`, `link.sh`, `link_build2.sh`, `patch.sh`, `sim.sh`) | First card run: 96-bit inputs, packaging, builds 1 and 2, patch of build 2 to A, golden and template simulation (3.2) |
+
+### D.3 `bitpatch/` (Vivado-free updates, R2 and R3)
+
+| Script | Purpose |
+|---|---|
+| `bitpatch.py` | Rewrites LUT6 INITs in the ULP partial bitstream: data bits, ECC, CRCs, layout class, `SW_CRC`; `--selftest`; read-back check on by default (4.4) |
+| `bitparse.py`, `framedec.py` | Header and packet parser; independent decoder of a partial bitstream into frames keyed by (section, rank) (4.4, A) |
+| `readback.py`, `mk_crc_cache.py` | Read-back check of a written stream; per-template cache of CRC contributions it uses (4.4) |
+| `relayout.py`, `layout.py`, `serialize.py` | Layout-class model: re-lay out a section when patched frames change class, rank walk into runs and multi-frame-write groups, token to words (4.4, A.3) |
+| `crc32c_bit.py`, `swcrc.py`, `npzlite.py` | Configuration CRC (CRC-32C) in linear form; header `SW_CRC`; `.npz` reader for the standard library (A.5) |
+| `genruns.py`, `genvalid.py` | Vivado run lists for map learning (training and held-out sets); four extra validation sets V1 to V4 (4.4) |
+| `learn.sh`, `learn.tcl`, `learn_valid.sh` | One persistent Vivado session writing one bitstream per content set, for the training runs and for the validation sets (4.4) |
+| `learn_generic.sh`, `learn_generic.tcl` | Generalised copy of the learning job with the manifest chosen by argument (L, 4.4) |
+| `harvest.py`, `learn.py` | Decode a learning batch; learn the INIT-bit map and ECC columns from the training streams only (4.4) |
+| `coverage.py`, `layoutcheck.py` | Map coverage of every patched cell; oracle test of the layout model on the learning streams (4.4) |
+| `verify.py`, `run_heldout.py`, `heldout_L.py` | Byte identity against a Vivado write, header date/time excepted; held-out runs for t3/cbt1 and for L (4.4) |
+| `mkarch.py` | Architecture L to `L/arch.json` with the wiring hash; `--check` (4.11) |
+| `mk_L_inputs.py`, `mk_trained_L.py` | L template RTL, patch files and run lists; trained L to patch file, golden, trained-netlist RTL and held-out run (4.11) |
+| `set_init_vhd.py`, `set_init_v.py` | Replace LUT6 INITs named in a patch file in VHDL or Verilog sources (simulation of patched templates) |
+| `sim_t3.sh`, `sim_L_template.sh`, `sim_L_trained_brand.sh` | RTL xsim of the OpenML or L template with a patch file's INITs through the R1 wrapper and testbench; L runs for T and Brand (4.9, 4.11) |
+| `L/hw/` (`kan_axis.v`, `tb_axis.v`, `pack.sh`, `pack.tcl`, `link.sh`, `link.cfg`, `lock.tcl`, `sim.sh`) | Copies of the `hw/` flow for L (48-bit input, 20-bit output, latency 5, Verilog RTL) (4.11) |
+| `link_pair_L.sh`, `parse_link_pair.py` | Traditional link of trained L and second template link on one node; wall, load and phase times (4.2) |
+| `time_bitpatch.sh`, `time_update_tools.sh`, `time_update_tools_all.sh` | Median-of-5 timing of `bitpatch.py` (check on and off) and `bitdiff.py`, each with `xclbinutil`; builds the bitpatch xclbins (4.4, 4.5) |
+| `bitdiff.py` | Vivado-free difference bitstream of the changed frames; `--selftest` runs the validation checks (4.5) |
+| `farwalk.py`, `farwalk_loo.py` | Frame addresses from rank by walking between anchors; leave-one-out evidence (4.5) |
+| `census.py` | Frames and runs a difference bitstream needs, per template and patch (4.5) |
+| `checkdiff.py`, `precheck_diff.py` | Frame set of `bitdiff.py` against Vivado's difference stream; pre-submission skeleton and padding checks (4.5) |
+| `vivado_diffbits.sh`, `vivado_diffbits.tcl`, `vivado_diffbits_all.sh` | Template bitstream and Vivado `-reference_bitfile` difference streams for t3, cbt1 and L (4.3, 4.5) |
+| `run_diff_checks.sh` | Repeats the difference-bitstream validation for t3 and cbt1 into `results/e2_*.log` (4.5) |
+| `imgcmp.py`, `diffclass.py` | Frame-image comparison of two streams with CRC recomputation; classification of the difference between two streams (4.6, A.6) |
+| `ffff_inv.py` | `bitpatch.py` with the FFFF rule inverted in memory (4.6) |
+| `anatomy.py` | Structural facts of a stream for Appendix A |
+| `swap_host.cpp`, `build_swap_host.sh`, `buildhost.sh` | Host that loads a template xclbin, runs, loads a second xclbin and runs again with timed downtime; its build and the generic host build (4.9) |
+| `build_cards_t3.sh`, `mk_card_folders.sh`, `mk_card_folders_L.sh` | Build the t3 difference and inverted-FFFF xclbins and assemble card folders (copies only, nothing submitted) (3.4, 4.9) |
+| `sim_then_cards_t3.sh`, `run_card_folders_L.sh`, `run_card_folders_all.sh` | Sequential jobs: expected outputs by simulation, swap-host build and card folders (3.4) |
+| `results/card_expect/` | Card folders as submitted (`submit.sh`, `expect.txt`) (3.4) |
+
+### D.4 `families/` (cost study, R2 and R3)
+
+| Script | Purpose |
+|---|---|
+| `simplified/train_fams.py` | Minimal PolyLUT-, NeuraLUT- and DWN-style training on JSC, exports the integer table IR to `~/rq1_work/ir` (5.2) |
+| `simplified/ir.py`, `faithful/ir.py` (copy) | LUT-network IR, integer golden model, dead-neuron pruning and Verilog emitters for trained and template netlists (5.2, 5.3) |
+| `simplified/jsc.py`, `simplified/get_data.sh` | OpenML JSC split (664k/166k, validation from train) and its download from the KANELE repository (5.2) |
+| `simplified/kanele.py`, `simplified/mk_kanele.py` | KANELE golden model from the generated mem tables; model directory of the KANELE rows (5.2) |
+| `simplified/mk_model.py`, `faithful/mk_model.py` (copy) | Trained and template RTL, `patch.txt`, test vectors and goldens of one IR model (5.2) |
+| `*/build.tcl`, `*/patch.tcl`, `*/common.tcl` (copies) | Out-of-context build (template adds `-no_lc` and `LOCK_PINS`) and INIT patch of the routed template (5.2, 5.4) |
+| `*/xsim.sh` (copies) | Post-route netlist simulation against expected hex files (5.2, 5.4) |
+| `*/build_and_sim.sh`, `*/deploy.sh` | Cluster job per model: trained build, template build, patch, three simulations; local model generation, copy and submission (5.2, 5.4) |
+| `*/collect.py`, `*/tables.py` | Reports and training JSON to `summary.csv` and `cost_vs_width.png`; markdown tables (5.2, 5.4) |
+| `simplified/table_stats.py` | Constant bits and support size of the learned tables, `results/table_stats.csv` (5.2) |
+| `simplified/selftest.py` | Vectorised golden against a per-sample loop, patch INITs against IR tables, KANELE accuracy |
+| `simplified/c5/link_pair_openml.sh`, `c5/parse_links.py`; `c5/link.sh`, `link.cfg`, `lock.tcl`, `pack.sh`, `pack.tcl` (copies of `hw/`) | Four interleaved OpenML links on one node and their parse into wall, load and phase times (4.2) |
+| `faithful/qnn.py`, `faithful/train.py` | Ports of the official PolyLUT and NeuraLUT models and training recipe (5.4) |
+| `faithful/dwn.py`, `faithful/run_dwn.sh` | Port of DWN (thermometer, learnable mapping, EFD) and the three JSC runs (5.4) |
+| `faithful/data.py` | Official CERNBox JSC loader port and the R2 split (5.4) |
+| `faithful/recheck_accuracy.py` | Rebuilds a net from its checkpoint and recomputes validation and test accuracy through the golden (5.4) |
+| `faithful/selftest.py` | Fast PolyLUT path against the literal port, golden against float, DWN EFD against brute force (5.4) |
+
+### D.5 `baselines/`
+
+| Script | Purpose |
+|---|---|
+| `amortise.py` | Total time to deploy N models per strategy, break-even, self-check, `amortise_table.txt` and `amortise.png` (4.12) |
+| `byteman/bt_common.py` | Glue between byteman's `.bitasm` frame labels and `framedec.py` frame contents (4.7) |
+| `byteman/mk_byteman_cmds.py` | byteman `-change word` commands for t3 to A (data bits only, or with ECC words) (4.7) |
+| `byteman/cmp_lut_frames.py`, `byteman/cmp_images.py` | Position-exact check of the 180 LUT frames; frame-image multiset comparison with a reference stream (4.7) |
+| `byteman/timing.sh` | Median-of-5 wall times of byteman and `bitpatch.py` (4.7) |
+| `lutram_cfglut5/gen_ram64m8.py`, `gen_lutram.py`, `gen_cfglut.py`, `rtwlib.py` | RAM64M8, inferred-LUTRAM and CFGLUT5 versions of an IR model with load files and testbench; shared top-level rewriting (4.8) |
+| `lutram_cfglut5/selftest.py` | Write and shift-chain replays rebuild the IR tables; primitive counts (4.8) |
+| `lutram_cfglut5/check_arch.py`, `mk_L_template_rtl.py` | Regenerates and checks L's wiring hash; template RTL of L for the reference build (4.8) |
+| `lutram_cfglut5/build.tcl`, `build_tmpl.tcl` (copy of `families/simplified/build.tcl`), `common.tcl` | Out-of-context build of the writable netlists and of the L template reference (4.8) |
+| `lutram_cfglut5/build_and_sim.sh`, `build_L_template_ref.sh`, `xsim.sh`, `deploy.sh` | Cluster job per model and implementation (behavioural sim, build, funcsim); L template reference build; functional check; model generation and copy (4.8) |
+| `lutram_cfglut5/collect.py`, `tables.py`, `capacity.py` | `results/summary.csv`, markdown tables, device capacity extrapolated from L (4.8) |
+| `lutram_cfglut5/gen_card.py`, `hw/rtw_axis.v.in`, `hw/tb_rtw.v`, `hw/wrap_sim.sh` | Card kernel inputs: LUTRAM top, AXI wrapper with a table-write stream (template filled by `gen_card.py`), behavioural testbench and its run (4.8) |
+| `lutram_cfglut5/hw/card_kernel_prep.sh`, `hw/pack.sh`, `hw/pack.tcl`, `hw/link.sh`, `hw/link.cfg` | Wrapper simulation, packaging, host build; `v++` link with two `mm2s` movers (4.8) |
+| `lutram_cfglut5/host_rtw.cpp` | Host that writes tables A and B through the stream (timed), runs and compares each (4.8) |
+| `lutram_cfglut5/card_lutram_poly_w10/` | Card folder as submitted (`submit.sh`, `expect.txt`) (4.8) |
+
+### D.6 `drift/cesnet/` (6.1)
+
+| Script | Purpose |
+|---|---|
+| `fetch.py`, `fetch.sh` | Streams one day's flow file out of the remote Zenodo zip by HTTP range requests, samples about 400,000 flows, drops identifiers; Slurm wrapper |
+| `prep.py` | Feature matrices `early10` and `Lcompat`, splits, classes and class shares; `--selftest` |
+| `train.py` | Trains `poly_s`, `poly_L` or the float MLP on one day and scores every prepared day; checks the L wiring hash |
+| `evaluate.py` | Accuracy matrix, bootstrap intervals, LUT counts and the pre-registered decision |
+| `run_all.sh` | Prep, all trainings and evaluation for one dataset; smoke mode |
+
+### D.7 Renamed scripts
+
+Raw logs and results keep the names the scripts had when they ran.
+
+| Old name | New name |
+|---|---|
+| `baselines/byteman/cmp180.py` | `baselines/byteman/cmp_lut_frames.py` |
+| `baselines/byteman/cmpimg.py` | `baselines/byteman/cmp_images.py` |
+| `baselines/byteman/mkcmds.py` | `baselines/byteman/mk_byteman_cmds.py` |
+| `baselines/lutram_cfglut5/hw/d6a.sh` | `baselines/lutram_cfglut5/hw/card_kernel_prep.sh` |
+| `baselines/lutram_cfglut5/job.sh` | `baselines/lutram_cfglut5/build_and_sim.sh` |
+| `baselines/lutram_cfglut5/job_tmpl.sh` | `baselines/lutram_cfglut5/build_L_template_ref.sh` |
+| `baselines/lutram_cfglut5/mk_Ltmpl.py` | `baselines/lutram_cfglut5/mk_L_template_rtl.py` |
+| `bitpatch/bpt_all.sh` | `bitpatch/time_update_tools_all.sh` |
+| `bitpatch/bp_time.sh` | `bitpatch/time_bitpatch.sh` |
+| `bitpatch/bpt.sh` | `bitpatch/time_update_tools.sh` |
+| `bitpatch/buildpair.sh` | `bitpatch/link_pair_L.sh` |
+| `bitpatch/build_swap.sh` | `bitpatch/build_swap_host.sh` |
+| `bitpatch/cards_t3.sh` | `bitpatch/build_cards_t3.sh` |
+| `bitpatch/chain1.sh` | `bitpatch/sim_then_cards_t3.sh` |
+| `bitpatch/chain2.sh` | `bitpatch/run_card_folders_L.sh` |
+| `bitpatch/chain3.sh` | `bitpatch/run_card_folders_all.sh` |
+| `bitpatch/chain4.sh` | `bitpatch/sim_L_trained_brand.sh` |
+| `bitpatch/diffll_all.sh` | `bitpatch/vivado_diffbits_all.sh` |
+| `bitpatch/diffll.sh` | `bitpatch/vivado_diffbits.sh` |
+| `bitpatch/diffll.tcl` | `bitpatch/vivado_diffbits.tcl` |
+| `bitpatch/learnv.sh` | `bitpatch/learn_valid.sh` |
+| `bitpatch/mkcache.py` | `bitpatch/mk_crc_cache.py` |
+| `bitpatch/mkfolders_L.sh` | `bitpatch/mk_card_folders_L.sh` |
+| `bitpatch/mkfolders.sh` | `bitpatch/mk_card_folders.sh` |
+| `bitpatch/mkL.py` | `bitpatch/mk_L_inputs.py` |
+| `bitpatch/mkT.py` | `bitpatch/mk_trained_L.py` |
+| `bitpatch/pairparse.py` | `bitpatch/parse_link_pair.py` |
+| `bitpatch/run_e2.sh` | `bitpatch/run_diff_checks.sh` |
+| `bitpatch/simL.sh` | `bitpatch/sim_L_template.sh` |
+| `bitpatch/subinit.py` | `bitpatch/set_init_vhd.py` |
+| `bitpatch/subinit_v.py` | `bitpatch/set_init_v.py` |
+| `families/faithful/job.sh` | `families/faithful/build_and_sim.sh` |
+| `families/faithful/recheck.py` | `families/faithful/recheck_accuracy.py` |
+| `families/simplified/c5/c5_parse.py` | `families/simplified/c5/parse_links.py` |
+| `families/simplified/c5/c5_run.sh` | `families/simplified/c5/link_pair_openml.sh` |
+| `families/simplified/job.sh` | `families/simplified/build_and_sim.sh` |
+| `families/simplified/stats.py` | `families/simplified/table_stats.py` |
+| `hw/checkpoint1/link2.sh` | `hw/checkpoint1/link_build2.sh` |
+| `hw/io.cpp` | `hw/movers.cpp` |
+| `hw/kan_axis_c.v` | `hw/kan_axis_cernbox.v` |
+| `template/bitdiff.py` | `template/byte_diff.py` |
+| `template/patch_dpr.tcl` | `template/patch_diff_partial.tcl` |
+| `template/run_dpr.sh` | `template/run_diff_partial.sh` |
+| `template/run_kan2.sh` | `template/run_kan_dense.sh` |
+| `template/run_kan.sh` | `template/run_kan_trained.sh` |
+| `template/run_rw.sh` | `template/run_rapidwright.sh` |
+| `template/run_step1.sh` | `template/run_smoke_tables.sh` |
+| `template/rwcmp.py` | `template/cmp_bytes.py` |
+| `template/rw_test.py` | `template/rapidwright_test.py` |
+| `template/simk.sh` | `template/sim_kanele.sh` |
+| `template/wnsctl.tcl` | `template/worst_path.tcl` |

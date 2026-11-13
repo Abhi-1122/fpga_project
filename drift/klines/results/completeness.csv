@@ -1,4 +1,0 @@
-symbol,days_expected,days_downloaded,days_missing,total_rows,expected_rows,days_not_86400_rows,missing_rows_in_files,first_us_day,ms_days,us_days
-BTCUSDT,731,731,0,63158400,63158400,0,0,2025-01-01,366,365
-ETHUSDT,731,731,0,63158400,63158400,0,0,2025-01-01,366,365
-SOLUSDT,731,731,0,63158400,63158400,0,0,2025-01-01,366,365
