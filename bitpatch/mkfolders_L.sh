@@ -7,7 +7,7 @@ mk() { rm -rf $C/$1; mkdir -p $C/$1; cd $C/$1; cp $R2/card/host host; cp $B/gen/
 mk L_brand; cp $B/work/kan_Lt1.xclbin design.xclbin; cp $B/gen/expected_Brand.bin $B/gen/expected_A.bin .
 cat > submit.sh <<EOS
 #!/bin/bash
-# Card job: run manually through the course gate, from this folder.
+# Card job: run manually through the cluster's card submission gate, from this folder.
 FS=$FS
 \$FS --check design.xclbin host
 \$FS design.xclbin host --input in.bin --input expected_Brand.bin --input expected_A.bin -- design.xclbin expected_Brand.bin expected_A.bin
@@ -25,7 +25,7 @@ xclbinutil -i $B/work/kan_Lt1.xclbin --replace-section BITSTREAM:RAW:$B/up/L_T.b
 mk L_trained; cp $B/xcl/kan_L_T.xclbin design.xclbin; cp $B/gen/expected_T.bin expected_T.bin; cp $B/gen/expected_Brand.bin .
 cat > submit.sh <<EOS
 #!/bin/bash
-# Card job: run manually through the course gate, from this folder.
+# Card job: run manually through the cluster's card submission gate, from this folder.
 FS=$FS
 \$FS --check design.xclbin host
 \$FS design.xclbin host --input in.bin --input expected_T.bin --input expected_Brand.bin -- design.xclbin expected_T.bin expected_Brand.bin
@@ -39,7 +39,7 @@ EOS
 mk L_random_A; cp $B/out_L/p_verify.xclbin design.xclbin; cp $B/gen/expected_A.bin $B/gen/expected_Brand.bin .
 cat > submit.sh <<EOS
 #!/bin/bash
-# Card job: run manually through the course gate, from this folder.
+# Card job: run manually through the cluster's card submission gate, from this folder.
 FS=$FS
 \$FS --check design.xclbin host
 \$FS design.xclbin host --input in.bin --input expected_A.bin --input expected_Brand.bin -- design.xclbin expected_A.bin expected_Brand.bin

@@ -158,14 +158,14 @@ class Layer(nn.Module):
 
 
 class LUTNet(nn.Module):
-    """kind 'poly' or 'neura'. hidden: neurons per hidden layer; the output layer has 5 neurons.
-    Layer widths/bitwidths as PL models.py:46-143 / NL models.py:46-148: layer 1 input quantiser = BN(16), bias -0.25, QuantHardTanh(bits_in, max 1.0);
+    """kind 'poly' or 'neura'. hidden: neurons per hidden layer; the output layer has nout (default 5) neurons.
+    Layer widths/bitwidths as PL models.py:46-143 / NL models.py:46-148: layer 1 input quantiser = BN(nfeat, default 16), bias -0.25, QuantHardTanh(bits_in, max 1.0);
     hidden outputs BN + QuantReLU(bits_hid, max 1.61); last: BN + QuantHardTanh(bits_out, max 1.33) + ScalarBiasScale(bias 0.33)."""
-    def __init__(self, kind, hidden, bits_in, bits_hid, bits_out, fan, deg=None, N=None, wiring=None, fast=True, nfeat=16):
+    def __init__(self, kind, hidden, bits_in, bits_hid, bits_out, fan, deg=None, N=None, wiring=None, fast=True, nfeat=16, nout=5):
         super().__init__()
-        self.fast, self.bits_in = fast, bits_in
+        self.fast, self.bits_in, self.nfeat = fast, bits_in, nfeat
         self.in_quant = Quant(bits_in, True, 1.0, pre=[nn.BatchNorm1d(nfeat), BiasScale(scale=False, bias_init=-0.25)])
-        sizes = [nfeat] + list(hidden) + [5]; fans = fan if isinstance(fan, (list, tuple)) else [fan] * (len(sizes) - 1)
+        sizes = [nfeat] + list(hidden) + [nout]; fans = fan if isinstance(fan, (list, tuple)) else [fan] * (len(sizes) - 1)
         self.layers = nn.ModuleList(); prev_q = self.in_quant
         for l in range(len(sizes) - 1):
             last = l == len(sizes) - 2; n, n_prev, F = sizes[l + 1], sizes[l], fans[l]
@@ -190,4 +190,4 @@ class LUTNet(nn.Module):
             s = L.src.cpu().numpy(); n, F = s.shape
             src = (s[:, :, None] * pb + np.arange(pb)[None, None, :]).reshape(n, F * pb)
             layers.append(dict(src=src.astype(np.int64), tab=L.truth().astype(np.int64), nb=L.quant.bits)); pb = L.quant.bits
-        return dict(nin=16 * self.bits_in, layers=layers, popcount=None)
+        return dict(nin=self.nfeat * self.bits_in, layers=layers, popcount=None)

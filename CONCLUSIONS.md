@@ -19,6 +19,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 | 13 | The FFFF rule changes layout; contents stay identical | inverted rule: image-equal, card PASS |
 | 14 | The map must be learned; prjuray does not cover xcu50 | 28 to 38 Vivado writes per template |
 | 15 | Design-space rule: template for model-sized updates, LUTRAM for fast small ones | follows from 4, 7, 8 |
+| 16 | On ISP traffic a frozen LUT-network classifier decays over months and retraining recovers it; three weeks show no update need | January model -0.251 by December, November model +0.241 over it (`poly_s`, balanced accuracy) |
 
 ## 1. INIT-only patching of a routed template is exact
 
@@ -180,15 +181,28 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Evidence.** [REPORT.md sections 4.10 and 5.5](REPORT.md) and the evidence of conclusions 2, 3, 4, 7, 8.
 
-**Confidence and caveats.** The rule inherits the caveats of its premises: single placements, one board, a runtime-writable kernel on hardware only for the inferred-LUTRAM variant, and no measured update-interval requirement (RQ3 gives small gains and no sub-hourly benefit on one dataset, section 12). BRAM tables and DFX were not evaluated.
+**Confidence and caveats.** The rule inherits the caveats of its premises: single placements, one board, a runtime-writable kernel on hardware only for the inferred-LUTRAM variant, and no measured update-interval requirement (RQ3 gives small gains and no sub-hourly benefit on cryptocurrency data, conclusion 12, and drift over months, not hours, on network traffic, conclusion 16). BRAM tables and DFX were not evaluated.
 
-## Not concluded / open
+## 16. Network traffic: a frozen classifier decays over a year and retraining recovers it; three weeks show no update need
+
+**Conclusion.** On CESNET-TLS-Year22 (one sampled day per month of 2022, ISP backbone TLS traffic, 10 services), a LUT network is accurate enough to be useful (balanced accuracy 0.815 for `poly_s` against 0.904 for a float MLP; 0.933 for `poly_L` on 5 services against 0.949), the January model loses 0.251 [0.244, 0.258] by December (`poly_L` 0.104 [0.097, 0.110]), and the November model beats the January model on December by 0.241 [0.238, 0.245] (`poly_L` 0.111 [0.108, 0.115]). All three criteria of the pre-registered rule hold for both variants. On CESNET-QUIC22 (four Tuesdays of November 2022) the LUT networks are useful (0.706 against 0.787; 0.750 against 0.779) but there is no update need: one step between the first two days, flat afterwards, and retraining differences of both signs (-0.013 to +0.011). The result shows that a traffic classifier on this data needs model updates over months; it does not show that an update must take seconds rather than an overnight rebuild.
+
+**How it was reached.**
+- *Data.* `fetch.py` streamed one day's flow file out of each remote Zenodo archive by HTTP range requests on a cluster node and kept about 400,000 flows per day by seeded sampling; the rows seen equalled the dataset's per-day total on every day; identifiers (IP addresses, ports, ASN, SNI, user agent, JA3) were dropped while reading.
+- *Features and models.* `early10` (first 10 packets, 20 features, top 10 services of the first day) with `poly_s` (PolyLUT JSC-M Lite recipe, 14,592 table LUT6), and `Lcompat` (first 8 packets, 16 features, top 5 services) with `poly_L` (the architecture of L; the wiring hash equals `bitpatch/L/arch.json` for all 16 `poly_L` models). One model per day, 100 epochs, one seed; LUT models scored through the integer golden model (float and integer agree on 100% of validation flows in all 32 LUT-model runs).
+- *Decision rule.* Fixed in `evaluate.py` before any full result: useful (LUT at least MLP minus 0.10 and chance plus 0.20), drifts (first-day model loses at least 0.02 by the last day, CI excluding 0), recovers (the previous day's model beats the first-day model on the last day by at least 0.01, CI excluding 0). Stratified bootstrap within classes, 1,000 resamples.
+- *Alternatives ruled out.* Class-share artefact: both datasets sample flows per service, so shares change between days by construction (google-ads 12 to 24% of a `early10` day); the rule uses balanced accuracy, which is insensitive to class shares. Weakness of the LUT network: the float MLP decays in the same way (January model 0.904 on its own month, 0.642 on December), so the drift is in the data. Harder later months rather than drift: models trained in later months score 0.810 to 0.870 on their own month (`poly_s`), so the later data can be learned; the loss is of the old model. On CESNET-QUIC22 the `poly_s` drift criterion is met narrowly (0.022 against 0.02), but the 1 November model scores 0.684 on all three later days and the later models score 0.676 to 0.690 on their own day, so the later days are harder for every model and retraining does not help.
+- *Structure of the drift.* A step between March and April concentrated in teams, office365 and outlook (January `poly_s` recall from 0.62, 0.67, 0.65 on its own test split to 0.04, 0.16, 0.40 in April), a smaller step between September and October, and gradual decay: models trained from April to November lose 0.065 to 0.189 by December (`poly_s`).
+
+**Evidence.** [`drift/cesnet/logs_tls/evaluate.log`](drift/cesnet/logs_tls/evaluate.log), [`results_tls/acc_matrix.csv`](drift/cesnet/results_tls/acc_matrix.csv), [`results_tls/bootstrap.csv`](drift/cesnet/results_tls/bootstrap.csv), [`results_tls/per_class.csv`](drift/cesnet/results_tls/per_class.csv), [`results_tls/class_shares.csv`](drift/cesnet/results_tls/class_shares.csv), [`results_tls/luts.csv`](drift/cesnet/results_tls/luts.csv), [`logs_tls/`](drift/cesnet/logs_tls/) (one log per training); [`drift/cesnet/logs_quic22/evaluate.log`](drift/cesnet/logs_quic22/evaluate.log), [`results_quic22/`](drift/cesnet/results_quic22/); [REPORT.md section 6.3](REPORT.md).
+
+**Confidence and caveats.** Strong for the existence and size of the drift on this data (narrow intervals, the float reference shows the same pattern, and from May on every previous-month `poly_s` model beats the January model). Single seed, so training variation is not in the intervals; 100 of 1,000 official epochs, with the best validation epoch in the last five for 46 of 64 models, so the models may be under-trained; one day per month; closed world with the first day's classes. The cause of the April step is not established. The 12 TLS `poly_L` models fit the routed L template, but no traffic model was written into a bitstream or run on the card. The monthly time scale gives no requirement for update times of seconds.
+
+## Not concluded
 
 | Item | State |
 |---|---|
-| Motivation | The application that needs fast model updates is open; no motivation is claimed. |
-| End-to-end demo | Feature engine, fine-tuning, `bitpatch.py` update and card inference were not run as one pipeline. |
-| Run-to-run variation | Link times, kernel times (0.265 to 0.331 ms) and WNS are single or two-run measurements; the load-time spread of xclbins is unmeasured. |
+| Update-time requirement | No application was identified that needs an update within seconds; conclusion 16 shows a need for updates over months on network traffic, not a need for speed. |
 | RQ2 | Template-aware training was not studied. |
 | FFFF cause | The reason Vivado separates `FFFF` frames is unknown (conclusion 13). |
 | L with cross-neuron RAM64M8 | No post-route function check (simulation impractical); no RAM64M8 or CFGLUT5 kernel on the card. |
