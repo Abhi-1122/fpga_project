@@ -1,6 +1,6 @@
 # Fast-updatable LUT neural networks on an FPGA
 
-A LUT neural network stores each neuron as a truth table in FPGA look-up tables, so a new model normally means a new synthesis, placement and routing run. This repository builds a content-independent **template** once and then updates a model by rewriting only the contents of the LUT6 cells, first through Vivado and then with a Python bitstream writer that needs no Vivado. All hardware results are from an AMD Alveo U50 (`xcu50`) with Vivado 2025.1.
+A LUT neural network stores each neuron as a truth table in FPGA look-up tables, so in the standard flow each new model needs a new synthesis, placement and routing run. This repository builds a content-independent **template** once and then updates a model by rewriting only the contents of the LUT6 cells, first through Vivado and then with a Python bitstream writer that needs no Vivado. All hardware results are from an AMD Alveo U50 (`xcu50`) with Vivado 2025.1.
 
 Authors: G Sai Abhishek, Harshil Singh.
 
@@ -31,13 +31,13 @@ flowchart LR
 | Does updating help on drifting data? | On network traffic, over 2022 a frozen classifier loses 0.25 balanced accuracy and retraining recovers it, and three weeks show no drift; a retraining test on cryptocurrency price data gave small gains only (BTC +0.0073 in Matthews correlation coefficient at hourly updates) | [REPORT 6](REPORT.md#6-rq3-does-updating-help-on-drifting-data-network-traffic) |
 | Future work | Template-aware training (RQ2); an application that needs updates within seconds (the traffic drift appears over months) | [REPORT 8](REPORT.md#8-limitations-and-future-work) |
 
-The full report with every number linked to its evidence file is [REPORT.md](REPORT.md); each conclusion with its derivation, evidence and caveats is in [CONCLUSIONS.md](CONCLUSIONS.md); environment, selftests and reruns are in [REPRODUCE.md](REPRODUCE.md).
+[REPORT.md](REPORT.md) is the full report, with every number linked to its evidence file. [CONCLUSIONS.md](CONCLUSIONS.md) gives each conclusion with its derivation, evidence and caveats, and [REPRODUCE.md](REPRODUCE.md) covers environment, selftests and reruns.
 
 ## Terms
 
 | Term | Meaning |
 |---|---|
-| LUT6, INIT | The six-input look-up table of the FPGA and its 64-bit truth table (the `INIT` property), which is what an update rewrites |
+| LUT6, INIT | The six-input look-up table of the FPGA and its 64-bit truth table (the `INIT` property), the bits an update rewrites |
 | template | A placed and routed design in which every table input is wired and every table LUT6 can hold any contents |
 | xclbin | The container that the XRT runtime loads onto the card; it holds the bitstream of the user region |
 | OpenML, CERNBox | The two pretrained KANELE jet-substructure kernels used on the card (781 and 5,416 table LUT6) |

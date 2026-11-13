@@ -32,7 +32,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Evidence.** [`template/results/`](template/results/) (R0 logs), [`hw/checkpoint1/results/`](hw/checkpoint1/results/), [`hw/results/card_cb/`](hw/results/card_cb/), [`bitpatch/results/card/`](bitpatch/results/card/), [`families/simplified/results_pr/`](families/simplified/results_pr/), [`families/faithful/results/`](families/faithful/results/); [REPORT.md sections 2, 3, 5.2](REPORT.md).
 
-**Confidence and caveats.** Strong for the designs tested. Simulation is functional (zero-delay netlist), not timing simulation; card checks use 65,536 random vectors, one run each; the design set is KANELE, three simplified families and L, all on one board model; everything depends on the dense-template rule.
+**Confidence and caveats.** Strong for the designs tested. Simulation is functional (zero-delay netlist), not timing simulation; card checks use 65,536 random vectors, one run each; the design set is KANELE, three simplified families and L, all on one board model; all of these results depend on the dense-template rule.
 
 ## 2. Updates without Vivado: seconds instead of minutes
 
@@ -53,11 +53,11 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Conclusion.** Writing only the 180 changed frames gives a 0.76 MB stream (2.5% of the file; 0.24% of the frames) that loads through XRT and takes effect: the swap from the template to model A takes 2,392.7 ms against 3,962.4 ms for the full bitpatch xclbin, so about 60% of the time remains with a stream 40 times smaller, i.e. most of the load time is fixed XRT/shell overhead.
 
-**How it was reached.** `bitdiff.py` keeps the template's skeleton, replaces frame writes by plain runs of the changed frames and recomputes ECC, all six CRC checks, `SW_CRC` and the length. Four checks: (1) an independent decoder replays the written frames onto the template image and compares with the decoded Vivado golden (0 mismatches over 77,185 to 77,270 frames, seven file/set combinations); (2) all CRC checks recomputed (6 of 6 valid); (3) every frame written is also written by Vivado's own difference stream at the same address with the same content (0 frames only ours, 0 different; Vivado writes about 4,900 more frames); (4) a one-word corruption is detected (1 mismatch). Frame addresses were certified by walking from anchors (leave-one-out on 8,000 anchors: 7,953 reproduced, 0 wrong, 47 not certifiable). On the card, `swap_host` loads the template, runs, releases, loads the next xclbin and runs again, for the full and the difference variants; both second designs matched model A (0 of 65,536) and differed from the first in 65,533 words, with different UUIDs, so the new bitstream, not the old one, ran.
+**How it was reached.** `bitdiff.py` keeps the template's skeleton, replaces frame writes by plain runs of the changed frames and recomputes ECC, all six CRC checks, `SW_CRC` and the length. Four checks: (1) an independent decoder replays the written frames onto the template image and compares with the decoded Vivado golden (0 mismatches over 77,185 to 77,270 frames, seven file/set combinations); (2) all CRC checks recomputed (6 of 6 valid); (3) every frame written is also written by Vivado's own difference stream at the same address with the same content (0 frames written only by `bitdiff.py`, 0 different; Vivado writes about 4,900 more frames); (4) a one-word corruption is detected (1 mismatch). Frame addresses were certified by walking from anchors (leave-one-out on 8,000 anchors: 7,953 reproduced, 0 wrong, 47 not certifiable). On the card, `swap_host` loads the template, runs, releases, loads the next xclbin and runs again, for the full and the difference variants; both second designs matched model A (0 of 65,536) and differed from the first in 65,533 words, with different UUIDs, so the card ran the new bitstream.
 
 **Evidence.** [`bitpatch/results/e2_*.log`](bitpatch/results/), [`L/e2_L_*.log`](bitpatch/results/L/), [`precheck_diff_t3A.log`](bitpatch/results/precheck_diff_t3A.log), [`farwalk_loo.log`](bitpatch/results/farwalk_loo.log), [`card/fpga-results-20261101-220516-*`](bitpatch/results/card/), [`card/fpga-results-20261101-220612-*`](bitpatch/results/card/); [REPORT.md sections 4.5, 4.9](REPORT.md).
 
-**Confidence and caveats.** Two card runs; the run-to-run spread of the load time is unmeasured, so "most of the load is overhead" is an observation, and no decomposition of the load time was made. The padding block lengths are copied from Vivado's difference stream (why they are needed was not established; shorter padding was not tried). Frames Vivado writes that the model could not address were not verified. Tested for t3 on the card only; cbt1 and L streams passed the offline checks.
+**Confidence and caveats.** Two card runs; the run-to-run spread of the load time is unmeasured, so "most of the load is overhead" is an observation, and no decomposition of the load time was made. The padding block lengths are copied from Vivado's difference stream (the reason for the padding was not established; shorter padding was not tried). Frames Vivado writes that the model could not address were not verified. Tested for t3 on the card only; cbt1 and L streams passed the offline checks.
 
 ## 4. The cost of updatability grows with table width but stays modest for learned tables
 
@@ -83,7 +83,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Conclusion.** The R0 post-synthesis curve (1.14, 1.33, 1.77, 2.85 for k = 6, 8, 10, 12) is an upper bound for compressible contents; learned tables have 0% constant output bits and full support (100% for k >= 8), so synthesis has nothing to drop and the measured ratios at k = 10 and 12 (1.12 and 1.16 to 1.30) lie below it.
 
-**How it was reached.** R0 swept a single table of 4 to 12 address bits with random and smooth (tanh) contents: the template cost doubles with each address bit, while synthesis shrinks smooth tables (191 against 544 LUT6 at k = 12) and not random ones (584 against 544). Real KANELE tables gave 1.06 to 1.33. R2 then measured the support of every learned table (`table_stats.csv`) and found full support, which explains why the full-model ratios sit below the smooth curve.
+**How it was reached.** R0 swept a single table of 4 to 12 address bits with random and smooth (tanh) contents: the template cost doubles with each address bit, while synthesis shrinks smooth tables (191 against 544 LUT6 at k = 12) and not random ones (584 against 544). Real KANELE tables gave 1.06 to 1.33. R2 then measured the support of every learned table (`table_stats.csv`) and found full support, so the full-model ratios sit below the smooth curve.
 
 **Evidence.** [`template/results/sweep_summary.txt`](template/results/sweep_summary.txt), [`families/simplified/results/table_stats.csv`](families/simplified/results/table_stats.csv); [REPORT.md sections 5.1, 5.2](REPORT.md).
 
@@ -97,7 +97,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Evidence.** [`baselines/lutram_cfglut5/results/summary.csv`](baselines/lutram_cfglut5/results/summary.csv), [`capacity_L.csv`](baselines/lutram_cfglut5/results/capacity_L.csv), [`results/d6/`](baselines/lutram_cfglut5/results/d6/), [`results/card/`](baselines/lutram_cfglut5/results/card/fpga-results-20261101-204409-272e718fca8dd7594a9ffb839062a9f9/out/metrics.txt), [`results/old_perneuron/`](baselines/lutram_cfglut5/results/old_perneuron/); [REPORT.md section 4.8](REPORT.md).
 
-**Confidence and caveats.** Single placement per design; -0.009 ns for CFGLUT5 on L is within noise, the other two L failures are not. L with the cross-neuron RAM64M8 and with inferred LUTRAM has no post-route function check (simulation impractical); the card kernel is the inferred variant, so RAM64M8 and CFGLUT5 were not run on hardware. CFGLUT5 maps to `SRLC32E` by observed tool behaviour, not documentation. Capacity is an extrapolation without routing limits.
+**Confidence and caveats.** Single placement per design; -0.009 ns for CFGLUT5 on L is within noise, the other two L failures are not. L with the cross-neuron RAM64M8 and with inferred LUTRAM has no post-route function check (simulation impractical); the card kernel is the inferred variant, so RAM64M8 and CFGLUT5 were not run on hardware. The mapping of CFGLUT5 to `SRLC32E` rests on observed tool behaviour; no documentation states it. Capacity is an extrapolation without routing limits.
 
 ## 8. Link time: the template costs +7% for a small kernel and the traditional link is slower for L
 
@@ -147,7 +147,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Evidence.** [`bitpatch/results/ffff_t3_V2.log`](bitpatch/results/ffff_t3_V2.log), [`r2_exercise.log`](bitpatch/results/r2_exercise.log), [`card/fpga-results-20261101-230408-*`](bitpatch/results/card/); [REPORT.md section 4.6](REPORT.md).
 
-**Confidence and caveats.** One set exercises the rule; the reason for Vivado's behaviour was not found (about 40 minutes spent; candidates are column or minor). The rule is a proxy. A different template could expose a case it mispredicts, which the read-back check would catch.
+**Confidence and caveats.** One set exercises the rule; the reason for Vivado's behaviour was not found (about 40 minutes spent; candidates are column or minor). The rule is a proxy, and a different template could expose a case it mispredicts; the read-back check would catch such a case.
 
 ## 13. The map must be learned; prjuray does not cover xcu50
 
@@ -188,7 +188,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 | Item | State |
 |---|---|
-| Update-time requirement | No application was identified that needs an update within seconds; conclusion 15 shows a need for updates over months on network traffic, not a need for speed. |
+| Update-time requirement | No application was identified that needs an update within seconds; conclusion 15 shows a need for updates over months on network traffic and sets no requirement on update speed. |
 | RQ2 | Template-aware training was not studied. |
 | FFFF cause | The reason Vivado separates `FFFF` frames is unknown (conclusion 12). |
 | L with cross-neuron RAM64M8 | No post-route function check (simulation impractical); no RAM64M8 or CFGLUT5 kernel on the card. |

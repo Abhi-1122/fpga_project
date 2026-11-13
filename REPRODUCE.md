@@ -7,7 +7,7 @@ Results fall into three groups: (1) checks that run on any machine with Python 3
 | Item | Value |
 |---|---|
 | Local | Linux, `/usr/bin/python3.12` (standard library for the bitstream tools; numpy, pandas for drift/model code; torch for training; matplotlib optional for plots). RTX 3070 Ti for training. No script installs a package. |
-| Cluster | `ssh fpga` (rce.iiit.ac.in, campus network or VPN only), Slurm `-A <account> -p debug -x node04,node05` (the account is written in the `#SBATCH -A` lines of the scripts) (GPU nodes fail for Vivado jobs), never run tools on the login node. Vivado/Vitis 2025.1 at `/home/Xilinx/2025.1/`, `LM_LICENSE_FILE=2100@rce.iiit.ac.in`. Cluster Python is 3.6 (the bitstream tools run under 3.6 and 3.12). Quota 20 GB. |
+| Cluster | `ssh fpga` (rce.iiit.ac.in, campus network or VPN only), Slurm `-A <account> -p debug -x node04,node05` (the account is written in the `#SBATCH -A` lines of the scripts) (GPU nodes fail for Vivado jobs), no tools on the login node. Vivado/Vitis 2025.1 at `/home/Xilinx/2025.1/`, `LM_LICENSE_FILE=2100@rce.iiit.ac.in`. Cluster Python is 3.6 (the bitstream tools run under 3.6 and 3.12). Quota 20 GB. |
 | Environment script | `~/lutnn_r0/smoke/env.sh` on the cluster (sources Vivado/Vitis settings); it is not part of this repository. Scripts under `template/smoke/` are the original smoke test. |
 | Device | Part `xcu50-fsvh2104-2-e`, platform `xilinx_u50_gen3x16_xdma_5_202210_1`; R0 feasibility runs used `xcvu9p-flgb2104-2-i`. |
 
@@ -42,7 +42,7 @@ Regenerable items (not stored or not kept): `__pycache__`, `template/gen_scale_*
 
 ## 4. Bitstream tools (need cluster-only template bitstreams)
 
-Template bitstreams are the `BITSTREAM` section of the `v++` xclbins (`xclbinutil --dump-section BITSTREAM:RAW:tmpl.bit`). Copy them from the cluster work directories (`~/lutnn_r2/bitmap/work/`, `~/lutnn_r3/bitmap/work/`), then:
+Template bitstreams are the `BITSTREAM` section of the `v++` xclbins (`xclbinutil --dump-section BITSTREAM:RAW:tmpl.bit`). They are copied from the cluster work directories (`~/lutnn_r2/bitmap/work/`, `~/lutnn_r3/bitmap/work/`) before the commands below:
 
 ```
 cd bitpatch
@@ -53,7 +53,7 @@ python3.12 bitdiff.py tmpl_t3.bit maps/t3.npz ../template/gen_openml/patch_A.txt
 xclbinutil -i kan_t3.xclbin --replace-section BITSTREAM:RAW:out.bit -o kan_t3A_bp.xclbin
 ```
 
-CERNBox: template `tmpl_cbt1.bit`, map `maps/cbt1.npz`, patch `../template/gen_cernbox/patch_A.txt`. Large model: `maps/L.npz`, `L/arch.json`, `mk_L_inputs.py`, `mk_trained_L.py` (see the usage line at the top of each script); `run_diff_checks.sh <scratch>` repeats the difference-bitstream checks for t3 and cbt1. `learn_generic.sh` / `learn_generic.tcl` are the generalised map-learning job (`learn.sh` / `learn.tcl` are the original, per-template ones); a new map needs about 30 `write_bitstream` runs: `sbatch learn.sh t3` (after `genruns.py`), copy the `.bit` files, `harvest.py <dir> h.pkl`, `learn.py h.pkl cells_info.txt <patch_dir> maps/t3.npz <template.bit>`, `mk_crc_cache.py <template.bit> maps/t3.crc.npz`. Golden held-out bitstreams (`golden_t3/`, `golden_cbt1/`) stay on the cluster.
+CERNBox: template `tmpl_cbt1.bit`, map `maps/cbt1.npz`, patch `../template/gen_cernbox/patch_A.txt`. Large model: `maps/L.npz`, `L/arch.json`, `mk_L_inputs.py`, `mk_trained_L.py` (usage line at the top of each script); `run_diff_checks.sh <scratch>` repeats the difference-bitstream checks for t3 and cbt1. `learn_generic.sh` / `learn_generic.tcl` are the generalised map-learning job (`learn.sh` / `learn.tcl` are the original, per-template ones); a new map needs about 30 `write_bitstream` runs: `sbatch learn.sh t3` (after `genruns.py`), copying the `.bit` files, `harvest.py <dir> h.pkl`, `learn.py h.pkl cells_info.txt <patch_dir> maps/t3.npz <template.bit>`, `mk_crc_cache.py <template.bit> maps/t3.crc.npz`. Golden held-out bitstreams (`golden_t3/`, `golden_cbt1/`) stay on the cluster.
 
 Cluster-only artifacts (sha256 as recorded in the evidence logs):
 
@@ -76,7 +76,7 @@ Cluster locations: `~/lutnn_r1/hw/kan_t3.xclbin`, `kan_cbt1.xclbin`, `kan_t3A.xc
 
 ## 5. Vivado and `v++` flows
 
-All steps go through Slurm; see the header of each script for usage.
+All steps go through Slurm; the header of each script gives its usage.
 
 | Goal | Scripts | Notes |
 |---|---|---|
@@ -91,7 +91,7 @@ All steps go through Slurm; see the header of each script for usage.
 
 ## 6. Card runs
 
-The card is reachable only through the cluster's card submission gate. Run `fpga-submit --check <xclbin> host ...` first, then one submission per folder (the folder scripts `submit.sh`, `expect.txt` are in [`bitpatch/results/card_expect/`](bitpatch/results/card_expect/) and [`baselines/lutram_cfglut5/card_lutram_poly_w10/`](baselines/lutram_cfglut5/card_lutram_poly_w10/)). Rules learned: the gate places the xclbin as `design.xclbin`; reference files are passed by bare name (the host prefixes `inputs/`); the host exits 1 whenever any reference mismatches, which one of the two always does; the host in `hw/host.cpp` loads the xclbin (timed), runs 1 warm-up and 10 timed runs and compares with each expected file. Host build: the g++ line in `~/fpga-client/fpga-client/README.md` on a compute node (`bitpatch/buildhost.sh`, `build_swap_host.sh`). Results of the runs reported here are in the `results/card*` directories listed in [REPORT.md section 3.4](REPORT.md).
+The card is reachable only through the cluster's card submission gate. A `fpga-submit --check <xclbin> host ...` comes first, then one submission per folder (the folder scripts `submit.sh`, `expect.txt` are in [`bitpatch/results/card_expect/`](bitpatch/results/card_expect/) and [`baselines/lutram_cfglut5/card_lutram_poly_w10/`](baselines/lutram_cfglut5/card_lutram_poly_w10/)). Rules learned: the gate places the xclbin as `design.xclbin`; reference files are passed by bare name (the host prefixes `inputs/`); the host exits 1 whenever any reference mismatches, which one of the two always does; the host in `hw/host.cpp` loads the xclbin (timed), runs 1 warm-up and 10 timed runs and compares with each expected file. Host build: the g++ line in `~/fpga-client/fpga-client/README.md` on a compute node (`bitpatch/buildhost.sh`, `build_swap_host.sh`). Results of the runs reported here are in the `results/card*` directories listed in [REPORT.md section 3.4](REPORT.md).
 
 ## 7. Drift study (network traffic)
 

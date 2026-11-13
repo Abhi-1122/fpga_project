@@ -1,4 +1,4 @@
-% Fast-Updatable LUT Neural Networks — idea discussion (6 min)
+% Fast-Updatable LUT Neural Networks: idea discussion (6 min)
 % Build: xelatex slides.tex (twice)
 \documentclass[aspectratio=169,10pt,t]{beamer}
 \usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
@@ -48,7 +48,7 @@
 \title{Fast-Updatable LUT Neural Networks}
 \subtitle{Nanosecond FPGA inference that can keep up with drifting data}
 \author{G Sai Abhishek \quad·\quad Harshil Singh}
-\institute{FPGA Course Project — Proposal Discussion}
+\institute{FPGA Course Project: Proposal Discussion}
 \date{}
 
 \begin{document}
@@ -67,7 +67,7 @@
   \node[anchor=west,white] at ($(current page.west)+(1.0,-1.85)$)
     {\large G Sai Abhishek \;·\; Harshil Singh};
   \node[anchor=west,line] at ($(current page.west)+(1.0,-2.4)$)
-    {\small FPGA Course Project — Idea Discussion};
+    {\small FPGA Course Project: Idea Discussion};
 \end{tikzpicture}
 \end{frame}
 
@@ -98,7 +98,7 @@
 
 \vspace{8pt}
 \begin{tcolorbox}[enhanced,colback=tealL,colframe=tealL,arc=2pt,boxsep=2pt,left=5pt,right=5pt,fontupper=\small,halign=flush left]
-\textbf{No multipliers, no DSPs, no memory blocks.} One table lookup per layer, fully pipelined, so latency is extremely low and the area is small.
+\textbf{No multipliers, no DSPs, no memory blocks.} One table lookup per layer, fully pipelined, so latency stays in the nanosecond range and the area is small.
 \end{tcolorbox}
 
 \column{0.40\textwidth}
@@ -144,9 +144,9 @@ The trained truth tables are baked into the circuit, so \textbf{every retrain re
 \vspace{4pt}
 \begin{columns}[T,onlytextwidth]
 \column{0.32\textwidth}
-\card{teal}{\faQuestionCircle}{Why it matters}{When data drifts (markets, network traffic, sensor conditions), models need \textbf{frequent} updates.}
+\card{teal}{\faQuestionCircle}{Why it matters}{Drifting data (markets, network traffic, sensor conditions) calls for \textbf{frequent} model updates.}
 \column{0.32\textwidth}
-\card{amber}{\faCogs}{Why it's slow}{A new table changes how many physical LUTs are needed, which pins are wired and the timing. So the design is placed and routed again.}
+\card{amber}{\faCogs}{Why it's slow}{A new table changes the physical LUT count, the pin wiring and the timing, so the design goes through placement and routing again.}
 \column{0.32\textwidth}
 \card{rose}{\faExclamationTriangle}{Challenges}{Extra area to make the design updatable · tool support for editing LUTs · retraining might not help.}
 \end{columns}
@@ -183,14 +183,14 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \vspace{2pt}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
-\card{teal}{\faBolt}{Goal}{Turn a model update from a \textbf{full recompile} into a \textbf{quick patch}. Training stays on the GPU, so how fast fine-tuning runs matters too.}
+\card{teal}{\faBolt}{Goal}{Turn a model update from a \textbf{full recompile} into a \textbf{quick patch}. Training stays on the GPU, so fine-tuning speed matters too.}
 \column{0.49\textwidth}
 \card{amber}{\faLock}{What must stay fixed}{Connectivity and pruning, adder widths, quantizer thresholds. The tools must not optimise away the placeholder tables.}
 \end{columns}
 \end{frame}
 
 % =========================================================
-\begin{frame}{Key insight: the cost depends on how wide each table is}
+\begin{frame}{The area cost depends on how wide each table is}
 \begin{columns}[c,onlytextwidth]
 \column{0.54\textwidth}
 \centering
@@ -216,7 +216,7 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \medskip
 \begin{itemize}\setlength\itemsep{4pt}
 \item \hl{Narrow tables:} the template is about what synthesis would build anyway, so it is nearly free.
-\item \warn{Wide tables:} synthesis normally exploits structure in the specific function. A template can't.
+\item \warn{Wide tables:} synthesis exploits structure in the specific function, which a template cannot do.
 \end{itemize}
 \vspace{4pt}
 \begin{tcolorbox}[enhanced,colback=amberL,colframe=amberL,arc=2pt,left=5pt,right=5pt,boxsep=2pt,fontupper=\small,halign=flush left]
@@ -226,7 +226,7 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \end{frame}
 
 % =========================================================
-\begin{frame}{How could an update be delivered? A spectrum of options}
+\begin{frame}{Ways to deliver an update: a spectrum of options}
 \centering
 \begin{tikzpicture}[font=\scriptsize,>=Stealth]
   \draw[<->,thick,line] (0,0) -- (13.0,0);
@@ -248,7 +248,7 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \vspace{0pt}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
-\card{teal}{\faBalanceScale}{The trade-off}{Faster updates usually cost area, clock speed or flexibility. Where is the sweet spot?}
+\card{teal}{\faBalanceScale}{The trade-off}{Faster updates tend to cost area, clock speed or flexibility. The study looks for the best balance.}
 \column{0.49\textwidth}
 \card{navy}{\faProjectDiagram}{Architecture fit}{Which LUT-network families suit which option? Small-table designs may suit them all.}
 \end{columns}
@@ -261,29 +261,29 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \column{0.325\textwidth}
 \begin{tcolorbox}[enhanced,colback=white,colframe=teal,boxrule=0pt,toprule=3pt,arc=2pt,left=4pt,right=4pt,equal height group=refs,halign=flush left]
 {\color{teal}\small\textbf{\faMicrochip~LUT neural nets}}\par\smallskip
-\textbf{LogicNets} — neuron $=$ truth table\par\smallskip
-\textbf{PolyLUT / NeuraLUT} — richer functions in wide tables\par\smallskip
-\textbf{NeuraLUT-Assemble, SparseLUT} — split wide tables, add the results\par\smallskip
-\textbf{KANELÉ} — spline per edge; \amb{names hot-swapping tables as future work}\par\smallskip
-\textbf{HGQ-LUT} — fast, practical LUT-aware training\par\smallskip
-\textbf{DWN, DiffLUT-Net} — neuron $=$ one physical LUT
+\textbf{LogicNets}: neuron $=$ truth table\par\smallskip
+\textbf{PolyLUT / NeuraLUT}: richer functions in wide tables\par\smallskip
+\textbf{NeuraLUT-Assemble, SparseLUT}: split wide tables, add the results\par\smallskip
+\textbf{KANELÉ}: spline per edge; \amb{names hot-swapping tables as future work}\par\smallskip
+\textbf{HGQ-LUT}: fast, practical LUT-aware training\par\smallskip
+\textbf{DWN, DiffLUT-Net}: neuron $=$ one physical LUT
 \end{tcolorbox}
 \column{0.325\textwidth}
 \begin{tcolorbox}[enhanced,colback=white,colframe=amber,boxrule=0pt,toprule=3pt,arc=2pt,left=4pt,right=4pt,equal height group=refs,halign=flush left]
 {\color{amber}\small\textbf{\faSync~Updating circuits}}\par\smallskip
-\textbf{Ghent dynamic circuit specialisation} — rewrite LUT contents on a fixed routed circuit; \warn{reconfiguration time was the bottleneck}\par\smallskip
-\textbf{LUTNet} — hardwired vs.\ runtime-selected LUTs, for binary nets only\par\smallskip
-\textbf{Hoang et al.} — on-chip online learning for KANs; one algorithm, learning hardware on chip\par\smallskip
-\textbf{RapidWright, Vivado ECO, CFGLUT5} — tools and primitives for editing LUTs
+\textbf{Ghent dynamic circuit specialisation}: rewrite LUT contents on a fixed routed circuit; \warn{reconfiguration time was the bottleneck}\par\smallskip
+\textbf{LUTNet}: hardwired vs.\ runtime-selected LUTs, for binary nets only\par\smallskip
+\textbf{Hoang et al.}: on-chip online learning for KANs; one algorithm, learning hardware on chip\par\smallskip
+\textbf{RapidWright, Vivado ECO, CFGLUT5}: tools and primitives for editing LUTs
 \end{tcolorbox}
 \column{0.325\textwidth}
 \begin{tcolorbox}[enhanced,colback=white,colframe=navy,boxrule=0pt,toprule=3pt,arc=2pt,left=4pt,right=4pt,equal height group=refs,halign=flush left]
 {\color{navy}\small\textbf{\faChartBar~Order-book prediction}}\par\smallskip
-\textbf{FI-2010, DeepLOB} — standard benchmark and model\par\smallskip
-\textbf{Order-flow imbalance} — a simple feature that can be updated incrementally\par\smallskip
-\textbf{LOBCAST} — models \warn{lose accuracy on new data}\par\smallskip
-\textbf{Sirignano \& Cont} — \hl{price formation looks stable over time}\par\smallskip
-\textbf{Briola et al.} — good accuracy $\neq$ tradable signal
+\textbf{FI-2010, DeepLOB}: standard benchmark and model\par\smallskip
+\textbf{Order-flow imbalance}: a simple feature that can be updated incrementally\par\smallskip
+\textbf{LOBCAST}: models \warn{lose accuracy on new data}\par\smallskip
+\textbf{Sirignano \& Cont}: \hl{price formation looks stable over time}\par\smallskip
+\textbf{Briola et al.}: good accuracy $\neq$ tradable signal
 \end{tcolorbox}
 \end{columns}
 \vspace{2pt}
@@ -310,7 +310,7 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 
 \column{0.65\textwidth}
 \small
-\textbf{Why this setting:} it needs very fast inference \emph{and} its statistics shift over time.
+\textbf{Why this setting:} it needs low-latency inference \emph{and} its statistics shift over time.
 
 \smallskip
 \textbf{Pipeline:} streaming feature engine (order-flow imbalance, book imbalance; HLS) $\to$ LUT network.
@@ -325,7 +325,7 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 
 \smallskip
 \begin{tcolorbox}[enhanced,colback=roseL,colframe=roseL,arc=2pt,left=5pt,right=5pt,boxsep=2pt,fontupper=\scriptsize,halign=flush left]
-\textbf{Honest caveats.} Public crypto data has gaps and coarse timestamps. For a venue reached over the internet, nanosecond inference doesn't matter much. The latency argument is strongest for co-located markets.
+\textbf{Caveats.} Public crypto data has gaps and coarse timestamps. For a venue reached over the internet, nanosecond inference doesn't matter much. The latency argument is strongest for co-located markets.
 \end{tcolorbox}
 \end{columns}
 \end{frame}
@@ -353,7 +353,7 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
     Feasible?/slate/{Can LUT contents be rewritten on a routed design and still give the exact same network?},
     Cost?/teal/{What does updatability cost in area, speed and latency, across LUT-network families?},
     Recover?/amber/{Can training be shaped so the network fits a cheaper template? What accuracy does that cost?},
-    Worth it?/navy/{On drifting data, do frequent fine-tunes actually beat a frozen model?}}{
+    Worth it?/navy/{On drifting data, do frequent fine-tunes beat a frozen model?}}{
     \node[fill=\c,text=white,font=\scriptsize\bfseries,rounded corners=2pt,minimum width=1.5cm] (t\i) at (0,-\i*1.4) {\tag};
     \node[anchor=west,text width=6.2cm,align=flush left,font=\small] at (0.85,-\i*1.4) {\txt};}
 \end{tikzpicture}
@@ -366,7 +366,7 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \item A \textbf{clear picture} of what updatability costs, and which architectures suit it
 \end{itemize}
 \end{tcolorbox}
-\scriptsize\muted{Whichever way ``worth it?'' turns out, the answer is useful.}
+\scriptsize\muted{A negative answer to ``worth it?'' is also a reportable result.}
 \end{columns}
 \end{frame}
 
@@ -425,7 +425,7 @@ Architectures & KANs & Any fixed-wiring LUT network \\
 \end{tabular}
 
 \medskip
-\muted{Complementary rather than competing: per-sample adaptation vs.\ periodic retraining.}
+\muted{The two approaches complement each other: per-sample adaptation vs.\ periodic retraining.}
 \end{frame}
 
 \begin{frame}{Backup: building a template that fits any contents}
@@ -435,7 +435,7 @@ Architectures & KANs & Any fixed-wiring LUT network \\
 \item Stop the tools from merging, simplifying or removing table LUTs (\texttt{DONT\_TOUCH}, no LUT combining).
 \item Tools may \textbf{swap LUT pins} while routing, so the mapping from logical to physical contents has to be handled.
 \item Logic outside the tables (adders, quantizer thresholds, saturation) stays \textbf{frozen or register-programmable}.
-\item Runtime-writable LUTs (LUTRAM) store the same amount per LUT as ordinary LUTs. The real differences are write logic, placement limits and clock speed.
+\item Runtime-writable LUTs (LUTRAM) store the same amount per LUT as ordinary LUTs. They differ in write logic, placement limits and clock speed.
 \end{itemize}
 \end{frame}
 
