@@ -1,6 +1,6 @@
-"""Accuracy matrix, bootstrap intervals, LUT counts and the pre-registered decision for the CESNET-QUIC22 check.
+"""Accuracy matrix, bootstrap intervals, LUT counts and the pre-registered decision for the CESNET check (CESNET-QUIC22 and CESNET-TLS-Year22).
 usage: python3.12 evaluate.py [--dataset quic22|tlsy22] [--work ~/cesnet_work] [--results DIR]
-Needs <work>/<variant>_<day>.npz (prep.py) and <work>/models/*.preds.npz, *.npz (train.py). Writes acc_matrix.csv, majority.csv, bootstrap.csv, luts.csv, per_class.csv (recall per class for every train/test day pair).
+Needs <work>/<variant>_<day>.npz (prep.py) and <work>/models/*.preds.npz, *.npz (train.py). Writes (default results: results_quic22/ or results_tls/ next to this script) acc_matrix.csv, majority.csv, bootstrap.csv, luts.csv, per_class.csv (recall per class for every train/test day pair).
 acc[train day i][test day j]: j == i is the held-out 10% test split of day i, j > i is the whole of day j (the model never saw it).
 Bootstrap, 1000 resamples over flows, RandomState(0): for (b) retrained vs stale on the same flows the per-flow difference in {-1,0,1} is resampled
 (multinomial, exactly the flow bootstrap of the mean); for (a) the two accuracies come from different flows (test split vs a later day), so the two sets are
@@ -11,7 +11,7 @@ Decision rule (fixed before any full result was seen; variant A = early10 with p
   useful   LUT same-day test >= float MLP - 0.10 and >= chance (1/K) + 0.20
   drifts   the first-day model loses >= 0.02 between its test split and the last day, 95% CI excludes 0
   recovers on the last day the model of the day before it beats the first-day model by >= 0.01, 95% CI excludes 0
-  all three: demo on CESNET; useful without drift: no update need on this data; not useful: qubit-readout fallback."""
+  The printed decision line names the combination of criteria that hold (its wording is kept as in the logs of the reported runs)."""
 import argparse, os, sys, numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + "/../../families/simplified")
 import ir as IR
@@ -57,8 +57,9 @@ def lut6(ir_):
 
 def main():
     global DAYS
-    ap = argparse.ArgumentParser(); ap.add_argument("--dataset", default="quic22", choices=list(DATASETS)); ap.add_argument("--work", default="~/cesnet_work"); ap.add_argument("--results", default=os.path.dirname(os.path.abspath(__file__)) + "/results")
-    a = ap.parse_args(); DAYS = DATASETS[a.dataset][1]; W, R = os.path.expanduser(a.work), os.path.expanduser(a.results); os.makedirs(R, exist_ok=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("--dataset", default="quic22", choices=list(DATASETS)); ap.add_argument("--work", default="~/cesnet_work"); ap.add_argument("--results", default=None)
+    a = ap.parse_args(); DAYS = DATASETS[a.dataset][1]; W = os.path.expanduser(a.work)
+    R = os.path.expanduser(a.results or os.path.dirname(os.path.abspath(__file__)) + ("/results_quic22" if a.dataset == "quic22" else "/results_tls")); os.makedirs(R, exist_ok=True)
     acc, maj, boot, luts, pcr, verdict = [], [], [], [], [], {}
     rng = np.random.RandomState(0)
     for v in LUT:
@@ -115,8 +116,8 @@ def main():
         print(f"  useful   {u}: LUT {al:.4f}, float MLP {am:.4f} (need >= MLP - 0.10), chance {mj0:.4f} (need >= +0.20)")
         print(f"  drifts   {d}: {DAYS[0]} model test split minus {DAYS[-1]} = {pt:+.4f} [{lo:+.4f}, {hi:+.4f}] (need >= 0.02, CI > 0)")
         print("  recovers", r if rec is None else f"{r}: {DAYS[-2]} model minus {DAYS[0]} model on {DAYS[-1]} = {rec[0]:+.4f} [{rec[1]:+.4f}, {rec[2]:+.4f}] (need >= 0.01, CI > 0)")
-        print("  decision:", "demo goes ahead on CESNET" if u and d and r else "no update need on this data (useful, no drift)" if u and not d
-              else "qubit-readout fallback (not useful)" if not u else "useful and drifts but retraining does not recover: not covered by the rule, report as is")
+        print("  decision:", "all three criteria hold: useful, drifts, retraining recovers" if u and d and r else "no update need on this data (useful, no drift)" if u and not d
+              else "not useful on this data" if not u else "useful and drifts but retraining does not recover: not covered by the rule, report as is")
 
 
 if __name__ == "__main__":

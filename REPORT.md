@@ -2,7 +2,7 @@
 
 This report collects every result of the project in one place. Each number links to the file in this repository that holds the evidence. Claims without a supporting file are marked. Conclusions with their derivation are in [CONCLUSIONS.md](CONCLUSIONS.md); how to rerun things is in [REPRODUCE.md](REPRODUCE.md); a repository map is in [README.md](README.md).
 
-Contents: 1 Questions and setup; 2 Method; 3 RQ0 exactness; 4 Update mechanisms; 5 RQ1 cost of updatability; 6 RQ3 drift; 7 Related work; 8 Limitations and deferred work; Appendix A bitstream anatomy; Appendix B glossary of names.
+Contents: 1 Questions and setup; 2 Method; 3 RQ0 exactness; 4 Update mechanisms; 5 RQ1 cost of updatability; 6 RQ3 drift (6.1 and 6.2 cryptocurrency data, 6.3 network traffic); 7 Related work; 8 Limitations and future work; Appendix A bitstream anatomy; Appendix B glossary of names; Appendix C background from the proposal and literature survey.
 
 ## 1. Questions and setup
 
@@ -15,17 +15,17 @@ A LUT neural network turns every neuron into a truth table stored in FPGA look-u
 | RQ0 | Can the LUT contents of a routed design be rewritten and still give a bit-exact network? | Answered: yes, in simulation and on a real Alveo U50 card (section 3). |
 | RQ1 | What does updatability cost in area, Fmax and latency, across LUT-network families and update methods? | Answered for four families, two update styles and one large model (sections 4 and 5). |
 | RQ2 | Can training be shaped to fit a cheaper template, and at what accuracy cost? | Not studied (section 8). |
-| RQ3 | On drifting data, do frequent fine-tunes beat a frozen model, and is fine-tune plus deployment time shorter than the drift timescale? | Answered for one public dataset: small gains, none below 6 h intervals (section 6). |
+| RQ3 | On drifting data, do frequent fine-tunes beat a frozen model, and is fine-tune plus deployment time shorter than the drift timescale? | Answered for two domains. Cryptocurrency 1 s data: small gains, none below 6 h intervals (sections 6.1, 6.2). Network traffic: no drift over three weeks; over the twelve months of 2022 a frozen traffic classifier loses 10 to 25 points of balanced accuracy and retraining recovers them (section 6.3). Drift on traffic shows up over months, so the data say nothing on whether updates must take seconds. |
 
-The motivation (the application that needs this) is still open; this report claims none.
+No application was identified that needs an update within seconds rather than an overnight rebuild, and this report claims none. Section 6.3 shows that a traffic classifier on ISP data needs model updates over months.
 
 ### 1.2 Hardware, tools and cluster
 
 | Item | Value |
 |---|---|
-| Cluster | RCE cluster (`ssh fpga`), Slurm account `cs2401`, partition `debug`; Vivado/Vitis 2025.1; jobs run with `-x node04,node05` (GPU nodes fail for Vivado jobs). |
+| Cluster | RCE cluster (`ssh fpga`), Slurm `-A <account>`, partition `debug`; Vivado/Vitis 2025.1; jobs run with `-x node04,node05` (GPU nodes fail for Vivado jobs). |
 | Devices | `xcvu9p-flgb2104-2-i` (R0 feasibility work, no card), `xcu50-fsvh2104-2-e` (Alveo U50: out-of-context studies and all card runs). |
-| Card access | Only through a course submission gate (`fpga-submit`), one host program per submission; the xclbin is placed as `design.xclbin`. |
+| Card access | Only through the cluster's card submission gate (`fpga-submit`), one host program per submission; the xclbin is placed as `design.xclbin`. |
 | Local machine | Python 3.12 (standard library plus numpy/pandas/torch where noted), RTX 3070 Ti for training. |
 | Cluster work directories | `~/lutnn_r0` to `~/lutnn_r3` are real cluster directories named after the project phases; they are kept in scripts and explained in [REPRODUCE.md](REPRODUCE.md). |
 
@@ -100,7 +100,7 @@ OpenML template (781 pin-locked LUT6) behind an AXI-stream wrapper (128-bit in, 
 | 1b | build 2 | same, second build | 0 / 65,536 | 65,533 (A) | 3,474 ms | 0.331 ms |
 | 2 | patched to A, no recompile | A | 0 / 65,536 | 65,533 (Brand) | 3,476 ms | 0.320 ms |
 
-Run 2 used the routed design of build 2 with 781 INITs rewritten and the new bitstream swapped into the xclbin (`xclbinutil --replace-section`). Throughput in run 2: 65,536 samples in 0.320 ms (about 204 Msample/s, including XRT launch overhead). Routed-design checks: INIT read-back 781/781, 265,905 nets all routed, WNS +0.055 ns at 300 MHz; re-writing the unpatched checkpoint reproduced the `v++` bitstream except 4 header (date/time) bytes. Failures and skips: the first host submission failed on an argument error (the gate names the file `design.xclbin`; the failed job did not touch the card); `v++` deletes the routed checkpoint unless `--save-temps`, so build 1's checkpoint was lost and the link repeated; hw_emu was skipped; the kernel-time spread (0.273 to 0.331 ms) was not investigated. Gate use: five submissions (one pipeline check with the course `vadd` example, four for this design).
+Run 2 used the routed design of build 2 with 781 INITs rewritten and the new bitstream swapped into the xclbin (`xclbinutil --replace-section`). Throughput in run 2: 65,536 samples in 0.320 ms (about 204 Msample/s, including XRT launch overhead). Routed-design checks: INIT read-back 781/781, 265,905 nets all routed, WNS +0.055 ns at 300 MHz; re-writing the unpatched checkpoint reproduced the `v++` bitstream except 4 header (date/time) bytes. Failures and skips: the first host submission failed on an argument error (the gate names the file `design.xclbin`; the failed job did not touch the card); `v++` deletes the routed checkpoint unless `--save-temps`, so build 1's checkpoint was lost and the link repeated; hw_emu was skipped; the kernel-time spread (0.273 to 0.331 ms) was not investigated. Gate use: five submissions (one pipeline check with a `vadd` example kernel, four for this design).
 
 ### 3.3 CERNBox on the card (26 to 31 Oct)
 
@@ -685,9 +685,67 @@ On SOL the oracle is itself below `never`: with these recipes there is no headro
 
 The R1 RQ3 claims stay worded as **inconclusive on this data**; R2 gives a small positive result on two of three assets and no case for sub-hourly updating, and says nothing about whether the application that motivates updates exists.
 
+### 6.3 Network traffic: CESNET-QUIC22 and CESNET-TLS-Year22
+
+Code and results are in [`drift/cesnet/`](drift/cesnet/): [`results_quic22/`](drift/cesnet/results_quic22/) and [`logs_quic22/`](drift/cesnet/logs_quic22/) for CESNET-QUIC22, [`results_tls/`](drift/cesnet/results_tls/) and [`logs_tls/`](drift/cesnet/logs_tls/) for CESNET-TLS-Year22. The check asks three questions of a traffic classifier: is a LUT network accurate enough to be useful, does a frozen model lose accuracy over time, and does a model trained on recent data recover it.
+
+| Question | CESNET-QUIC22 (three weeks) | CESNET-TLS-Year22 (twelve months) |
+|---|---|---|
+| Is a LUT network useful? | Yes: balanced accuracy 0.706 (`poly_s`) against 0.787 for a float MLP; 0.750 (`poly_L`) against 0.779 | Yes: 0.815 against 0.904; 0.933 against 0.949 |
+| Does a frozen model decay? | No update need: one step between 1 and 8 November, flat afterwards | Yes: the January `poly_s` model loses 0.251 [0.244, 0.258] by December, `poly_L` 0.104 [0.097, 0.110] |
+| Does retraining recover? | No consistent effect (-0.007 and +0.011) | Yes: the November model beats the January model on December by 0.241 [0.238, 0.245] (`poly_s`) and 0.111 [0.108, 0.115] (`poly_L`) |
+
+**Data.** Two public datasets of flow records with packet sequences from ISP backbone lines of CESNET, labelled with the web service (CC BY 4.0). CESNET-QUIC22 (Luxemburk et al., Data in Brief 2023; `luxemburk2023` in [`related/refs.bib`](related/refs.bib)) comes from the CESNET2 network; Zenodo record 7963302 (version 2 of DOI 10.5281/zenodo.7409923) was read for the four Tuesdays 1, 8, 15 and 22 November 2022. CESNET-TLS-Year22 (Hynek et al., Scientific Data 2024; `hynek2024`) comes from the CESNET3 network (as stated in its paper); Zenodo record 10608607 was read for the second Tuesday of each month of 2022, except December, where 13 December is empty in the archive and 6 December was used (12 days). [`fetch.py`](drift/cesnet/fetch.py) ran as a Slurm job on a cluster node and streamed one day's flow file out of the remote zip by HTTP range requests (the 21 GB and 30 GB archives were not downloaded). Each row was kept with probability 400,000 over the day's saved flows, with a generator seeded by the day, which left 398,828 to 401,032 flows per day ([`logs_quic22/prep.log`](drift/cesnet/logs_quic22/prep.log), [`logs_tls/prep.log`](drift/cesnet/logs_tls/prep.log)). The rows seen equalled the total in the dataset's statistics file on every day (per-day `meta.json` files, kept with the raw data outside the repository). IP addresses, ports, ASN, SNI, user agent and JA3 fields were dropped while reading and never stored.
+
+**Features and classes** ([`prep.py`](drift/cesnet/prep.py)). Variant `early10`: signed payload size and log1p inter-packet time of the first 10 packets (20 features), classes the 10 most frequent services of the first day. Variant `Lcompat`: the same two values for the first 8 packets (16 features) and the 5 most frequent services, which is the interface of the large template L (16 inputs of 3 bits, 5 outputs). The task is closed world: flows of other services and the background label are dropped. Features are standardised with the mean and standard deviation of the first day's training split on every day; each day is split 80/10/10 (train, validation, test) before the closed-world drop. Flows shorter than the window are zero padded: 1.3 to 2.2% of the `early10` flows of CESNET-QUIC22 and 27 to 35% of those of CESNET-TLS-Year22 ([`class_shares.csv`](drift/cesnet/results_tls/class_shares.csv), column `frac_padded`). Classes of CESNET-TLS-Year22: google-ads, appnexus, google-www, facebook-graph, snapchat (both variants), plus office365, microsoft-update, rubiconproject, teams and outlook (`early10` only). Classes of CESNET-QUIC22: instagram, facebook-media, facebook-graph, facebook-web, google-services (both), plus youtube, google-www, google-play, discord and google-gstatic.
+
+**Models** ([`train.py`](drift/cesnet/train.py)). `poly_s` uses the PolyLUT JSC-M Lite recipe of section 5.4 (hidden 64/32, 3-bit activations, fan-in 4, degree 6) on `early10`: 14,592 table LUT6 after pruning to 45/21/10 neurons ([`luts.csv`](drift/cesnet/results_tls/luts.csv)). `poly_L` is `polylut_L` (hidden 256/128/64, wiring seed 11) on `Lcompat`: 45,632 table LUT6, pruned to 156/57/18/5 neurons. `train.py` asserts that the wiring hash of every `poly_L` model equals that of [`bitpatch/L/arch.json`](bitpatch/L/arch.json), and the check passed for all 16 `poly_L` models (4 + 12), so their tables fit the routed L template and could be written by `bitpatch.py` without a new build. No traffic model was written into a bitstream or run on the card. A float ReLU MLP (256/128) on both variants serves as an accuracy reference. Recipe: AdamW (lr 1e-3, betas 0.5/0.999), cosine warm restarts with T0 = 10 epochs, batch 1024, 100 epochs (the official recipe runs 1,000), seed 1697, checkpoint at the best validation accuracy. One model per variant, model type and day: 16 trainings for CESNET-QUIC22 and 48 for CESNET-TLS-Year22. LUT models are scored through the integer golden model; float and integer predictions agree on 100% of the validation flows in all 32 LUT-model runs.
+
+**Metric and decision rule** ([`evaluate.py`](drift/cesnet/evaluate.py); the rule was fixed before any full result was seen). The score is balanced accuracy (mean per-class recall). Both datasets store a per-service sample of the traffic (the CESNET-QUIC22 statistics list seen and saved flows per service; the CESNET-TLS-Year22 paper describes per-service sampling ratios), so class shares differ between days by construction, and plain accuracy would mix that sampling into the drift; in CESNET-TLS-Year22 `early10`, google-ads makes up 12 to 24% of a day. Plain accuracy is in [`acc_matrix.csv`](drift/cesnet/results_tls/acc_matrix.csv) alongside. A model trained on day i is scored on its own 10% test split (j = i) and on the whole of every later day j. Confidence intervals come from 1,000 bootstrap resamples within each class (paired when two models are scored on the same flows, unpaired otherwise). Criteria: **useful** if the LUT model's same-day score is at least the float MLP's minus 0.10 and at least chance plus 0.20; **drifts** if the first-day model loses at least 0.02 between its test split and the last day with a CI excluding 0; **recovers** if, on the last day, the model of the previous sampled day beats the first-day model by at least 0.01 with a CI excluding 0.
+
+**Table 6.3: decision, balanced accuracy** ([`logs_quic22/evaluate.log`](drift/cesnet/logs_quic22/evaluate.log), [`logs_tls/evaluate.log`](drift/cesnet/logs_tls/evaluate.log), [`results_tls/bootstrap.csv`](drift/cesnet/results_tls/bootstrap.csv))
+
+| Dataset, variant, LUT model | LUT, first day | Float MLP, first day | Loss of the first-day model by the last day [95% CI] | Previous-day model minus first-day model on the last day [95% CI] | Criteria met |
+|---|---|---|---|---|---|
+| QUIC22, `early10`, `poly_s` | 0.706 | 0.787 | 0.022 [0.015, 0.029] | -0.007 [-0.009, -0.005] | useful, drifts; does not recover |
+| QUIC22, `Lcompat`, `poly_L` | 0.750 | 0.779 | 0.010 [0.003, 0.018] | +0.011 [+0.008, +0.013] | useful; no drift |
+| TLS-Year22, `early10`, `poly_s` | 0.815 | 0.904 | 0.251 [0.244, 0.258] | +0.241 [+0.238, +0.245] | all three |
+| TLS-Year22, `Lcompat`, `poly_L` | 0.933 | 0.949 | 0.104 [0.097, 0.110] | +0.111 [+0.108, +0.115] | all three |
+
+First, previous and last days: 1, 15 and 22 November 2022 (QUIC22); 11 January, 8 November and 6 December 2022 (TLS-Year22). Chance is 0.10 (`early10`) and 0.20 (`Lcompat`).
+
+**CESNET-QUIC22.** The `poly_s` drift criterion is met narrowly (0.022 against the 0.02 threshold), but the loss is one step: the 1 November model scores 0.706 on its own test split and 0.684 on each of the three later days, and models trained on the later days score 0.676 to 0.690 on their own day, so the later days are harder for every model rather than moving away from the first. Retraining differences have both signs (-0.013 to +0.011 over the four comparisons in [`results_quic22/bootstrap.csv`](drift/cesnet/results_quic22/bootstrap.csv)). Three weeks of this data give no update need.
+
+**CESNET-TLS-Year22: drift matrix.** Table 6.4 shows selected cells; the full matrix (all train and test months, both variants, both model types, plain and balanced accuracy) is in [`results_tls/acc_matrix.csv`](drift/cesnet/results_tls/acc_matrix.csv).
+
+**Table 6.4: balanced accuracy by training month (rows) and test month (columns), CESNET-TLS-Year22** (own month = the model's held-out test split; "-" = test month not after the training month)
+
+| Model, training month | Own month | Mar | Apr | Sep | Oct | Dec |
+|---|---|---|---|---|---|---|
+| `poly_s`, Jan | 0.815 | 0.803 | 0.600 | 0.627 | 0.579 | 0.564 |
+| `poly_s`, Mar | 0.842 | - | 0.564 | 0.579 | 0.544 | 0.537 |
+| `poly_s`, Apr | 0.810 | - | - | 0.735 | 0.706 | 0.666 |
+| `poly_s`, Sep | 0.865 | - | - | - | 0.801 | 0.755 |
+| `poly_s`, Nov | 0.870 | - | - | - | - | 0.805 |
+| float MLP (`early10`), Jan | 0.904 | 0.897 | 0.642 | 0.684 | 0.663 | 0.642 |
+| `poly_L`, Jan | 0.933 | 0.905 | 0.821 | 0.850 | 0.821 | 0.829 |
+| `poly_L`, Nov | 0.955 | - | - | - | - | 0.940 |
+
+Reading:
+
+- **A step between March and April.** Every model trained in January to March falls by 0.20 to 0.30 from March to April (`poly_s`). The float MLP falls in the same way (January model 0.897 on March, 0.642 on April), so the change lies in the data and affects LUT and float models alike. The step is concentrated in three Microsoft services: the January `poly_s` model's recall on teams, office365 and outlook goes from 0.62, 0.67 and 0.65 on its own test split to 0.04, 0.16 and 0.40 in April, and stays low for the rest of the year ([`results_tls/per_class.csv`](drift/cesnet/results_tls/per_class.csv)). `Lcompat` has none of these classes, which is consistent with its smaller April step (`poly_L` January model 0.905 to 0.821). The cause of the April change was not established; the data show which classes change, not why.
+- **A smaller step between September and October** (for example the April model 0.735 to 0.706, the September model 0.865 to 0.801).
+- **Gradual decay.** Models trained from April to November lose 0.065 to 0.189 between their own test split and December (`poly_s`; float MLP 0.057 to 0.152).
+- **Retraining recovers.** Models trained in later months score 0.810 to 0.870 on their own month (`poly_s`, February to December). From May on, the model of the previous sampled month beats the January model on the next month by 0.166 to 0.242 (`poly_s`); in April the March model scores 0.036 below the January model, as both predate the step. For `poly_L` the previous-month model beats the January model by 0.006 to 0.111 in every month except September, where the August model scores 0.044 lower.
+- **Class shares move** between months (google-ads 12 to 24% of the `early10` flows; [`results_tls/class_shares.csv`](drift/cesnet/results_tls/class_shares.csv)), which balanced accuracy removes from the scores.
+
+**Caveats.** One seed per training, and the bootstrap intervals cover flow sampling only, not training variation. 100 of the official 1,000 epochs; the best validation epoch is in the last five epochs for 46 of the 64 models (range 35 to 99), so the models may be under-trained. One day per month, about 400,000 flows per day before the closed-world drop. Closed world with the classes of the first day; labels are the datasets' own. The decision thresholds are arbitrary, though fixed in advance. The cause of the April step is unknown.
+
+**What this shows.** A traffic classifier deployed on this data needs new models over a year, and LUT networks reach 0.016 (`poly_L`) to 0.089 (`poly_s`) below a float MLP on it. The drift is visible at monthly sampling; the data do not show that an update must reach the device within seconds rather than through an overnight rebuild, and no application requirement for update time follows from it.
+
 ## 7. Related work
 
-All entries were looked up by fetching the page named in [`related/refs_checked.csv`](related/refs_checked.csv) (arXiv abstract page, Crossref record of the DOI, publisher or AMD documentation page, or the official repository) on 2026-11-01; [`related/refs.bib`](related/refs.bib) holds the same 32 entries. Of 32 entries, 30 have a fetched primary or record page and 2 (`xapp290`, `goren2013`) only a record (title, authors, venue). Statements about other works rest on the fetched abstract, README or text.
+All entries were looked up by fetching the page named in [`related/refs_checked.csv`](related/refs_checked.csv) (arXiv abstract page, Crossref record of the DOI, publisher or AMD documentation page, or the official repository) on 2026-11-01; [`related/refs.bib`](related/refs.bib) holds the same entries. The two CESNET dataset papers of section 6.3 were added on 2026-11-13 after checking title, authors, venue, year and DOI on their PubMed Central pages. Of the 32 entries checked on 2026-11-01, 30 have a fetched primary or record page and 2 (`xapp290`, `goren2013`) only a record (title, authors, venue). Statements about other works rest on the fetched abstract, README or text.
 
 **LUT-based neural networks.** LogicNets (neuron = truth table, under 15 ns on two tasks), PolyLUT (polynomial neurons), PolyLUT-Add (sums of sub-neurons, 2.0 to 13.9x fewer LUTs reported), NeuraLUT (a sub-network per LUT), DWN (weightless networks, extended finite difference), KANELE (spline edge per table, FPGA 2026), TreeLUT (gradient-boosted trees), HGQ-LUT (LUT-aware training layers, over 100x faster training), AmigoLUT (ensembles of small LUT networks), LUTNet (native LUTs for binarised networks). In all of these the tables are baked into the netlist, so a new model means a new build. Four families were tested here with the template flow (KANELE, PolyLUT-style, NeuraLUT-style, DWN); TreeLUT and AmigoLUT were not evaluated; HGQ-LUT concerns training speed, the step before the one studied here.
 
@@ -701,29 +759,29 @@ All entries were looked up by fetching the page named in [`related/refs_checked.
 
 **Not found or not supported.** No Level-1 trigger source describing how network firmware is updated; no continual or online learning on FPGAs with LUT-network table updates other than the on-device KAN work; the content of XAPP290; Dyer, Plessl, Platzner (FPL 2002) and a CFGLUT5 FIR-filter snippet were not fetched and not cited; NeuraLUT-Assemble, HGQ (2405.00645), LUTMUL (2411.11852) and the survey 2506.07367 were seen in search results only; dl.acm.org returned HTTP 403 for AmigoLUT (Crossref and the GitHub README were used); dblp was blocked by a bot check. KANELE names hot-swapping edge tables as future work. The prior art closest in mechanism is dynamic circuit specialisation with tunable LUTs (Ghent group; reconfiguration time named as its main limitation) and Vivado's ECO flow; no work was found that applies it to LUT neural networks. These last statements come from the earlier literature survey and the proposal's gap check (searches of arXiv and the web), which are not stored as files in this repository.
 
-## 8. Limitations and deferred work
+## 8. Limitations and future work
 
-**Deferred (not done):**
+**Future work:**
 
 | Item | State |
 |---|---|
-| End-to-end demo | A drifting-data pipeline feeding the card (feature engine, fine-tuning, `bitpatch.py` update, card inference) was not built. The pieces exist separately (sections 4 and 6). |
-| Run-to-run variation | Build times, kernel times and WNS are single runs or two runs; the spread of identical builds was measured only for the OpenML template pair (0.6 min) and not for placement; load time variation of the xclbin is unmeasured (three kernel medians 0.273 to 0.331 ms unexplained). |
-| RQ2 (template-aware training) | Not studied. The literature survey noted that "constrain training to fit a smaller template" largely means narrow tables, which several published families already use; a distinct angle (cost of capping width at a fixed LUT budget, a regulariser choosing wide or narrow tables, training compatible with a frozen template over many rounds) is open. |
-| Motivation | Which application needs fast model updates is open. RQ3 on the one dataset tried gives a small gain, none at sub-hourly intervals. |
+| RQ2 (template-aware training) | Not studied. The literature survey noted that "constrain training to fit a smaller template" largely means narrow tables, which several published families already use; a distinct angle (cost of capping width at a fixed LUT budget, a regulariser choosing wide or narrow tables, training compatible with a frozen template over many rounds) remains for future work. |
+| Update-time requirement | No application was identified that needs an update within seconds. RQ3 gives a small gain on cryptocurrency data, none at sub-hourly intervals (sections 6.1, 6.2), and drift over months on ISP traffic (section 6.3); neither sets a required update time. |
 
-**Open technical points:** the cause of the FFFF rule (section 4.6); whether the difference-bitstream padding is needed and whether shorter padding loads; the `swap_diff_viv` and `L_random_A` card runs; D4 for `L` with the cross-neuron RAM64M8, and any RAM64M8 or CFGLUT5 kernel on the card (only the inferred-LUTRAM `poly_w10` kernel ran); loading a Vivado-written difference stream; bitman execution; the byteman whole-image mismatch cause and acceptance of its streams; the cause of the higher KANELE CERNBox ratio (1.33) and of FF growth at k = 12; sparse (non-dense) templates; maps for other devices (a map takes about 30 Vivado runs per template); HGQ-LUT and TreeLUT; larger kernels (the largest here is L, 45,632 table LUT6, against multi-hour published flows).
+**Further open technical points:** the cause of the FFFF rule (section 4.6); whether the difference-bitstream padding is needed and whether shorter padding loads; the `swap_diff_viv` and `L_random_A` card runs; D4 for `L` with the cross-neuron RAM64M8, and any RAM64M8 or CFGLUT5 kernel on the card (only the inferred-LUTRAM `poly_w10` kernel ran); loading a Vivado-written difference stream; bitman execution; the byteman whole-image mismatch cause and acceptance of its streams; the cause of the higher KANELE CERNBox ratio (1.33) and of FF growth at k = 12; sparse (non-dense) templates; maps for other devices (a map takes about 30 Vivado runs per template); HGQ-LUT and TreeLUT; larger kernels (the largest here is L, 45,632 table LUT6, against multi-hour published flows); the cause of the April 2022 change in the CESNET-TLS-Year22 Microsoft classes (section 6.3).
 
 **Limitations of the evidence:**
 
 - Cost builds use a single placement per design in an out-of-context flow, not `v++` links, and one seed; WNS differences below about 0.1 to 0.3 ns are not significant; no confidence intervals.
+- Build times, kernel times and WNS are single runs or two runs; the spread of identical builds was measured only for the OpenML template pair (0.6 min) and not for placement; the load-time spread of the xclbin was not measured, and the three Checkpoint 1 kernel medians (0.273 to 0.331 ms) are unexplained.
 - The trained netlists of the PolyLUT/NeuraLUT/DWN families use `case` ROMs; another coding style was not compared. KANELE uses the original xpm distributed ROMs.
 - The R2 simplified models are partly below published accuracy (section 5.4); the cost ratios depend on table width and content statistics, not on reaching published accuracy, which the faithful ports (R3) address for PolyLUT, NeuraLUT and DWN.
 - The faithful quantisers were not compared numerically against brevitas; DWN was trained on the R2 split (no official loader), so its match with the published numbers is not a same-data comparison.
 - KANELE OpenML accuracy is not a clean held-out number; KANELE CERNBox has no accuracy (the CERNBox JSC variant used by KANELE was not obtained; only random vectors were simulated).
-- The card checks use 65,536 random vectors per run, one run per configuration; card runs go through a course gate and its host program.
+- The card checks use 65,536 random vectors per run, one run per configuration; card runs go through the cluster's card submission gate and its host program.
 - Maps and the FFFF-related layout rule are learned from a limited number of streams; the layout model was tested on 23 + 9 (t3) and 26 + 8 (cbt1) streams.
 - All numbers refer to one board model (U50) and Vivado 2025.1.
+- The traffic study (section 6.3) uses one seed per training, 100 of the official 1,000 epochs, one sampled day per month and a closed world of the first day's top services; its intervals cover flow sampling only. No traffic model was written into a bitstream or run on the card.
 - The template must be built dense; a template built from the trained contents loses timing.
 - The literature survey's claim of a gap (no prior work making LUT networks updatable without recompilation) rests on searches that were not stored as files.
 
@@ -786,13 +844,16 @@ Both are affine over GF(2), so the writer updates the configuration CRC by propa
 | OOC | out-of-context synthesis |
 | WNS / WHS | worst negative slack / worst hold slack |
 | MCC | multi-class Matthews correlation coefficient |
+| balanced accuracy | mean of the per-class recalls; equal to accuracy when all classes are equally frequent (section 6.3) |
+| `early10`, `Lcompat` | traffic feature variants of section 6.3: first 10 packets, 20 features, 10 services; first 8 packets, 16 features, 5 services (the input and output interface of L) |
+| `poly_s`, `poly_L` | LUT models of section 6.3: the PolyLUT JSC-M Lite recipe (14,592 table LUT6) and `polylut_L` (the architecture of L, 45,632 table LUT6) |
 | t3, cbt1, L | the OpenML, CERNBox and large routed U50 templates |
 | A, Brand, Bpert, Brand2, H20, HA to HC, V1 to V4, T | content sets (trained model; template random contents; perturbed; second random; held-out generated sets; trained L) |
 | R0 to R3 | project phases that produced the evidence (feasibility, hardware and pilot, Vivado-free updates and families, faithful ports and baselines). They survive only in cluster directory names (`~/lutnn_r0` to `~/lutnn_r3`) and in a few log contents. |
 
 ## Appendix C: background carried over from the proposal and literature survey
 
-The following facts come from the original proposal ([`reports/FPGA Course Project.pdf`](reports/FPGA%20Course%20Project.pdf)) and the literature survey made before the experiments. They are background, not results of this repository, and the sources are not stored here (the arXiv identifiers and venues are in [`related/refs.bib`](related/refs.bib) where they were verified).
+The following facts come from the original project proposal (in [`reports/`](reports/)) and the literature survey made before the experiments. They are background, not results of this repository, and the sources are not stored here (the arXiv identifiers and venues are in [`related/refs.bib`](related/refs.bib) where they were verified).
 
 **Proposal.** Title: Fast-Updatable LUT Neural Networks for Low-Latency Inference on Drifting Data. Approach: (1) a fixed template with content-independent LUT decomposition; (2) a fast update flow (fine-tune on a GPU, regenerate truth tables, write them into the routed design, regenerate the bitstream); (3) template-aware training (RQ2); (4) an HLS streaming feature engine for limit-order-book features feeding the LUT network. Listed baselines: full Vivado re-implementation, LUTRAM tables, an hls4ml MLP, a frozen model, DeepLOB in software. Listed risks: large template overhead, LUT rewriting may not work smoothly on the device, frequent retraining may not help, data limitations. This repository covers (1), (2) with three update mechanisms, the LUTRAM/CFGLUT5 baselines and RQ0, RQ1, RQ3; (3), (4) and the hls4ml/DeepLOB baselines were not done.
 

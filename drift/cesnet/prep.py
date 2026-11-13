@@ -1,7 +1,7 @@
-"""Feature matrices for the CESNET-QUIC22 feasibility check.
+"""Feature matrices for the CESNET check (CESNET-QUIC22 and CESNET-TLS-Year22).
 usage: python3.12 prep.py [--dataset quic22|tlsy22] [--raw ~/cesnet_work/raw] [--work ~/cesnet_work] [--results DIR] [--rows N]     prep.py --selftest
 Reads <prefix>_<day>.csv.gz (fetch.py output) for the dataset's days (DATASETS) and writes <work>/<variant>_<day>.npz (X float32, y int, split 0/1/2 = train/val/test,
-classes, n_padded), <work>/classes.json and <results>/class_shares.csv. --rows N keeps a random N rows per day (smoke test).
+classes, n_padded), <work>/classes.json and <results>/class_shares.csv (default results: results_quic22/ or results_tls/ next to this script). --rows N keeps a random N rows per day (smoke test).
 Classes: top-K services (APP) of the first day, fixed for all later days; flows of other services and the background label are dropped (closed world).
   early10  first 10 packets, signed payload size (size x direction) and log1p(inter-packet time) per packet = 20 features, K = 10
   Lcompat  first 8 packets, the same two values = 16 features, K = 5 (the input/output interface of the L template: 16 x 3 bits in, 5 out)
@@ -39,8 +39,9 @@ def selftest():
 def main():
     global PREFIX, DAYS
     ap = argparse.ArgumentParser(); ap.add_argument("--dataset", default="quic22", choices=list(DATASETS)); ap.add_argument("--raw", default="~/cesnet_work/raw"); ap.add_argument("--work", default="~/cesnet_work")
-    ap.add_argument("--results", default=os.path.dirname(os.path.abspath(__file__)) + "/results"); ap.add_argument("--rows", type=int, default=0)
-    a = ap.parse_args(); PREFIX, DAYS = DATASETS[a.dataset]; raw, W, R = (os.path.expanduser(p) for p in (a.raw, a.work, a.results)); os.makedirs(W, exist_ok=True); os.makedirs(R, exist_ok=True)
+    ap.add_argument("--results", default=None); ap.add_argument("--rows", type=int, default=0)
+    a = ap.parse_args(); PREFIX, DAYS = DATASETS[a.dataset]; R0 = a.results or os.path.dirname(os.path.abspath(__file__)) + ("/results_quic22" if a.dataset == "quic22" else "/results_tls")
+    raw, W, R = (os.path.expanduser(p) for p in (a.raw, a.work, R0)); os.makedirs(W, exist_ok=True); os.makedirs(R, exist_ok=True)
     first = load_day(raw, DAYS[0], a.rows)
     ranked = first.APP[first.APP != BACKGROUND].value_counts().index.tolist()
     meta, shares = {}, []

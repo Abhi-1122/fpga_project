@@ -1,13 +1,13 @@
 #!/bin/bash
-# usage: drift/cesnet_quic22/run_all.sh            full check (GPU): prep if needed, 2 variants x 2 models x one training per day, evaluate
-#        DATASET=tlsy22 drift/cesnet_quic22/run_all.sh   the same on CESNET-TLS-Year22 (12 days; work dir ~/cesnet_work/tls, results_tls/, logs_tls/)
-#        SMOKE=1 drift/cesnet_quic22/run_all.sh    tiny run (5000 rows per day, 2 epochs, SMOKE_EPOCHS to change) in $W/smoke; results go to $W/smoke/results; DEVICE=cpu for CPU
+# usage: drift/cesnet/run_all.sh            full check on CESNET-QUIC22 (GPU): prep if needed, 2 variants x 2 models x one training per day, evaluate (results_quic22/, logs_quic22/)
+#        DATASET=tlsy22 drift/cesnet/run_all.sh   the same on CESNET-TLS-Year22 (12 days; work dir ~/cesnet_work/tls, results_tls/, logs_tls/)
+#        SMOKE=1 drift/cesnet/run_all.sh    tiny run (5000 rows per day, 2 epochs, SMOKE_EPOCHS to change) in $W/smoke; results go to $W/smoke/results; DEVICE=cpu for CPU
 # Needs $RAW/<prefix>_<day>.csv.gz for the dataset's days (default ~/cesnet_work/raw, from fetch.py). Resumable: a finished model (its .json) is skipped.
-# Env: W work dir (~/cesnet_work), RAW, EPOCHS (100), DEVICE (cuda). Logs: drift/cesnet_quic22/logs (smoke: $W/smoke/logs).
+# Env: W work dir (~/cesnet_work), RAW, EPOCHS (100), DEVICE (cuda). Logs: drift/cesnet/logs_quic22 or logs_tls (smoke: $W/smoke/logs).
 set -e
-H=$(cd "$(dirname "$0")" && pwd); DATASET=${DATASET:-quic22}; SUF=; [ "$DATASET" = quic22 ] || SUF=_tls
+H=$(cd "$(dirname "$0")" && pwd); DATASET=${DATASET:-quic22}; SUF=_quic22; [ "$DATASET" = quic22 ] || SUF=_tls
 DAYS=$(cd "$H" && python3.12 -c "import prep; print(' '.join(prep.DATASETS['$DATASET'][1]))")
-W=${W:-$HOME/cesnet_work}; [ -z "$SUF" ] || W=${W}/tls; RAW=${RAW:-$HOME/cesnet_work/raw}; EPOCHS=${EPOCHS:-100}; DEVICE=${DEVICE:-cuda}; NICE=; ROWS=
+W=${W:-$HOME/cesnet_work}; [ "$DATASET" = quic22 ] || W=${W}/tls; RAW=${RAW:-$HOME/cesnet_work/raw}; EPOCHS=${EPOCHS:-100}; DEVICE=${DEVICE:-cuda}; NICE=; ROWS=
 if [ -n "$SMOKE" ]; then
   W=$W/smoke; EPOCHS=${SMOKE_EPOCHS:-2}; ROWS="--rows 5000"
   RES=$W/results; LOGS=$W/logs

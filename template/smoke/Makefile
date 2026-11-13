@@ -1,4 +1,4 @@
-# Smoke test for the RCE toolchain. Same flow as the course GEMM kit.
+# Smoke test for the RCE toolchain: HLS kernel, v++ link and XRT host.
 SHELL := /bin/bash
 ENV   := source $(CURDIR)/env.sh >/dev/null;
 HLS   := build/hls

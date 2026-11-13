@@ -320,13 +320,27 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \begin{itemize}\setlength\itemsep{1pt}\scriptsize
 \item Public crypto order-book streams (Binance) as a drift testbed
 \item FI-2010 for comparison with published LOB work · LOBSTER equity data
-\item Possibly a second drifting domain (network intrusion, qubit readout)
+\item A second drifting domain: network traffic classification (next slide)
 \end{itemize}
 
 \smallskip
 \begin{tcolorbox}[enhanced,colback=roseL,colframe=roseL,arc=2pt,left=5pt,right=5pt,boxsep=2pt,fontupper=\scriptsize,halign=flush left]
 \textbf{Honest caveats.} Public crypto data has gaps and coarse timestamps. For a venue reached over the internet, nanosecond inference doesn't matter much. The latency argument is strongest for co-located markets.
 \end{tcolorbox}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{A second drifting domain: network traffic}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\card{teal}{\faNetworkWired}{Setting}{Classify the web service of a flow from its first packets, on public ISP backbone data (CESNET QUIC and TLS datasets). Identifiers are dropped while the data are read.}
+\smallskip
+\card{navy}{\faMicrochip}{LUT network}{A PolyLUT-style network scores close to a float network on the same features; the larger model has the interface of the large template, so its tables fit the routed design.}
+\column{0.48\textwidth}
+\card{amber}{\faChartLine}{Drift}{Over a few weeks: no drift. Over a year: a frozen model decays, with a sudden change in some services and gradual decay elsewhere. The float network decays the same way, so the change is in the data.}
+\smallskip
+\card{rose}{\faRedo}{Retraining}{A model trained on recent data recovers the accuracy. Traffic needs new models over months; this alone does not require updates within seconds.}
 \end{columns}
 \end{frame}
 
@@ -350,7 +364,6 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \begin{itemize}\setlength\itemsep{3pt}\small
 \item A \textbf{deployment flow} that updates a LUT network without re-synthesis or re-routing
 \item A \textbf{clear picture} of what updatability costs, and which architectures suit it
-\item An \textbf{end-to-end demo} on drifting order-book data
 \end{itemize}
 \end{tcolorbox}
 \scriptsize\muted{Whichever way ``worth it?'' turns out, the answer is useful.}
@@ -366,7 +379,7 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \item Should we focus on the \textbf{naturally updatable} families (KANELÉ, HGQ-LUT, DWN) rather than all of them?
 \item Is a \textbf{design-flow study} enough, or is a live hardware update expected?
 \item How should we judge ``worth it'' on drifting data: \textbf{accuracy over time} or a trading-style metric?
-\item Is order-book prediction the right showcase, or is a domain with \textbf{stricter latency} (qubit readout, physics triggers) a better fit?
+\item Traffic drifts over months, order books little: which application needs updates \textbf{faster than a rebuild}?
 \item Which \textbf{device and tool constraints} should we plan around?
 \end{itemize}
 
@@ -378,7 +391,7 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
     teal/Updating circuits/{how dynamic circuit specialisation handled reconfiguration cost},
     amber/Inside the architectures/{how KANELÉ and HGQ-LUT build their tables, and what must stay fixed},
     navy/Tooling/{what Vivado, RapidWright and partial reconfiguration allow after routing},
-    rose/Drift/{evidence for drift in order-book data, and other drifting domains}}{
+    rose/Drift/{little drift in order-book data; clear drift over months in network traffic}}{
     \fill[\c] (0.15,-\i*1.3+1.0) circle (4pt);
     \node[anchor=west,text width=5.6cm,align=flush left,font=\small] at (0.4,-\i*1.3+0.75) {\textbf{\color{\c}\h}\\\t};}
 \end{tikzpicture}

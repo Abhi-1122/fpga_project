@@ -1,4 +1,4 @@
-"""Train one model of the CESNET-QUIC22 feasibility check on one Tuesday and score it on every Tuesday.
+"""Train one model of the CESNET check (CESNET-QUIC22 or CESNET-TLS-Year22) on one day and score it on every prepared day of the same dataset.
 usage: python3.12 train.py VARIANT DAY MODEL [--epochs 100] [--seed 1697] [--device cuda] [--work ~/cesnet_work]
   VARIANT early10 | Lcompat    DAY 20221101 ...    MODEL poly_s | poly_L | mlp
 Recipe of families/faithful/train.py (AdamW lr 1e-3 betas (0.5, 0.999), cosine warm restarts stepped per batch, batch 1024, checkpoint = best

@@ -1,13 +1,13 @@
 # Reproducing the results
 
-Results fall into three groups: (1) checks that run on any machine with Python 3.12 from files in this repository, (2) checks that need cluster-only bitstreams, (3) Vivado, `v++` and card runs that need the RCE cluster and the course submission gate. Paths are relative to the repository root.
+Results fall into three groups: (1) checks that run on any machine with Python 3.12 from files in this repository, (2) checks that need cluster-only bitstreams, (3) Vivado, `v++` and card runs that need the RCE cluster and the cluster's card submission gate. Paths are relative to the repository root.
 
 ## 1. Environment
 
 | Item | Value |
 |---|---|
 | Local | Linux, `/usr/bin/python3.12` (standard library for the bitstream tools; numpy, pandas for drift/model code; torch for training; matplotlib optional for plots). RTX 3070 Ti for training. No script installs a package. |
-| Cluster | `ssh fpga` (rce.iiit.ac.in, campus network or VPN only), Slurm `-A cs2401 -p debug -x node04,node05` (GPU nodes fail for Vivado jobs), never run tools on the login node. Vivado/Vitis 2025.1 at `/home/Xilinx/2025.1/`, `LM_LICENSE_FILE=2100@rce.iiit.ac.in`. Cluster Python is 3.6 (the bitstream tools run under 3.6 and 3.12). Quota 20 GB. |
+| Cluster | `ssh fpga` (rce.iiit.ac.in, campus network or VPN only), Slurm `-A <account> -p debug -x node04,node05` (the account is written in the `#SBATCH -A` lines of the scripts) (GPU nodes fail for Vivado jobs), never run tools on the login node. Vivado/Vitis 2025.1 at `/home/Xilinx/2025.1/`, `LM_LICENSE_FILE=2100@rce.iiit.ac.in`. Cluster Python is 3.6 (the bitstream tools run under 3.6 and 3.12). Quota 20 GB. |
 | Environment script | `~/lutnn_r0/smoke/env.sh` on the cluster (sources Vivado/Vitis settings); it is not part of this repository. Scripts under `template/smoke/` are the original smoke test. |
 | Device | Part `xcu50-fsvh2104-2-e`, platform `xilinx_u50_gen3x16_xdma_5_202210_1`; R0 feasibility runs used `xcvu9p-flgb2104-2-i`. |
 
@@ -21,8 +21,9 @@ Scripts contain paths such as `~/lutnn_r2/bitmap`. These are real directories on
 | `~/lutnn_r1/hw`, `~/lutnn_r1/drift` | `hw/`, `drift/pilot_trades/` | OpenML/CERNBox links (`_x_<tag>`), xclbins, gate files |
 | `~/lutnn_r2/bitmap`, `~/lutnn_r2/rq1` | `bitpatch/`, `families/simplified/` | map learning, template bitstreams, family cost builds |
 | `~/lutnn_r3/bitmap`, `~/lutnn_r3/fam`, `~/lutnn_r3/rtw` | `bitpatch/`, `families/faithful/`, `baselines/lutram_cfglut5/` | difference bitstream, L, faithful models, runtime-writable builds |
+| `~/cesnet_q22` | `drift/cesnet/` (`fetch.py`, `fetch.sh`) | sampled CESNET days, both datasets |
 
-Local work directories outside the repository: `~/rq1_work` (IR files and model directories of the simplified families), `~/fam_work` (faithful models and checkpoints), `~/rtw_work` (runtime-writable model directories), `~/data/lob` (Binance trades, pilot), `~/data/binance_1s` (1 s klines, about 10 GB), `~/jsc_data` (KANELE copy of OpenML JSC), `~/jsc_cernbox` (official JSC file).
+Local work directories outside the repository: `~/rq1_work` (IR files and model directories of the simplified families), `~/fam_work` (faithful models and checkpoints), `~/rtw_work` (runtime-writable model directories), `~/data/lob` (Binance trades, pilot), `~/data/binance_1s` (1 s klines, about 10 GB), `~/jsc_data` (KANELE copy of OpenML JSC), `~/jsc_cernbox` (official JSC file), `~/cesnet_work` (CESNET raw samples, feature files and models; section 7).
 
 ## 3. Checks that run from the repository alone
 
@@ -35,6 +36,7 @@ cd families/faithful  && python3.12 -P selftest.py                 # fast == lit
 cd drift/klines && python3.12 feat.py --selftest && python3.12 walk.py --selftest      # about 30 s on CPU
 cd drift/klines && python3.12 analyze.py --recompute BTCUSDT 10 ft_1h mcc              # one CI from the stored CSV/NPZ
 cd drift/pilot_trades && python3.12 bars.py --selftest
+cd drift/cesnet && python3.12 prep.py --selftest && python3.12 fetch.py --selftest      # feature and row-conversion checks
 cd families/simplified && python3.12 tables.py results_pr          # per-model table from summary.csv
 cd baselines/lutram_cfglut5 && python3.12 capacity.py L            # capacity table from stored reports
 ```
@@ -92,7 +94,7 @@ All steps go through Slurm; see the header of each script for usage.
 
 ## 6. Card runs
 
-The card is reachable only through the course gate. Run `fpga-submit --check <xclbin> host ...` first, then one submission per folder (the folder scripts `submit.sh`, `expect.txt` are in [`bitpatch/results/card_expect/`](bitpatch/results/card_expect/) and [`baselines/lutram_cfglut5/card_lutram_poly_w10/`](baselines/lutram_cfglut5/card_lutram_poly_w10/)). Rules learned: the gate places the xclbin as `design.xclbin`; reference files are passed by bare name (the host prefixes `inputs/`); the host exits 1 whenever any reference mismatches, which one of the two always does; the host in `hw/host.cpp` loads the xclbin (timed), runs 1 warm-up and 10 timed runs and compares with each expected file. Host build: the g++ line in `~/fpga-client/fpga-client/README.md` on a compute node (`bitpatch/buildhost.sh`, `build_swap.sh`). Results of the runs reported here are in the `results/card*` directories listed in [REPORT.md section 3.4](REPORT.md).
+The card is reachable only through the cluster's card submission gate. Run `fpga-submit --check <xclbin> host ...` first, then one submission per folder (the folder scripts `submit.sh`, `expect.txt` are in [`bitpatch/results/card_expect/`](bitpatch/results/card_expect/) and [`baselines/lutram_cfglut5/card_lutram_poly_w10/`](baselines/lutram_cfglut5/card_lutram_poly_w10/)). Rules learned: the gate places the xclbin as `design.xclbin`; reference files are passed by bare name (the host prefixes `inputs/`); the host exits 1 whenever any reference mismatches, which one of the two always does; the host in `hw/host.cpp` loads the xclbin (timed), runs 1 warm-up and 10 timed runs and compares with each expected file. Host build: the g++ line in `~/fpga-client/fpga-client/README.md` on a compute node (`bitpatch/buildhost.sh`, `build_swap.sh`). Results of the runs reported here are in the `results/card*` directories listed in [REPORT.md section 3.4](REPORT.md).
 
 ## 7. Data and drift
 
@@ -107,7 +109,22 @@ cd ../pilot_trades                                                 # pilot, need
 python3.12 bars.py --selftest ; python3.12 bars.py SOLUSDT ; python3.12 walk.py SOLUSDT 0,1,2 ; python3.12 analyze.py ; python3.12 sens.py
 ```
 
-The pilot takes about 30 to 40 min for 3 seeds per asset, three assets in parallel on one GPU. `drift/klines/cproj_s17.diff` is a historical patch against a project log that no longer exists; it is kept because the evidence ledger of the klines work cites it.
+The pilot takes about 30 to 40 min for 3 seeds per asset, three assets in parallel on one GPU.
+
+**Network traffic (CESNET, REPORT section 6.3).** Code in `drift/cesnet/`; evidence in `results_quic22/`, `logs_quic22/` (CESNET-QUIC22) and `results_tls/`, `logs_tls/` (CESNET-TLS-Year22).
+
+```
+# on the cluster (Slurm only; copy fetch.py and fetch.sh to ~/cesnet_q22 first)
+cd ~/cesnet_q22 && sbatch fetch.sh --dataset quic22 20221101 20221108 20221115 20221122
+cd ~/cesnet_q22 && sbatch fetch.sh --dataset tlsy22 20220111 20220208 20220308     # and so on: one job per few days, 12 days in all
+# copy ~/cesnet_q22/{q22,tls}_<day>.{csv.gz,stats.json,meta.json} to ~/cesnet_work/raw on the GPU machine, then
+drift/cesnet/run_all.sh                       # CESNET-QUIC22: prep, 16 trainings, evaluate
+DATASET=tlsy22 drift/cesnet/run_all.sh        # CESNET-TLS-Year22: prep, 48 trainings, evaluate (work dir ~/cesnet_work/tls)
+SMOKE=1 DEVICE=cpu drift/cesnet/run_all.sh    # tiny run (5,000 rows per day, 2 epochs) into ~/cesnet_work/smoke
+cd drift/cesnet && python3.12 evaluate.py --dataset tlsy22 --work ~/cesnet_work/tls --results /tmp/ev   # recompute the CSVs from stored predictions
+```
+
+`fetch.py` reads the Zenodo archives by HTTP range requests and needs no disk space for the archives; Zenodo may refuse connections from some networks; the fetch for the reported results ran on a cluster node. A day whose three output files agree is skipped, so an interrupted job can be resubmitted. Approximate times: the CESNET-TLS-Year22 fetch about 1.5 h on four jobs; `run_all.sh` about 36 min for CESNET-TLS-Year22 and about 11 min for CESNET-QUIC22 on the RTX 3070 Ti. `run_all.sh` skips models whose `.json` exists, and rerunning `evaluate.py` on the stored predictions reproduces the committed CSVs byte for byte. Not in the repository: the raw samples (`~/cesnet_work/raw`), the feature files (`<variant>_<day>.npz`) and the trained models and predictions (`~/cesnet_work/models`, `~/cesnet_work/tls/models`). `drift/klines/cproj_s17.diff` is a historical patch against a project log that no longer exists; it is kept because the evidence ledger of the klines work cites it.
 
 ## 8. Historical logs
 
