@@ -387,7 +387,7 @@ Slices are packed across neurons within a layer, 7 per RAM64M8 (fill 92% for `po
 | dwn_md1 | 500 | 500 (18.6%) | 485 / 478 | 592 | 0.125 / 0.289 / 1.350 | 4 / 6 / 4 |
 | L | 236 | 236 (8.8%) | 240 / 241 | 48,484 | 0.145 / 0.445 / +0.188 | 5 / 9 / 5 |
 
-Every block RAM build meets 300 MHz, including `L`, which no LUT-based writable form met. At 300 MHz `bram` therefore has the template's latency in cycles and in nanoseconds. Post-route functional simulation (D4, 15,000 vectors) gave 0 mismatches for A and for B and mismatches on every vector for both negative controls in all eight small builds ([`results/*_bram*/funcsim.log`](baselines/lutram_cfglut5/results/)); L_FUNCSIM_PLACEHOLDER
+Every block RAM build meets 300 MHz, including `L`, which no LUT-based writable form met. At 300 MHz `bram` therefore has the template's latency in cycles and in nanoseconds. Post-route functional simulation (D4, 15,000 vectors) gave 0 mismatches for A and for B and mismatches on every vector for both negative controls in all eight small builds, and the same for both `L` builds over 10,000 vectors (966,656 load cycles per table set; 33 and 72 min of simulation) ([`results/*_bram*/funcsim.log`](baselines/lutram_cfglut5/results/)).
 
 **Table 4.9c: inference latency at the highest clock reached** (1.0 ns target, the four models of the 1.0 ns template study in section 5.2; achieved period = the larger of target minus WNS and target minus pulse-width slack; [`results_clk1/`](baselines/lutram_cfglut5/results_clk1/))
 

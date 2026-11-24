@@ -350,7 +350,7 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \column{0.48\textwidth}
 \card{teal}{\faDatabase}{Setting}{The same networks with each neuron's table in its own block RAM, written through the RAM's second port while the network runs. One variant reads in a single cycle like the LUT network; a second adds the RAM's output register.}
 \smallskip
-\card{navy}{\faCheck}{What works}{Exact in simulation, almost no LUTs, and the kernel clock is met even for the large model, which no LUT-based writable form managed. Rewrites take microseconds to milliseconds, as with LUTRAM.}
+\card{navy}{\faCheck}{What works}{Exact in simulation for every model, almost no LUTs, and the kernel clock is met even for the large model, which no LUT-based writable form managed. Rewrites take microseconds to milliseconds, as with LUTRAM.}
 \column{0.48\textwidth}
 \card{amber}{\faTachometer*}{Latency}{At the kernel clock the latency is the same. Pushed to its highest clock, a block RAM network is slower than the LUT network: the RAM read is clocked and the RAM has its own speed ceiling.}
 \smallskip
