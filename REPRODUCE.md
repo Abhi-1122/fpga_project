@@ -87,7 +87,7 @@ All steps go through Slurm; the header of each script gives its usage.
 | Family cost builds | `families/simplified/build.tcl`, `patch.tcl`, `xsim.sh`, `build_and_sim.sh`, `deploy.sh <job> <model>...`; `families/faithful/` equivalents | `train_fams.py` (simplified), `train.py`, `dwn.py`, `run_dwn.sh` (faithful) train on the local GPU; `jsc.py`/`get_data.sh`, `data.py` fetch data |
 | Clean link pair | `families/simplified/c5/link_pair_openml.sh` (copies of `link.sh`, `pack.sh`, `pack.tcl`, `lock.tcl`, `link.cfg`) | one job, four sequential links; `parse_links.py` parses the logs |
 | L build pair | `bitpatch/link_pair_L.sh`, `bitpatch/parse_link_pair.py results/pair` | trained against template link |
-| Runtime-writable builds | `baselines/lutram_cfglut5/deploy.sh <model> <lutram8|lutram|cfglut>`, `build_and_sim.sh`, `gen_*.py`, `collect.py`, `tables.py`; card kernel in `hw/` of that directory | `rtwlib.py` needs the IR files in `~/rq1_work/ir` |
+| Runtime-writable builds | `baselines/lutram_cfglut5/deploy.sh <model> <lutram8|lutram|cfglut|bram|bram2>`, `build_and_sim.sh` (`CLK=1.0 RESBASE=results_clk1` for the 1.0 ns block RAM builds), `gen_*.py`, `collect.py [results dir]`, `tables.py`, `bram_compare.py`; card kernel in `hw/` of that directory | `rtwlib.py` needs the IR files in `~/rq1_work/ir` |
 
 ## 6. Card runs
 

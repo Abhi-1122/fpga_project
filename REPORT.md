@@ -375,6 +375,31 @@ Slices are packed across neurons within a layer, 7 per RAM64M8 (fill 92% for `po
 
 **Card (D6):** `poly_w10` with the inferred-LUTRAM top, the table written through a second `mm2s` stream (kernel `rtw_axis`; wrapper simulation with random gaps 0 mismatches for A and B and 2,000 control mismatches; link 82:51 min on node01, WNS +0.054 ns; [`results/d6/`](baselines/lutram_cfglut5/results/d6/)). The gate run of 1 Nov 20:44 passed: mismatches A/B 0/0 over 65,536 vectors, controls 65,536/65,536, load 3,798.1 ms; write A 3.771 ms (first-run overhead, 0.534 ms sync); **write B 0.341 ms stream and 0.439 ms host sync** (77,824 entries: 4.4 ns per entry against 3.33 ns if one beat per cycle, i.e. about 80 us of overhead); inference runs 0.405 and 0.349 ms. The host was rebuilt with a 10 s timeout on every wait before submission. The kernel is the inferred-LUTRAM variant, not the RAM64M8 one (not rebuilt after the packing change); nothing was verified on hardware for RAM64M8 or CFGLUT5.
 
+**Block RAM tables.** The same netlists with every neuron table in its own block RAM, written through the RAM's second port while the network runs (generator `gen_lutram.py` with `BRAM=1` or `BRAM=2`, same write interface as the inferred LUTRAM, same out-of-context flow). Two variants: `bram` reads in one clock cycle, so the block RAM's read register replaces the neuron's output register and the network has the same number of cycles as the template; `bram2` adds the block RAM's output register, one more cycle per layer, for a higher clock rate. For `bram`, Vivado rejected `ram_style = "block"` (warning Synth 8-6849) and fell back to LUTRAM, so that variant instantiates the `xpm_memory_sdpram` macro (block primitive, read latency 1); `bram2` is inferred. Every build placed one BRAM18 per neuron table and no table in LUTs.
+
+**Table 4.9b: block RAM tables at 300 MHz** (3.333 ns target; single placement per design; [`results/bram_compare.csv`](baselines/lutram_cfglut5/results/bram_compare.csv), built by [`bram_compare.py`](baselines/lutram_cfglut5/bram_compare.py))
+
+| Model | Neuron tables | BRAM18 (share of 2,688) | LUT `bram` / `bram2` | Template LUT | WNS `bram` / `bram2` / template (ns) | Cycles `bram` / `bram2` / template |
+|---|---|---|---|---|---|---|
+| poly_w6 | 40 | 40 (1.5%) | 42 / 42 | 90 | 1.044 / 1.468 / 2.512 | 4 / 7 / 4 |
+| poly_w10 | 76 | 76 (2.8%) | 79 / 82 | 2,754 | 0.501 / 0.461 / 1.449 | 4 / 7 / 4 |
+| poly_w12 | 83 | 83 (3.1%) | 87 / 87 | 11,968 | 0.519 / 0.564 / 0.291 | 4 / 7 / 4 |
+| dwn_md1 | 500 | 500 (18.6%) | 485 / 478 | 592 | 0.125 / 0.289 / 1.350 | 4 / 6 / 4 |
+| L | 236 | 236 (8.8%) | 240 / 241 | 48,484 | 0.145 / 0.445 / +0.188 | 5 / 9 / 5 |
+
+Every block RAM build meets 300 MHz, including `L`, which no LUT-based writable form met. At 300 MHz `bram` therefore has the template's latency in cycles and in nanoseconds. Post-route functional simulation (D4, 15,000 vectors) gave 0 mismatches for A and for B and mismatches on every vector for both negative controls in all eight small builds, and the same for both `L` builds over 10,000 vectors (966,656 load cycles per table set; 33 and 72 min of simulation) ([`results/*_bram*/funcsim.log`](baselines/lutram_cfglut5/results/)).
+
+**Table 4.9c: inference latency at the highest clock reached** (1.0 ns target, the four models of the 1.0 ns template study in section 5.2; achieved period = the larger of target minus WNS and target minus pulse-width slack; [`results_clk1/`](baselines/lutram_cfglut5/results_clk1/))
+
+| Model | Template: period, latency | `bram`: period, latency (x template) | `bram2`: period, latency (x template) |
+|---|---|---|---|
+| poly_w6 | 0.775 ns, 3.10 ns | 1.736 ns, 6.94 ns (2.24x) | 1.569 ns, 10.98 ns (3.54x) |
+| neura_w10 | 1.207 ns, 4.83 ns | 2.073 ns, 8.29 ns (1.72x) | 1.569 ns, 10.98 ns (2.27x) |
+| poly_w12 | 1.551 ns, 6.20 ns | 2.111 ns, 8.44 ns (1.36x) | 1.594 ns, 11.16 ns (1.80x) |
+| dwn_md1 | 0.992 ns, 3.97 ns | 2.699 ns, 10.80 ns (2.72x) | 2.487 ns, 14.92 ns (3.76x) |
+
+A BRAM18 on this part has a minimum clock period of 1.569 ns (637 MHz, the pulse-width check in the timing reports); it sets the period of two of the four `bram2` builds (`poly_w6`, `neura_w10`), while the fastest template reached 0.775 ns. Pushed to its highest clock, a block RAM network takes 1.36 to 2.72 times the template's latency with the same cycles and 1.80 to 3.76 times with the output register. The block RAM count follows the number of neuron tables, not the table bits: `dwn_md1` uses 500 BRAM18 (18.6% of the device) for 32,000 table bits that the template holds in 592 LUTs, and the device holds at most 2,688 tables. A linear extrapolation of the `L` build by BRAM18 count gives 11.4 L-sized networks per device, 33.3 Mbit of tables (template 52.5 Mbit, RAM64M8 22.6 Mbit), with the LUTs left free. Writes take one entry per cycle per write port, the same cycle counts as the inferred LUTRAM in Table 4.10 (`poly_w10` 77,824 cycles, 259.4 us; `L` 966,656 cycles, 3,222 us at one port); no block RAM kernel ran on the card.
+
 Deviations: `kan_openml` dropped (KANELE is VHDL with one `xpm` ROM per table, not an IR model); `L` has random A/B contents (seeds 101, 102) in the writable study; single placement per design; capacity is an extrapolation; the write path adds flip-flops absent from the R2 netlists.
 
 ### 4.9 Service interruption (downtime) on the card
@@ -401,7 +426,7 @@ Device for all project measurements: Alveo U50, Vivado 2025.1, kernel at 300 MHz
 | Difference bitstream (`bitdiff.py`) | only the changed frames (0.24% to 4.3% of the file) | 1.89 s (t3), 2.17 s (cbt1), 4.23 s (L); Vivado-written equivalent 223.7 s, 285.6 s | as `bitpatch.py` | none | as above | **downtime 2,392.7 ms** (PASS, two runs) | xcu50, one template |
 | LUTRAM (RAM64M8 / inferred) | table written through the write port | 79.4 us (`poly_w10`), 1.39 ms (L) for RAM64M8; card rewrite 0.341 ms (inferred) | Vivado for a new design only | the writable design must itself meet timing (L fails at 300 MHz) | 1.21 to 1.33x template (RAM64M8); 1.9 to 2.5x (inferred) | the write itself, no xclbin load | needs SLICEM LUTs (46.3% of device LUTs) |
 | CFGLUT5 (maps to SRLC32E) | 32 bits shifted in serially per 5-input LUT | 13.7 us (`poly_w10`), 54.6 us (L) | as above | L: -0.009 ns | about 2.0x template | the shift itself | SLICEM; UltraScale and UltraScale+ |
-| BRAM-based tables | not evaluated | not evaluated | not evaluated | not evaluated | not evaluated | not evaluated | not evaluated |
+| Block RAM tables (one BRAM18 per neuron table) | table written through the RAM's second port | 259.4 us (`poly_w10`), 3,222 us (L) at one write port, from cycle counts | as LUTRAM | meets 300 MHz up to L (+0.145 ns); at the highest clock 1.36 to 2.72x the template's inference latency (Table 4.9c) | 40 to 500 BRAM18 and under 500 LUTs; one BRAM18 per table | the write itself, no xclbin load | block RAM; at most 2,688 tables on the xcu50 |
 
 The speed ratios among the measured rows: 49.7 min / 8.7 min = 5.7 for the Vivado patch, 2,978 s / 3.165 s = 941 for `bitpatch.py` (arithmetic on the cited rows). The area figure applies to the model widths measured (sections 5 and 4.8). Link times are single runs on a shared, loaded node.
 
@@ -858,12 +883,13 @@ Every hand-written source file outside the evidence directories (`results/`, `lo
 | `byteman/mk_byteman_cmds.py` | byteman `-change word` commands for t3 to A (data bits only, or with ECC words) (4.7) |
 | `byteman/cmp_lut_frames.py`, `byteman/cmp_images.py` | Position-exact check of the 180 LUT frames; frame-image multiset comparison with a reference stream (4.7) |
 | `byteman/timing.sh` | Median-of-5 wall times of byteman and `bitpatch.py` (4.7) |
-| `lutram_cfglut5/gen_ram64m8.py`, `gen_lutram.py`, `gen_cfglut.py`, `rtwlib.py` | RAM64M8, inferred-LUTRAM and CFGLUT5 versions of an IR model with load files and testbench; shared top-level rewriting (4.8) |
+| `lutram_cfglut5/gen_ram64m8.py`, `gen_lutram.py`, `gen_cfglut.py`, `rtwlib.py` | RAM64M8, inferred-LUTRAM (`BRAM=1`, `BRAM=2`: block RAM) and CFGLUT5 versions of an IR model with load files and testbench; shared top-level rewriting (4.8) |
 | `lutram_cfglut5/selftest.py` | Write and shift-chain replays rebuild the IR tables; primitive counts (4.8) |
 | `lutram_cfglut5/check_arch.py`, `mk_L_template_rtl.py` | Regenerates and checks L's wiring hash; template RTL of L for the reference build (4.8) |
 | `lutram_cfglut5/build.tcl`, `build_tmpl.tcl` (copy of `families/simplified/build.tcl`), `common.tcl` | Out-of-context build of the writable netlists and of the L template reference (4.8) |
 | `lutram_cfglut5/build_and_sim.sh`, `build_L_template_ref.sh`, `xsim.sh`, `deploy.sh` | Cluster job per model and implementation (behavioural sim, build, funcsim); L template reference build; functional check; model generation and copy (4.8) |
-| `lutram_cfglut5/collect.py`, `tables.py`, `capacity.py` | `results/summary.csv`, markdown tables, device capacity extrapolated from L (4.8) |
+| `lutram_cfglut5/collect.py`, `tables.py`, `capacity.py` | `results/summary.csv` (with achieved period and inference latency), markdown tables, device capacity extrapolated from L (4.8) |
+| `lutram_cfglut5/bram_compare.py` | Block RAM builds against the template at 3.333 ns and 1.0 ns: `results/bram_compare.csv` (Tables 4.9b, 4.9c) |
 | `lutram_cfglut5/gen_card.py`, `hw/rtw_axis.v.in`, `hw/tb_rtw.v`, `hw/wrap_sim.sh` | Card kernel inputs: LUTRAM top, AXI wrapper with a table-write stream (template filled by `gen_card.py`), behavioural testbench and its run (4.8) |
 | `lutram_cfglut5/hw/card_kernel_prep.sh`, `hw/pack.sh`, `hw/pack.tcl`, `hw/link.sh`, `hw/link.cfg` | Wrapper simulation, packaging, host build; `v++` link with two `mm2s` movers (4.8) |
 | `lutram_cfglut5/host_rtw.cpp` | Host that writes tables A and B through the stream (timed), runs and compares each (4.8) |

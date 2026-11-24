@@ -161,13 +161,13 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 ## 14. Design-space rule: template update versus runtime-writable tables
 
-**Conclusion.** From 4, 7 and 8: updating the INIT bits of a template costs 0 to 42% in LUTs on learned tables of up to 12 address bits, holds 300 MHz even for L, gives the largest table capacity per device (52.5 Mbit) and updates in seconds (bitstream path) plus a 2.4 to 4.0 s xclbin swap; runtime-writable LUTs update in microseconds to about a millisecond without reload, but cost 1.21 to 1.33x (RAM64M8) or about 2x (CFGLUT5) the template's LUTs, hold about 2.3 times less data per device and did not meet 300 MHz at the largest model built. The choice depends on the required update interval and on model size; the repository assumes no application requirement.
+**Conclusion.** From 4, 7 and 8: updating the INIT bits of a template costs 0 to 42% in LUTs on learned tables of up to 12 address bits, holds 300 MHz even for L, gives the largest table capacity per device (52.5 Mbit) and updates in seconds (bitstream path) plus a 2.4 to 4.0 s xclbin swap; runtime-writable LUTs update in microseconds to about a millisecond without reload, but cost 1.21 to 1.33x (RAM64M8) or about 2x (CFGLUT5) the template's LUTs, hold about 2.3 times less data per device and did not meet 300 MHz at the largest model built. Block RAM tables (one BRAM18 per neuron table) meet 300 MHz up to L with fewer than 500 LUTs and update like LUTRAM, but at the highest clock each design reaches they take 1.36 to 2.72 times the template's inference latency (1.80 to 3.76 times with the block RAM output register), and their count follows the number of tables (500 BRAM18, 18.6% of the device, for `dwn_md1`). The choice depends on the required update interval and on model size; the repository assumes no application requirement.
 
-**How it was reached.** The measured rows of conclusions 2, 3, 4, 7 and 8 were compared in one table of update time, area, timing closure, interruption and device support.
+**How it was reached.** The measured rows of conclusions 2, 3, 4, 7 and 8 and the block RAM builds were compared in one table of update time, area, timing closure, interruption and device support.
 
-**Evidence.** [REPORT.md sections 4.10 and 5.5](REPORT.md) and the evidence of conclusions 2, 3, 4, 7, 8.
+**Evidence.** [REPORT.md sections 4.8, 4.10 and 5.5](REPORT.md), [`baselines/lutram_cfglut5/results/bram_compare.csv`](baselines/lutram_cfglut5/results/bram_compare.csv) and the evidence of conclusions 2, 3, 4, 7, 8.
 
-**Confidence and caveats.** The rule inherits the caveats of its premises: single placements, one board, a runtime-writable kernel on hardware only for the inferred-LUTRAM variant, and no measured update-interval requirement (RQ3 finds drift over months, not hours, on network traffic, conclusion 15). BRAM tables and DFX were not evaluated.
+**Confidence and caveats.** The rule inherits the caveats of its premises: single placements, one board, a runtime-writable kernel on hardware only for the inferred-LUTRAM variant, and no measured update-interval requirement (RQ3 finds drift over months, not hours, on network traffic, conclusion 15). The block RAM builds are out-of-context with one placement each, the latency comparison covers four models, and no block RAM kernel ran on the card. DFX was not evaluated.
 
 ## 15. Network traffic: a frozen classifier decays over a year and retraining recovers it; three weeks show no update need
 

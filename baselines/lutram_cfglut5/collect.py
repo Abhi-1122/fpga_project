@@ -20,7 +20,7 @@ def util(p):
                 lut_dram=g(t, r"\|     LUT as Distributed RAM\s+\|\s+(\d+)"), lut_srl=g(t, r"\|     LUT as Shift Register\s+\|\s+(\d+)"),
                 ff=g(t, r"\| CLB Registers\s+\|\s+(\d+)"), f7=g(t, r"\| F7 Muxes\s+\|\s+(\d+)"), f8=g(t, r"\| F8 Muxes\s+\|\s+(\d+)"),
                 carry8=g(t, r"\| CARRY8\s+\|\s+(\d+)"), clbl=g(t, r"\|   CLBL\s+\|\s+(\d+)"), clbm=g(t, r"\|   CLBM\s+\|\s+(\d+)"),
-                bram=g(t, r"\| Block RAM Tile\s+\|\s+(\d+)"), dsp=g(t, r"\| DSPs\s+\|\s+(\d+)"),
+                bram=float(re.search(r"\| Block RAM Tile\s+\|\s+([\d.]+)", t).group(1)) if re.search(r"\| Block RAM Tile", t) else 0, dsp=g(t, r"\| DSPs\s+\|\s+(\d+)"),
                 avail_lut=g(t, r"\| CLB LUTs\s+\|\s+\d+ \|\s+\d+ \|\s+\d+ \|\s+(\d+)"), avail_mem=g(t, r"\| LUT as Memory\s+\|\s+\d+ \|\s+\d+ \|\s+\d+ \|\s+(\d+)"),
                 avail_clbm=g(t, r"\| CLB \s+\|\s+\d+ \|\s+\d+ \|\s+\d+ \|\s+(\d+)"), prims=";".join(f"{a}:{b}" for a, b in prims))
 
@@ -29,8 +29,8 @@ def slack(p):
     L = open(p).read().split("\n")
     for i, l in enumerate(L):
         if l.strip().startswith("WNS(ns)"):
-            v = L[i + 2].split(); return float(v[0]), float(v[4])
-    return None, None
+            v = L[i + 2].split(); return float(v[0]), float(v[4]), float(v[8])
+    return None, None, None
 
 
 def times(p):
@@ -45,7 +45,7 @@ rows = []
 for d in sorted(glob.glob(f"{R}/*_*/")):
     n = os.path.basename(d.rstrip("/")); model, impl = n.rsplit("_", 1)
     if not os.path.exists(f"{d}/rw_util.rpt"): continue
-    u = util(f"{d}/rw_util.rpt"); wns, whs = slack(f"{d}/rw_timing.rpt"); tm = times(f"{d}/rw_summary.txt")
+    u = util(f"{d}/rw_util.rpt"); wns, whs, wpws = slack(f"{d}/rw_timing.rpt"); tm = times(f"{d}/rw_summary.txt")
     meta = json.load(open(f"{MODELS}/{n}/meta.json")) if os.path.exists(f"{MODELS}/{n}/meta.json") else json.load(open(f"{d}/meta.json"))
     sim = {}
     for l in (open(f"{d}/funcsim.log").read().split("\n") if os.path.exists(f"{d}/funcsim.log") else []):
@@ -72,6 +72,10 @@ for d in sorted(glob.glob(f"{R}/*_*/")):
              bytes_payload=meta["table_bits"] // 8,
              sim_A=sim.get("A_loaded_vs_goldenA"), sim_negctl_AonB=sim.get("A_loaded_vs_goldenB_negctl"), sim_B=sim.get("B_loaded_vs_goldenB"),
              sim_negctl_BonA=sim.get("B_loaded_vs_goldenA_negctl"), **st)
+    clk = float(re.search(r"CLK (\S+)", open(f"{d}/env.txt").read()).group(1)) if os.path.exists(f"{d}/env.txt") else 3.333
+    if wns is not None:   # inference latency: input register + layers (+ BRAM output registers) at the achieved period,
+        per = max(clk - wns, clk - wpws)   # the larger of the setup-limited period and the pulse-width limit (BRAM18 minimum period 1.569 ns)
+        r.update(clk_target=clk, wpws=wpws, period_achieved=round(per, 3), infer_cycles=meta["latency"], infer_ns=round(meta["latency"] * per, 2))
     rows.append(r)
 w = csv.DictWriter(open(f"{R}/summary.csv", "w", newline=""), fieldnames=list(dict.fromkeys(k for r in rows for k in r)), restval=""); w.writeheader(); w.writerows(rows)
 for r in rows: print(r["model"], r["impl"], r["lut"], r["lut_mem"], r["wns"], r["sim_A"], r["sim_B"], r["sim_negctl_AonB"])
