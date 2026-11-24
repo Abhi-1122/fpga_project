@@ -1,0 +1,10 @@
+TIMING synth 36645 ms
+TIMING opt 14604 ms
+TIMING place 90264 ms
+TIMING route 16863 ms
+TIMING phys_opt 576 ms
+TIMING total_synth_to_phys_opt 165727 ms (cumulative)
+ROUTE routable=1052 fully_routed=1052 unrouted=0 errors=0
+WNS 0.145
+RAMGROUPS parents=0 in_one_slice=0 with_8_RAMD64E=0
+TIMING write_funcsim 354 ms

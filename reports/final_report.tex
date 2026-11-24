@@ -65,7 +65,7 @@ Tier & Mechanism & Update time (measured) & Cost or caveat \\
 2 & Edit LUT bits in the bitstream file (\texttt{bitpatch.py}) & 3.165 s (OpenML), 3.323 s (CERNBox), 8.00 s (L) with read-back check; 2.09, 2.07, 4.63 s without & Map learned from about 30 Vivado runs per template; undocumented format \\
 2b & Difference bitstream (\texttt{bitdiff.py}) & Writer 1.89, 2.17, 4.23 s; card swap 2,392.7 ms against 3,962.4 ms for the full file (OpenML) & Loaded on the card for OpenML only \\
 3 & Partial reconfiguration through ICAP or DFX & Not measured & Card reachable only through XRT xclbin loads \\
-4 & Runtime-writable LUTs (LUTRAM, CFGLUT5) & Card rewrite 0.341 ms (inferred LUTRAM, \id{poly_w10}); 2.99 \textmu s to 1.39 ms for RAM64M8 (cycle counts) & 1.21 to 1.33$\times$ (RAM64M8) or about 2$\times$ (CFGLUT5) the template's LUTs; SLICEM only; L misses 300 MHz \\
+4 & Runtime-writable LUTs (LUTRAM, CFGLUT5) or block RAM & Card rewrite 0.341 ms (inferred LUTRAM, \id{poly_w10}); 2.99 \textmu s to 1.39 ms for RAM64M8 (cycle counts) & 1.21 to 1.33$\times$ (RAM64M8) or about 2$\times$ (CFGLUT5) the template's LUTs; SLICEM only; L misses 300 MHz. Block RAM: one BRAM18 per table, 1.36 to 2.72$\times$ the template's latency at the highest clock \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -157,6 +157,24 @@ All sizes up to \id{poly_w12b3} meet 3.333 ns. The large model L meets 300 MHz i
 
 \textbf{Capacity.} A linear extrapolation of the L build to the whole device gives largest table payloads of 52.5 Mbit (template), 22.6 (RAM64M8), 19.1 (inferred LUTRAM) and 12.9 (CFGLUT5); no design was placed.
 
+\textbf{Block RAM tables.} The same netlists were built with each neuron table in its own block RAM (BRAM18), written through the RAM's second port, in the same out-of-context flow. Variant \texttt{bram} reads in one cycle, so the network has the template's cycle count; \texttt{bram2} adds the block RAM output register, one more cycle per layer. Vivado rejected inference for \texttt{bram} and fell back to LUTRAM, so that variant instantiates the \texttt{xpm\_memory\_sdpram} macro. Every build placed one BRAM18 per table and met 300 MHz, L included (WNS $+0.145$ and $+0.445$ ns), with at most 485 LUTs; post-route functional simulation of the eight small builds gave 0 mismatches for A and B with mismatching negative controls. The block RAM count follows the number of tables, not their size: \id{dwn_md1} needs 500 BRAM18 (18.6\% of the device) for 32,000 table bits that the template holds in 592 LUTs. At a 1.0 ns target (Table~\ref{tab:bram}) a BRAM18 cannot run faster than 1.569 ns (637 MHz), and pushed to its highest clock a block RAM network takes 1.36 to 2.72 times the template's latency (1.80 to 3.76 times for \texttt{bram2}). At 300 MHz the latency equals the template's. Writes take one entry per cycle per port (259.4 \textmu s for \id{poly_w10}, 3.2 ms for L at one port, from cycle counts); no block RAM kernel ran on the card.
+
+\begin{table}[t]
+\centering\small
+\caption{Inference latency at the highest clock reached (1.0 ns target, out-of-context, single placement). Period = the larger of target minus WNS and target minus pulse-width slack; latency = cycles $\times$ period.}
+\label{tab:bram}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & BRAM18 & Template & \texttt{bram} (same cycles) & \texttt{bram2} (+1 cycle per layer) \\
+\midrule
+\id{poly_w6} & 40 & 3.10 ns & 6.94 ns (2.24$\times$) & 10.98 ns (3.54$\times$) \\
+\id{neura_w10} & 76 & 4.83 ns & 8.29 ns (1.72$\times$) & 10.98 ns (2.27$\times$) \\
+\id{poly_w12} & 83 & 6.20 ns & 8.44 ns (1.36$\times$) & 11.16 ns (1.80$\times$) \\
+\id{dwn_md1} & 500 & 3.97 ns & 10.80 ns (2.72$\times$) & 14.92 ns (3.76$\times$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{RQ1: cost of updatability}
 \label{sec:rq1}
 \textbf{Width sweep (post-synthesis, \id{xcvu9p}).} For a single 8-output table, the template needs 8 LUT6 at $k=6$ against 7 to 8 for normal synthesis; for smooth (tanh) tables 1.14, 1.33, 1.77 and 2.85 times the normal count at $k=6, 8, 10, 12$; for random contents the template matches or beats synthesis.
@@ -209,7 +227,7 @@ A retraining test was first run on two years (731 days) of Binance 1-second data
 The results support three statements: INIT-only updates of a routed template are exact (functional simulation; one run per configuration; one board model); a Python writer replaces Vivado for the update after a one-off map per template; and the template costs 1.00 to 1.42 times the trained LUTs at the widths tested, with no timing penalty detectable at one placement per design. The limitations are:
 \begin{enumerate}
 \item \textbf{Drift does not set a required update time.} On ISP traffic a frozen classifier loses 0.10 to 0.25 balanced accuracy over 2022 and retraining recovers it. The drift acts over months, and an overnight rebuild serves that as well.
-\item \textbf{The template's advantage over runtime-writable tables is narrower than expected.} On the card a LUTRAM table updated in 0.341 ms with no reload, roughly 7,000 times faster than the 2,392.7 ms swap (different model). RAM64M8 costs 1.21 to 1.33 times the template's LUTs. The template's remaining advantages are capacity (about 2.3 times over RAM64M8, an extrapolation), timing at scale (only the L template met 300 MHz) and no write logic.
+\item \textbf{The template's advantage over runtime-writable tables is narrower than expected.} On the card a LUTRAM table updated in 0.341 ms with no reload, roughly 7,000 times faster than the 2,392.7 ms swap (different model). RAM64M8 costs 1.21 to 1.33 times the template's LUTs. Block RAM tables meet 300 MHz up to L with almost no LUTs. The template's remaining advantages are latency at the highest clock (block RAM 1.36 to 2.72 times slower), capacity (about 2.3 times over RAM64M8, an extrapolation), the number of tables (block RAM allows at most 2,688) and no write logic.
 \item \textbf{The simplified family models were below published accuracy} (the 2-bit PolyLUT and NeuraLUT widths by 5 to 8 points, DWN-style by 2 to 3 points). The faithful ports address this for the cost numbers. KANELE OpenML accuracy is not held-out and CERNBox has none.
 \item \textbf{Many results are single runs or single placements}: timing and WNS differences, build-time pairs (including the opposite-sign L result), swap times (two runs) and kernel medians (0.265 to 0.331 ms, unexplained).
 \item \textbf{The post-route check of L with RAM64M8 was not run}, and no RAM64M8 or CFGLUT5 kernel ran on the card.
@@ -218,7 +236,7 @@ The results support three statements: INIT-only updates of a routed template are
 \item \textbf{The method depends on an undocumented bitstream format and on unencrypted, unauthenticated bitstreams.} UltraScale+ supports AES-GCM and RSA authentication \cite{ug570}; a patch tool works only on unauthenticated images or where the key holder re-signs. The tested U50 images are unencrypted and unauthenticated; the format knowledge is tied to one device and one Vivado version.
 \item \textbf{Prior art covers the principle} (Ghent TLUT and DCS), and the KANELE authors name hot-swapping as future work, so concurrent work is possible.
 \item \textbf{No application was found in which the template is the best of the measured update methods} (Section~\ref{sec:stuck}).
-\item \textbf{Smaller gaps:} DFX and ICAP partial reconfiguration and BRAM-based tables were not evaluated; the KANELE CERNBox ratio (1.33) and flip-flop growth at $k=12$ are unexplained; sparse templates, other devices, HGQ-LUT, TreeLUT and kernels larger than L were not studied; bitman was not executed.
+\item \textbf{Smaller gaps:} DFX and ICAP partial reconfiguration were not evaluated; block RAM tables were built out-of-context only; the KANELE CERNBox ratio (1.33) and flip-flop growth at $k=12$ are unexplained; sparse templates, other devices, HGQ-LUT, TreeLUT and kernels larger than L were not studied; bitman was not executed.
 \end{enumerate}
 
 \section{Application: the open problem}

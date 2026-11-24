@@ -8,9 +8,30 @@ import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rtwlib as W, ir as IR, numpy as np
 SP = bool(int(os.environ.get("SP", "0")))      # SP=1: single-port variant (impl name lutramsp)
+BRAM = int(os.environ.get("BRAM", "0"))        # BRAM=1: block RAM, read register = neuron output register (impl bram, same cycles as the LUT network)
+                                               # BRAM=2: block RAM plus its output register (impl bram2, one extra cycle per layer)
 
 
 def neuron_module(k, nb, sw):
+    if BRAM:
+        if BRAM == 1:   # inference rejects ram_style=block here (Synth 8-6849, falls back to LUTRAM), so the XPM macro forces a block RAM with read latency 1
+            return f"""module RW_{k}_{nb} #(parameter ID = 0) (input clk, input [{k-1}:0] a, output [{nb-1}:0] q,
+  input we, input [{sw-1}:0] ws, input [{k-1}:0] wa, input [{nb-1}:0] wd);
+  xpm_memory_sdpram #(.ADDR_WIDTH_A({k}), .ADDR_WIDTH_B({k}), .BYTE_WRITE_WIDTH_A({nb}), .WRITE_DATA_WIDTH_A({nb}), .READ_DATA_WIDTH_B({nb}),
+    .MEMORY_SIZE({(1 << k) * nb}), .MEMORY_PRIMITIVE("block"), .READ_LATENCY_B(1), .CLOCKING_MODE("common_clock"), .WRITE_MODE_B("read_first"),
+    .MEMORY_OPTIMIZATION("false"), .USE_MEM_INIT(0)) m (.clka(clk), .ena(1'b1), .wea(we && ws == ID), .addra(wa), .dina(wd),
+    .clkb(clk), .enb(1'b1), .addrb(a), .doutb(q), .regceb(1'b1), .rstb(1'b0), .sleep(1'b0), .injectsbiterra(1'b0), .injectdbiterra(1'b0),
+    .sbiterrb(), .dbiterrb());
+endmodule
+"""
+        rd = f"reg [{nb-1}:0] q1; always @(posedge clk) begin q1 <= m[a]; q <= q1; end"
+        return f"""module RW_{k}_{nb} #(parameter ID = 0) (input clk, input [{k-1}:0] a, output reg [{nb-1}:0] q,
+  input we, input [{sw-1}:0] ws, input [{k-1}:0] wa, input [{nb-1}:0] wd);
+  (* ram_style = "block" *) reg [{nb-1}:0] m [0:{(1 << k) - 1}];
+  always @(posedge clk) if (we && ws == ID) m[wa] <= wd;
+  {rd}
+endmodule
+"""
     if SP:   # single-port variant: the address mux selects the write address while this neuron is being written (1 LUT per 64x1 instead of 2); output is undefined during a write
         return f"""module RW_{k}_{nb} #(parameter ID = 0) (input clk, input [{k-1}:0] a, output reg [{nb-1}:0] q,
   input we, input [{sw-1}:0] ws, input [{k-1}:0] wa, input [{nb-1}:0] wd);
@@ -74,9 +95,10 @@ def emit(name, out, P=1, nrand=10000):
                       f"wr_addr[{p*aw} +: {aw}] = w[{p*pw+1+sw} +: {aw}]; wr_data[{p*dw} +: {dw}] = w[{p*pw+1+sw+aw} +: {dw}];" for p in range(P))
     decl = f"  reg [{P-1}:0] wr_en = 0; reg [{P*sw-1}:0] wr_sel = 0; reg [{P*aw-1}:0] wr_addr = 0; reg [{P*dw-1}:0] wr_data = 0;"
     pm = ".wr_en(wr_en), .wr_sel(wr_sel), .wr_addr(wr_addr), .wr_data(wr_data)"
-    open(f"{out}/tb.v", "w").write(W.tb_text(nin, nout, IR.latency(A), nv, decl, pm, apply, ww, len(wa)))
-    meta = dict(model=name, impl="lutramsp" if SP else "lutram", P=P, neurons=len(ns), table_bits=sum((1 << k) * nb for *_, k, nb in ns),
-                entries=sum(1 << k for *_, k, nb in ns), load_cycles=len(wa), vectors=nv, latency=IR.latency(A), nin=nin, nout=nout,
+    lat = IR.latency(A) + (len(A["layers"]) if BRAM == 2 else 0)
+    open(f"{out}/tb.v", "w").write(W.tb_text(nin, nout, lat, nv, decl, pm, apply, ww, len(wa)))
+    meta = dict(model=name, impl=("bram", "bram2")[BRAM - 1] if BRAM else "lutramsp" if SP else "lutram", P=P, neurons=len(ns), table_bits=sum((1 << k) * nb for *_, k, nb in ns),
+                entries=sum(1 << k for *_, k, nb in ns), load_cycles=len(wa), vectors=nv, latency=lat, nin=nin, nout=nout,
                 sel_bits=sw, addr_bits=aw, data_bits=dw)
     open(f"{out}/meta.json", "w").write(json.dumps(meta))
     print(meta)
