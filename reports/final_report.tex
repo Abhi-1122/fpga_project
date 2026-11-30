@@ -46,14 +46,51 @@ Synthesis simplifies each trained table, so the trained values decide the LUT co
 The KANELE authors name ``hot-swapping edge tables via partial reconfiguration or LUT updates'' as future work \cite{kanele}. The Ghent group's tunable-LUT work established the principle of rewriting configuration bits of a routed circuit on Virtex-II Pro, Virtex-5 and 7-series parts \cite{kulkarni2016}. No implementation on UltraScale+ and no application to LUT neural networks was found.
 
 \section{Why not keep the model in memory?}
+\label{sec:memory}
 
-The obvious alternative is to keep the weights or tables in on-chip memory and write new values when the model changes. No rebuild is needed, and the update takes microseconds. This project built and measured each form of that alternative on the same networks. Each form costs inference speed, area or both.
+The obvious alternative to rebuilding is to keep the weights or tables in on-chip memory and write new values when the model changes. No rebuild is needed, and a write takes microseconds. This project built each form of that alternative on the same networks, and on a second workload (Section~\ref{sec:strmatch}), and measured what it costs. Table~\ref{tab:memory} summarises the drawbacks.
 
-\textbf{A conventional network with weights in block RAM.} A quantised MLP of the hls4ml kind \cite{hls4ml} keeps its weights in memory and computes every neuron as a sum of products. Each inference reads the weights through clocked memory ports and runs a multiply-accumulate for every input of every neuron through DSP blocks, layer by layer. A LUT network precomputes the whole neuron into one table, so the same neuron costs one lookup with no memory read and no multiplier. The conventional network needs more clock cycles per layer, and its clock is bounded by the memory and the DSP chain.
+\subsection{A conventional network with weights in block RAM}
 
-\textbf{The same LUT network with its tables in block RAM.} The same four networks were built with each neuron table in its own block RAM and pushed to the highest clock each design reaches. Inference took \textbf{1.36 to 2.72 times as long} as with the tables in LUTs, and 1.80 to 3.76 times with the RAM's output register. The gap comes from the silicon: a BRAM18 on this device cannot run faster than 637\,MHz, while the fastest LUT design closed at 1.29\,GHz, so no tool setting closes it. Block RAM also wastes space on many small tables, because each table takes a whole BRAM18: one DWN-style model fills 18.6\% of the device's block RAM with 32\,Kbit of tables that fit in 592 LUTs, and the device holds at most 2,688 tables.
+A quantised MLP of the hls4ml kind \cite{hls4ml} keeps its weights in memory and computes every neuron as a sum of products. Each inference reads the weights through clocked memory ports and runs a multiply-accumulate for every input of every neuron through DSP blocks, layer by layer. A LUT network precomputes the whole neuron into one table, so the same neuron costs one lookup with no memory read and no multiplier. The conventional network needs more clock cycles per layer, and its clock is bounded by the memory and the DSP chain.
 
-\textbf{The same LUT network with its tables in LUTRAM.} Writable LUTs (RAM64M8) keep lookups in the logic fabric but cost 1.21 to 1.33 times the template's LUTs and hold 2.3 times less table data per device (22.6 against 52.5\,Mbit), since only 46\% of the device's LUTs can act as memory. The write ports also add wiring, and the largest network, 45,632 table LUTs, missed the 300\,MHz kernel clock as LUTRAM while its template met it.
+\subsection{The LUT network with its tables in block RAM}
+
+\textbf{Slower inference.} The same four networks were built with each neuron table in its own block RAM and pushed to the highest clock each design reaches. Inference took \textbf{1.36 to 2.72 times as long} as with the tables in LUTs. With the RAM's output register, the usual setting for a high clock, it took \textbf{1.80 to 3.76 times as long}.
+
+\textbf{A hard clock ceiling.} A BRAM18 on this device cannot run faster than 637\,MHz, while the fastest LUT design closed at 1.29\,GHz. The limit is in the silicon, so no tool setting removes it. On the signature matcher, block RAM reached 520\,MHz at a 1.0\,ns target against 715\,MHz for the template.
+
+\textbf{It runs out.} Each table takes a whole BRAM18, however small. One DWN-style model fills 18.6\% of the device's block RAM with 32\,Kbit of tables that fit in 592 LUTs. The device holds at most 2,688 tables, about 11 networks the size of the largest model here. At 64 bytes per cycle the signature matcher used 71\% of the device's block RAM and missed the 300\,MHz clock. Block RAM given to model tables is also taken from the packet buffers and queues that a network-facing design needs.
+
+\subsection{The LUT network with its tables in LUTRAM}
+
+\textbf{More area, less capacity.} Writable LUTs (RAM64M8) keep lookups in the logic fabric but cost 1.21 to 1.33 times the template's LUTs. Only 46\% of the device's LUTs can act as memory, so the device holds 2.3 times less table data (22.6 against 52.5\,Mbit). LUTRAM inferred from plain RTL costs 1.9 to 2.5 times the template, and CFGLUT5 about 2 times, loaded one bit at a time.
+
+\textbf{It misses the clock as designs grow.} The largest network, 45,632 table LUTs, missed the 300\,MHz kernel clock as LUTRAM while its template met it. The signature matcher missed 300\,MHz as LUTRAM from 32 bytes per cycle.
+
+\textbf{Builds take hours.} Every RAM64M8 brings its own address and write wiring, which crowds the routing. Built with LUTRAM, the signature matcher took \textbf{5 to 10 times as long to build} as the template version: 3.9 hours against 24 minutes at 64 bytes per cycle, of which routing alone took 3.4 hours.
+
+\subsection{Costs common to both}
+
+A writable design carries a write port, write wiring and host software that streams tables into the running kernel. The template carries none of these: the update happens in the configuration bitstream, outside the datapath. At 64 bytes per cycle the block RAM matcher also took 2.8 hours to build.
+
+\begin{table}[!t]
+\centering\small
+\caption{Drawbacks of keeping a LUT network's tables in writable memory, measured on the same designs (Alveo U50 part, Vivado 2025.1).}
+\label{tab:memory}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}YY@{}}
+\toprule
+ & Block RAM tables & LUTRAM tables \\
+\midrule
+Inference latency & 1.36 to 2.72$\times$ the LUT version at the highest clock; 1.80 to 3.76$\times$ with the output register & Same cycles; clock lost at large sizes \\
+Clock & Capped at 637\,MHz; 520\,MHz against 715\,MHz (matcher) & Largest network misses 300\,MHz; matcher misses it from 32 B/cycle \\
+Capacity & One BRAM18 per table, at most 2,688 tables; 71\% of block RAM for the wide matcher & 46\% of LUTs usable; 2.3$\times$ less table data \\
+Area & Few LUTs, but block RAM taken from the rest of the design & 1.21 to 1.33$\times$ the template; 1.9 to 2.5$\times$ if inferred \\
+Build time & 2.8\,h for the wide matcher & 5 to 10$\times$ the template; routing 3.4\,h for the wide matcher \\
+In the datapath & Write port, write wiring, host streaming & Write port, write wiring, host streaming \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 These measurements set the goal of this project: keep the LUT network in its fastest form, with tables as plain LUT contents, and still update it without a rebuild.
 
@@ -61,7 +98,7 @@ These measurements set the goal of this project: keep the LUT network in its fas
 
 A fine-tune that keeps the architecture changes only the table contents. The project builds a \emph{template}: every table becomes explicit LUT6 cells with fixed pins, built with dense random contents so that every input path is timed, and placed and routed once. An update then rewrites the 64-bit \texttt{INIT} value of each table LUT in the configuration bitstream (Figure~\ref{fig:flow}).
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[
   box/.style={draw,rounded corners=3pt,align=center,font=\small,minimum height=1.0cm,text width=3.0cm,fill=#1},
@@ -176,6 +213,7 @@ Figure~\ref{fig:heat} shows the two updates on a map of the chip's configuration
 \end{figure}
 
 \section{Beyond neural networks: updatable signature matching}
+\label{sec:strmatch}
 
 The mechanism applies to any logic that keeps constants in LUTs. Line-rate packet inspection compiles its signatures in as LUT constants, so each rule change needs a new bitstream, and the course's L8 lecture lists updatable hardware rules as an open problem. A matcher for 64 signatures of 16 bytes was built in five variants of one bit-sliced structure, at 8, 32 and 64 bytes per cycle: two compiled-in versions, the template, LUTRAM tables and block RAM tables.
 
