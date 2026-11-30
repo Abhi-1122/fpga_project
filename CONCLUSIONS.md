@@ -19,6 +19,7 @@ Each conclusion below states the claim with its key number, the experiments behi
 | 13 | The map must be learned; prjuray does not cover xcu50 | 28 to 38 Vivado writes per template |
 | 14 | Design-space rule: template for model-sized updates, LUTRAM for fast small ones | follows from 4, 7, 8 |
 | 15 | On ISP traffic a frozen LUT-network classifier decays over months and retraining recovers it; three weeks show no update need | January model -0.251 by December, November model +0.241 over it (`poly_s`, balanced accuracy) |
+| 16 | Retraining part of the network recovers most of the drift; choosing tables by frame shrinks the update | 20% of neurons: 57 to 84% recovered; frame-aware 972 of 3,504 frames against 2,550 (importance) |
 
 ## 1. INIT-only patching of a routed template is exact
 
@@ -43,11 +44,11 @@ Each conclusion below states the claim with its key number, the experiments behi
 - *Held-out test.* Content sets never read by the learning code (A, Bpert, Brand2, H20, V1 to V4 for t3; A, Bpert, H20, V1 to V4 for cbt1; HA, HB, HC, V1, V2, V4, H20 and the trained L for L) were written both by `bitpatch.py` and by Vivado in a separate session after the map was frozen, and compared byte by byte after the header (only date and time differ). One empirical layout rule was derived from the training streams and frozen; one held-out set (t3 V2) exercises it and was reproduced.
 - *Independent checks.* An independent decoder (`framedec`) expands the output into a frame image and compares it with the template plus mapped bits; the check is on by default and rejected three deliberately corrupted streams. The outputs equal the Vivado-written 26 Oct streams except 4 time bytes. The bitpatch xclbins passed on the card (0 of 65,536).
 - *Timing.* Median of 5 on a cluster node: 3.165 s (t3) and 3.323 s (cbt1) with the read-back check, 2.09 and 2.07 s without; L 8.00 s and 4.63 s. The check costs 1.1 to 1.3 s.
-- *Refusals.* L V3 (structured half-word patterns that make frames equal) was refused rather than guessed, because section 1 has no layout model; this counts as a failure of the writer.
+- *Refusals.* L V3 (structured half-word patterns that make frames equal) was refused rather than guessed, because section 1 has no layout model; this counts as a failure of the writer. The same gap makes `bitpatch.py` refuse the CESNET-TLS `poly_L` traffic models (January, December and the partial updates of conclusion 16) as full bitstreams; difference files for them are written by the `bitdiff.py` functions.
 
 **Evidence.** [`bitpatch/results/heldout_t3.log`](bitpatch/results/heldout_t3.log), [`heldout_t3_valid.log`](bitpatch/results/heldout_t3_valid.log), [`heldout_cbt1.log`](bitpatch/results/heldout_cbt1.log), [`heldout_cbt1_valid.log`](bitpatch/results/heldout_cbt1_valid.log), [`L/heldout_L.log`](bitpatch/results/L/heldout_L.log), [`selftest_t3.log`](bitpatch/results/selftest_t3.log), [`bp_time_cluster.log`](bitpatch/results/bp_time_cluster.log), [`bpt_L.log`](bitpatch/results/bpt_L.log), [`r1_reference_check.log`](bitpatch/results/r1_reference_check.log), [`hw/results/patch_t3A.log`](hw/results/patch_t3A.log); [REPORT.md sections 4.1, 4.4](REPORT.md).
 
-**Confidence and caveats.** Byte identity on held-out sets is strong evidence for these templates and content families; random and trained contents are covered, adversarial structured sets are not. A map is tied to one routed template. The read-back check shares packet, ECC and CRC models with the writer. The Vivado figure is a single-session measurement; timing medians come from nodes with different load (load 4.4 to 18).
+**Confidence and caveats.** Byte identity on held-out sets is strong evidence for these templates and content families; random contents and the trained JSC models are covered; adversarial structured sets and the trained traffic models are not (refused). A map is tied to one routed template. The read-back check shares packet, ECC and CRC models with the writer. The Vivado figure is a single-session measurement; timing medians come from nodes with different load (load 4.4 to 18).
 
 ## 3. A difference bitstream loads on the card, and most of the load time is fixed overhead
 
@@ -184,12 +185,22 @@ Each conclusion below states the claim with its key number, the experiments behi
 
 **Confidence and caveats.** Strong for the existence and size of the drift on this data (narrow intervals, the float reference shows the same pattern, and from May on every previous-month `poly_s` model beats the January model). Single seed, so training variation is not in the intervals; 100 of 1,000 official epochs, with the best validation epoch in the last five for 46 of 64 models, so the models may be under-trained; one day per month; closed world with the first day's classes. The cause of the April step is not established. The 12 TLS `poly_L` models fit the routed L template, but no traffic model was written into a bitstream or run on the card. The monthly time scale gives no requirement for update times of seconds.
 
+## 16. Retraining part of the network recovers most of the drift; choosing tables by frame shrinks the update
+
+**Conclusion.** Fine-tuning the January CESNET-TLS `poly_L` model on December data with only 20% of its 236 neurons trainable recovers 57 to 84% of the balanced accuracy lost to drift (random to gradient-importance choice), and 50% recovers 89 to 101% with every rule. Changed LUT cells scale with the neurons retrained, but changed configuration frames do not: neurons chosen by importance, layer or at random spread over the die, so 20% of them touch 73 to 82% of the frames. Choosing neurons by the frames they add (frame-aware rule) changes 972 of 3,504 frames at 20% (0.901 balanced accuracy, against 0.914 and 2,550 frames for importance) and gives the smallest difference file at equal accuracy up to about 0.93. About 656 KB of every difference file is fixed overhead.
+
+**How it was reached.** Fine-tuning for 30 epochs with all other parameters, quantiser scales and BatchNorm statistics frozen, asserted after export to change only the chosen neurons' cells; nine fractions, four selection rules, three seeds; integer golden model on the December test split (5,071 flows). Frames and difference files were computed from the January model with the `bitdiff.py` functions and the L map, and all 114 non-empty difference files decode back correctly.
+
+**Evidence.** [`drift/partial/results_mean.csv`](drift/partial/results_mean.csv), [`results.csv`](drift/partial/results.csv), [`partial_update.png`](drift/partial/partial_update.png), [`notes.md`](drift/partial/notes.md); heat maps [`bitpatch/heatmap/partial_frame_0.20.png`](bitpatch/heatmap/partial_frame_0.20.png), [`partial_importance_0.20.png`](bitpatch/heatmap/partial_importance_0.20.png); [REPORT.md sections 4.13, 6.2](REPORT.md).
+
+**Confidence and caveats.** One start model, one target day, one architecture, three seeds; differences below 0.01 at one fraction are within the seed spread. The difference files were not compared with Vivado or loaded on the card. Row orientation of the heat maps is inferred.
+
 ## Not concluded
 
 | Item | State |
 |---|---|
 | Update-time requirement | No application was identified that needs an update within seconds; conclusion 15 shows a need for updates over months on network traffic and sets no requirement on update speed. |
-| RQ2 | Template-aware training was not studied. |
+| RQ2 | Template-aware training (shaping a network to fit a cheaper template) was not studied; conclusion 16 studies the narrower step of choosing which tables an update retrains. |
 | FFFF cause | The reason Vivado separates `FFFF` frames is unknown (conclusion 12). |
 | L with cross-neuron RAM64M8 | No post-route function check (simulation impractical); no RAM64M8 or CFGLUT5 kernel on the card. |
 | Difference-bitstream padding | Neither the need for the padding nor the loading of shorter padding was tested; `swap_diff_viv` was not run. |

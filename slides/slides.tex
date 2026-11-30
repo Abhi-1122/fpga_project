@@ -4,6 +4,7 @@
 \usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
 \usepackage[sfdefault]{FiraSans}
 \usepackage{FiraMono}
+\usepackage{graphicx}
 \usepackage{booktabs,tikz,tcolorbox,fontawesome5,multicol,array}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit,backgrounds,shadows}
 \tcbuselibrary{skins}
@@ -342,6 +343,30 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \smallskip
 \card{rose}{\faRedo}{Retraining}{A model trained on recent data recovers the accuracy. Traffic needs new models over months; this alone does not require updates within seconds.}
 \end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{After drift: retrain only part of the network}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\includegraphics[width=\textwidth]{fig/partial_clean.png}
+\column{0.42\textwidth}
+\card{teal}{\faSlidersH}{Setting}{The stale January model is fine-tuned on December data; only chosen neurons may change.}
+\card{navy}{\faCheck}{Accuracy}{A minority of neurons recovers most of the lost accuracy.}
+\card{amber}{\faCompress}{Update size}{A neuron's tables are spread over the chip. Choosing neurons by the frames they share gives the smallest update for the same accuracy.}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{Where an update lands on the chip}
+\centering
+{\small\muted{Configuration frames rewritten by a partial update that retrains the same share of neurons}}\par\smallskip
+\begin{tikzpicture}
+\node[anchor=north west,inner sep=0] (a) at (0,0) {\includegraphics[width=0.78\textwidth,trim=0 0 0 120,clip]{fig/partial_frame_0.20_clean.png}};
+\node[anchor=north west,inner sep=0] (b) at (0,-3.15) {\includegraphics[width=0.78\textwidth,trim=0 0 0 120,clip]{fig/partial_importance_0.20_clean.png}};
+\node[anchor=west,text width=2.6cm,font=\small,align=flush left] at (a.east) {\hl{Frame-aware}\\ few columns, two rows};
+\node[anchor=west,text width=2.6cm,font=\small,align=flush left] at (b.east) {\amb{Gradient importance}\\ spread over most of the design};
+\end{tikzpicture}
 \end{frame}
 
 % =========================================================
