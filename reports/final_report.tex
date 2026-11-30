@@ -87,7 +87,7 @@ All 13 runs on a real Alveo U50 matched the expected model on 65,536 random inpu
 
 \subsection{Seconds instead of an hour}
 
-On held-out content sets that the learning code never saw, \texttt{bitpatch.py} wrote bitstreams byte-identical to a fresh Vivado write on 26 of 27 sets. It takes 2.1 to 3.3\,s for the two published KANELE models and 4.6 to 8.0\,s for the 45,632-LUT model. The Vivado route to the same bitstream takes 525 to 541\,s and a rebuild 50 to 89 minutes. The difference bitstream for the small model is 0.76\,MB against 30.5\,MB for the full file, and it cut the swap on the card from 3.96\,s to 2.39\,s.
+On held-out content sets that the learning code never saw, \texttt{bitpatch.py} wrote bitstreams byte-identical to a fresh Vivado write on 26 sets across the three templates. It takes 2.1 to 3.3\,s for the two published KANELE models and 4.6 to 8.0\,s for the 45,632-LUT model. The Vivado route to the same bitstream takes 525 to 541\,s and a rebuild 50 to 89 minutes. The difference bitstream for the small model is 0.76\,MB against 30.5\,MB for the full file, and it cut the swap on the card from 3.96\,s to 2.39\,s.
 
 The template route pays for itself after a few models. Counting the one-off template build and map, it is faster than rebuilding once the deployment sees four models; at 1,000 models it takes 5.0 hours of compute against 828 hours.
 
@@ -105,7 +105,7 @@ The same networks were built with five update mechanisms, so each can be compare
 \label{tab:map}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.2cm}Y@{}}
 \toprule
-Mechanism & Update time & Price paid \\
+Mechanism & Update time & Trade-off \\
 \midrule
 Full rebuild & 50 to 89 min & Vivado at the deployment site; new timing closure each time \\
 Vivado INIT patch & 525 to 541 s & Vivado and the routed checkpoint at the deployment site \\
@@ -122,7 +122,7 @@ The map gives a design rule. When the whole model changes and latency is the pri
 
 LUT networks are proposed for in-network traffic classification, where traffic changes over time. Two public CESNET datasets of ISP backbone traffic were used: three weeks of CESNET-QUIC22 \cite{quic22} and twelve months of CESNET-TLS-Year22 \cite{tlsyear}. LUT classifiers were trained on packet sizes and timings of the first packets of each flow. The larger classifier uses wiring identical to the 45,632-LUT template, so each of its retrained versions fits the routed design.
 
-Over three weeks the models held their accuracy; over the twelve months they decayed. A model trained in January lost 0.251 balanced accuracy by December (95\% CI 0.244 to 0.258), and a model trained in November beat it on December traffic by 0.241. A float MLP decayed in the same way, so the drift comes from the traffic. A deployed LUT classifier on this data needs new tables over time, and for the larger classifier each new set of tables fits the template without a rebuild (0.104 lost by December, 0.111 recovered).
+Over three weeks the models held their accuracy; over the twelve months they decayed. A model trained in January lost 0.251 balanced accuracy by December (95\% CI 0.244 to 0.258), and a model trained in November beat it on December traffic by 0.241. A float MLP decayed in the same way, so the drift comes from the traffic. A deployed LUT classifier on this data needs new tables over time. For the larger classifier (0.104 lost by December, 0.111 recovered) each new set of tables fits the template without a rebuild.
 
 \section{Partial updates: retrain the tables that are cheap to rewrite}
 
@@ -201,18 +201,15 @@ The template was patched from random contents to one signature set and then anot
 \item 16 days of traffic from two public datasets, 16 traffic models trained to the template's wiring, and 117 partial-update runs over four selection rules.
 \end{itemize}
 
-\section{Next steps}
+\section{Limitations and future work}
 
 \begin{enumerate}
-\item \textbf{One application end to end.} Satellite uplinks and in-network traffic classification have documented update needs. A satellite uplink is bandwidth-limited, and a 0.76\,MB difference file against a 30\,MB full bitstream fits that setting. A chosen application would give the evaluation a concrete update requirement.
-\item \textbf{Training for the template.} The frame-aware rule is a first step toward training that respects the layout. A loss term that keeps updates within a few frames could make updates smaller still.
-\item \textbf{Signature matching on the card.} A bitstream map for the matcher template would give rule updates in seconds without Vivado, and regex or wildcard rules would test how far the bit-sliced tables reach.
-\item \textbf{Other devices.} A map takes about 30 Vivado runs per template, so the method ports to other UltraScale+ parts without new theory.
+\item \textbf{One board and single builds.} All hardware results come from one Alveo U50 with Vivado 2025.1, and area and timing figures come from one placement per design. A bitstream map takes about 30 Vivado runs per template, so the next step is to repeat the flow on other UltraScale+ parts and with repeated builds.
+\item \textbf{No application fixes the update deadline.} The traffic data show drift over months, which a nightly rebuild could also serve. The case for the template rests on fixed timing, full LUT speed and no toolchain at the deployment site. An end-to-end application with a hard update requirement, such as a bandwidth-limited satellite uplink (a 0.76\,MB difference file against a 30\,MB bitstream) or in-network traffic classification, would test that case.
+\item \textbf{Layout coverage of the writer.} \texttt{bitpatch.py} refuses to write a full bitstream when a frame changes layout in a stream section its learned model does not cover, which happened for one structured test set and for the trained traffic models. Those updates were written as difference bitstreams and checked by decoding. Extending the layout model and loading these updates on the card are the next steps.
+\item \textbf{Partial updates on one setting.} The partial-update study covers one start model, one target month and one architecture. Training that respects the layout, for example a loss term that keeps an update within few frames, could shrink updates further and should be tested across months and models.
+\item \textbf{Signature matching stops before the card.} The matcher was built out of context with random fixed-string signatures, and its template update was timed in Vivado. A bitstream map for the matcher would give Vivado-free rule updates on the card, and wildcard or regular-expression rules would test how far the bit-sliced tables reach.
 \end{enumerate}
-
-\section{Scope}
-
-All hardware results come from one board model (Alveo U50) with Vivado 2025.1. The traffic data show drift over months, so the case for the template rests on fixed timing, full LUT speed and no toolchain at the deployment site, more than on update speed alone. The partial-update and signature-matching studies each cover one configuration and are a first step toward the directions above.
 
 Full tables, evidence files and reproduction steps are in the repository (\texttt{REPORT.md}, \texttt{CONCLUSIONS.md}, \texttt{REPRODUCE.md}).
 
