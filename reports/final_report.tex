@@ -32,7 +32,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent LUT neural networks compile a trained model into FPGA lookup tables and reach nanosecond inference latency, but any change to the model forces synthesis, placement and routing again. This project builds a placed-and-routed template once and delivers each model update by rewriting the lookup-table contents. This final report gives the results, their limits and the open problems. Updates were bit-exact: 0 mismatches in 65,536 outputs in each of 13 runs on an Alveo U50, and in post-route simulation of 24 models. A Python writer produces the update bitstream without Vivado in 2.1 to 3.3 s for two small models and 4.6 to 8.0 s for a 45,632-LUT6 model, byte-identical to Vivado on 26 of 27 held-out content sets. The template needs 0 to 42\% more LUTs than a normal build on learned tables of up to 12 address bits. Against this, runtime-writable LUTs update in 0.341 ms on the card against 2.39 s for the bitstream swap, at 1.21 to 1.33 times the template's area. On a year of ISP traffic a frozen LUT-network classifier lost 0.25 balanced accuracy and retraining recovered it, a need for updates over months rather than seconds. No application was found in which the template is the best of the measured update methods. Retraining only 20\% of the tables after drift recovers 57 to 84\% of the lost accuracy, and choosing those tables by the configuration frames they occupy cuts the changed frames from 2,550 to 972 of 3,504. Two open questions close the report.
+\noindent LUT neural networks compile a trained model into FPGA lookup tables and reach nanosecond inference latency, but any change to the model forces synthesis, placement and routing again. This project builds a placed-and-routed template once and delivers each model update by rewriting the lookup-table contents. This final report gives the results, their limits and the open problems. Updates were bit-exact: 0 mismatches in 65,536 outputs in each of 13 runs on an Alveo U50, and in post-route simulation of 24 models. A Python writer produces the update bitstream without Vivado in 2.1 to 3.3 s for two small models and 4.6 to 8.0 s for a 45,632-LUT6 model, byte-identical to Vivado on 26 of 27 held-out content sets. The template needs 0 to 42\% more LUTs than a normal build on learned tables of up to 12 address bits. Against this, runtime-writable LUTs update in 0.341 ms on the card against 2.39 s for the bitstream swap, at 1.21 to 1.33 times the template's area. On a year of ISP traffic a frozen LUT-network classifier lost 0.25 balanced accuracy and retraining recovered it, a need for updates over months rather than seconds. No application was found in which the template is the best of the measured update methods. Retraining only 20\% of the tables after drift recovers 57 to 84\% of the lost accuracy, and choosing those tables by the configuration frames they occupy cuts the changed frames from 2,550 to 972 of 3,504. A 64-signature string matcher built the same five ways shows the same trade-offs outside neural networks: the patched template stays exact and meets 300~MHz at 8 to 64 bytes per cycle, where LUTRAM and block RAM tables fall short. Two open questions close the report.
 \end{abstract}
 
 \section{What the project is about}
@@ -245,6 +245,32 @@ A retraining test was first run on two years (731 days) of Binance 1-second data
 \end{figure}
 
 \textbf{Limits.} One start model, one target day, one architecture and three seeds; differences below 0.01 at one fraction are within the seed spread. Fine-tuning every neuron from January ends slightly above the from-scratch model, because it gets 30 more epochs from a good start. The difference files were not compared with Vivado or loaded on the card.
+
+\subsection{A non-neural workload: signature matching}
+\label{sec:strmatch}
+The template keeps any LUT constants rewritable. Line-rate packet inspection compiles fixed-string signatures in as LUT constants, so each rule change needs a new bitstream; the course's L8 lecture names updatable hardware rules as an open problem. A matcher for 64 signatures of 16 bytes at P bytes per cycle (P = 8, 32, 64) was built in five variants of one bit-sliced structure: a plain compare and bit-sliced constants (both compiled in), the template (one pin-locked LUT6 per byte position, signature and 6-bit chunk), RAM64M8 LUTRAM and block RAM tables. Builds are out-of-context on the xcu50 at 3.333~ns, single placements.
+
+\begin{table}[h]
+\centering\small
+\caption{Signature matcher, 64 signatures of 16 bytes. LUT and clock at 3.333 ns; ``1 ns'' is the highest clock at a 1.0 ns target (build only). Every simulated build gave 0 mismatches against the golden model, including the template patched to two signature sets.}
+\label{tab:strmatch}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{P = 8} & \multicolumn{2}{c}{P = 32} & \multicolumn{2}{c}{P = 64} & \\
+Variant & LUT & MHz & LUT & MHz & LUT & MHz & 1 ns, P = 8 \\
+\midrule
+Compiled in, plain compare & 22,144 & 331 & 88,640 & 312 & 177,280 & 304 & 631 MHz \\
+Compiled in, bit-sliced & 7,155 & 334 & 22,742 & 350 & 43,406 & 326 & 870 MHz \\
+Template & 13,952 & 337 & 55,872 & 309 & 111,744 & 303 & 715 MHz \\
+LUTRAM (RAM64M8) & 15,668 & 316 & 62,579 & \textbf{290} & 125,107 & \textbf{279} & not built \\
+Block RAM (BRAM18) & 1,669 + 240 & 329 & 6,725 + 960 & 310 & 13,449 + 1,920 & \textbf{285} & 520 MHz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Results} (Table~\ref{tab:strmatch}). The template was patched in Vivado from random contents to signature set A and then B: 0 mismatches in post-route simulation at every width, routes, cell locations and WNS unchanged, and negative controls mismatching on exactly the cycles where the two sets' outputs differ. It meets 300~MHz at every width. LUTRAM misses 300~MHz from P = 32 and routed slowest (3.4~h at P = 64); block RAM misses it at P = 64, where it uses 71.4\% of the device's block RAM, and its 1.0~ns clock is capped by the BRAM18 minimum period as in Section~\ref{sec:rtw}. Updating one signature rewrites 22P LUT INITs in the template (Vivado: 3.4 to 24.0~s for all cells, after opening the checkpoint), at most 256 write cycles in LUTRAM, and 30 word writes in block RAM with a shadow copy. Compiled-in bit-sliced constants need 0.39 to 0.51 times the template's LUTs, because Vivado shares chunk comparators between signatures, and a new build per change. The mechanisms rank as for the LUT networks.
+
+\textbf{Limits.} Random signatures with equality tables only; out-of-context builds without packet framing; no bitstream map was learned for these templates, so the Vivado-free update time is carried over from the networks, not measured; LUTRAM and block RAM update times are cycle counts; nothing ran on the card.
 
 \section{Limitations and open problems}
 \label{sec:limits}

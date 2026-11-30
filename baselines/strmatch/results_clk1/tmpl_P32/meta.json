@@ -1,0 +1,1 @@
+{"variant": "tmpl", "P": 32, "V": 3000, "latency": 5, "plants": 3051, "cycles_A_nonzero": 1421, "cycles_AB_differ": 2642, "N": 64, "sig_bytes": 16, "chunks": 22, "table_luts": 45056, "inits_per_signature": 704, "inits_full": 45056}

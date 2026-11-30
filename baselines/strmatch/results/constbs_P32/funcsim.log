@@ -1,0 +1,3 @@
+RESULT netlist_vs_E1 compared=3000 mismatches=0
+RESULT netlist_vs_E2_negctl compared=3000 mismatches=2642
+SIMTIME elaborate_s 56 run_s 63

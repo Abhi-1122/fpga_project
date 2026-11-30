@@ -1,0 +1,19 @@
+TIMING open_checkpoint 38574 ms
+WNS_BEFORE_PATCH 0.099
+TIMING index_cells 928 ms
+PATCH_CELLS A 45056  indexed_LUT6 45056
+TIMING patch_set_INIT_A 16875 ms
+ROUTE routable=56747 fully_routed=56747 unrouted=0 errors=0
+WNS_AFTER_A 0.099
+TIMING check_route_and_timing_A 9765 ms
+READBACK A cells=45056 mismatches=0
+LOCK_PINS still set on 45056 / 45056 cells
+TIMING write_funcsim_A 2444 ms
+PATCH_CELLS B 45056  indexed_LUT6 45056
+TIMING patch_set_INIT_B 16260 ms
+ROUTE routable=56747 fully_routed=56747 unrouted=0 errors=0
+WNS_AFTER_B 0.099
+TIMING check_route_and_timing_B 6599 ms
+READBACK B cells=45056 mismatches=0
+LOCK_PINS still set on 45056 / 45056 cells
+TIMING write_funcsim_B 2465 ms

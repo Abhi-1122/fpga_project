@@ -1,0 +1,1 @@
+{"variant": "bram", "P": 32, "V": 3000, "latency": 5, "plants": 3051, "cycles_A_nonzero": 1421, "cycles_AB_differ": 2642, "N": 64, "sig_bytes": 16, "chunks": 15, "load_cycles": 7680, "cycles_per_signature_max": 7680, "write_bus_bits": 78, "write_words": 7680}

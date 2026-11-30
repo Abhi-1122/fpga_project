@@ -1,0 +1,1 @@
+{"variant": "lutram", "P": 32, "V": 3000, "latency": 5, "plants": 3051, "cycles_A_nonzero": 1421, "cycles_AB_differ": 2642, "N": 64, "sig_bytes": 16, "chunks": 22, "load_cycles": 12928, "groups": 202, "groups_per_signature_max": 4, "groups_per_signature_mean": 4.0, "cycles_per_signature_max": 256, "write_bus_bits": 22, "write_words": 12928}

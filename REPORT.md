@@ -476,6 +476,56 @@ The break-even of 4 models is the smallest N at which the template route (link p
 
 Checks: the frames that differ between the template bitstream and `L_T.bit` are exactly the 3,504 frame writes reported by `bitdiff.py`, all in CLB columns; the per-frame table computed from the two bitstreams is byte-identical to the one computed from the two patch files through the map. Two points are inferred, not verified: that the top-level frame stream is SLR0 (Vivado reports SLR0 as master and the second, nested stream holds no table bits), and the orientation of the row index (row 0 drawn at the bottom). A probe that settles the orientation (LUTs at known sites, difference bitstreams) is written ([`probe.tcl`](bitpatch/heatmap/probe.tcl)) but was not run. Figures: [`L_lut_frames_zoom.png`](bitpatch/heatmap/L_lut_frames_zoom.png), [`L_full_update_zoom.png`](bitpatch/heatmap/L_full_update_zoom.png); partial updates in section 6.2.
 
+### 4.14 A non-neural workload: fixed-string signature matching
+
+The template keeps any constants that live in LUTs rewritable, not only neural-network tables. Line-rate packet inspection compiles its signatures in as LUT constants, so each rule change needs a new bitstream. [`baselines/strmatch/`](baselines/strmatch/) builds the same matcher with the tables of section 4.8: 64 signatures of 16 bytes, P bytes per cycle (P = 8, 32, 64), one bit-sliced structure in which each 6-bit chunk of the 16-byte window at every byte position looks up a table that holds one bit per signature, followed by an AND over chunks and an OR over positions. Variants: `const` (plain `window == SIG` compare), `constbs` (constants in the same bit-sliced pipeline), `tmpl` (one pin-locked LUT6 per position, signature and chunk, built with dense random INITs), `lutram` (RAM64M8, written through a port), `bram` (`xpm_memory_sdpram`, 9-bit chunks). Out-of-context builds on xcu50, Vivado 2025.1, 3.333 ns target, single placement; notes and commands in [`strmatch/notes.md`](baselines/strmatch/notes.md).
+
+**Table 4.14a: area, clock and exactness at 3.333 ns** ([`results/summary.csv`](baselines/strmatch/results/summary.csv); A/B: post-route funcsim against the golden model after loading or patching to signature set A, then B; negative control: mismatching cycles against the other set's golden, expected value in brackets)
+
+| P | Variant | LUT | BRAM18 | WNS (ns) | MHz | Gbit/s | Mismatches A / B | Negative control |
+|---|---|---|---|---|---|---|---|---|
+| 8 | `const` | 22,144 | 0 | +0.315 | 331 | 21.2 | 0 / - | 2,453 (2,453) |
+| 8 | `constbs` | 7,155 | 0 | +0.335 | 334 | 21.3 | 0 / - | 2,453 (2,453) |
+| 8 | `tmpl` | 13,952 | 0 | +0.367 | 337 | 21.6 | 0 / 0 | 2,453 (2,453) |
+| 8 | `lutram` | 15,668 | 0 | +0.167 | 316 | 20.2 | 0 / 0 | 2,453 (2,453) |
+| 8 | `bram` | 1,669 | 240 | +0.292 | 329 | 21.0 | 0 / 0 | 2,453 (2,453) |
+| 32 | `const` | 88,640 | 0 | +0.132 | 312 | 80.0 | 0 / - | 2,642 (2,642) |
+| 32 | `constbs` | 22,742 | 0 | +0.475 | 350 | 89.6 | 0 / - | 2,642 (2,642) |
+| 32 | `tmpl` | 55,872 | 0 | +0.099 | 309 | 79.2 | 0 / 0 | 2,642 (2,642) |
+| 32 | `lutram` | 62,579 | 0 | -0.118 | 290 | 74.2 | 0 / 0 | 2,642 (2,642) |
+| 32 | `bram` | 6,725 | 960 | +0.109 | 310 | 79.4 | 0 / 0 | 2,642 (2,642) |
+| 64 | `const` | 177,280 | 0 | +0.039 | 304 | 155.4 | 0 / - | 2,387 (2,387) |
+| 64 | `constbs` | 43,406 | 0 | +0.264 | 326 | 166.8 | 0 / - | 2,387 (2,387) |
+| 64 | `tmpl` | 111,744 | 0 | +0.034 | 303 | 155.2 | 0 / 0 | 2,387 (2,387) |
+| 64 | `lutram` | 125,107 | 0 | -0.245 | 279 | 143.1 | 0 / 0 | 2,387 (2,387) |
+| 64 | `bram` | 13,449 | 1,920 | -0.173 | 285 | 146.0 | 0 / 0 | 2,387 (2,387) |
+
+**Table 4.14b: highest clock at a 1.0 ns target** (build only, no simulation; period = max(target - WNS, target - WPWS); [`results_clk1/summary.csv`](baselines/strmatch/results_clk1/summary.csv))
+
+| P | `const` | `constbs` | `tmpl` | `bram` |
+|---|---|---|---|---|
+| 8 | 1.584 ns (631 MHz) | 1.149 ns (870 MHz) | 1.398 ns (715 MHz) | 1.923 ns (520 MHz) |
+| 32 | 2.625 ns (381 MHz) | 1.364 ns (733 MHz) | 1.899 ns (527 MHz) | 2.905 ns (344 MHz) |
+
+The 1.0 ns `lutram` builds were stopped unfinished after 3.2 and 4.5 hours.
+
+**Table 4.14c: update cost**
+
+| Variant | One changed signature | All 64 signatures | Measured |
+|---|---|---|---|
+| `const`, `constbs` | new build | new build | synthesis to phys_opt 4.0 to 15.0 min (P = 8 to 64), no bitstream, a lower bound |
+| `tmpl` | 22 x P LUT INITs (176 / 704 / 1,408) | 1,408 x P INITs | Vivado `set_property INIT` on all cells 3.4 s, 16.9 s, 24.0 s after opening the checkpoint (29 to 39 s); no bitstream map was learned for this template |
+| `lutram` | at most 256 cycles (0.85 us at 300 MHz) | 12,928 cycles (43.1 us) | cycle counts, independent of P (writes broadcast to all positions) |
+| `bram` | 30 word writes with equality tables and a shadow copy; 7,680 cycles for general tables | 7,680 cycles (25.6 us) | cycle counts, independent of P |
+
+**Findings.**
+- **Exact.** Every simulated build gave 0 mismatches against a table-based golden model that was itself checked against a brute-force window compare. The template was patched from its random contents to A and then to B with routes, cell locations, `LOCK_PINS` and WNS unchanged (`check_patch.txt`, all three P). Negative controls mismatch on exactly the cycles whose A and B outputs differ.
+- **Clock.** The template meets 300 MHz at every P and reaches 715 MHz at P = 8 against 520 MHz for block RAM, whose BRAM18 minimum period (1.569 ns) caps it as in section 4.8. `lutram` misses 300 MHz from P = 32 and routed slowest (108 min at P = 32, 3.4 h at P = 64); `bram` misses it at P = 64 and then needs 71.4% of the device's block RAM.
+- **Area.** The template needs one LUT6 per position, signature and chunk (1,744 LUTs per byte position with the AND tree, linear in P), 0.63 times the plain compiled-in compare (`const`) and 2.0 to 2.6 times a compiled-in bit-sliced matcher (`constbs`), in which Vivado shares chunk comparators across signatures with equal chunk values. `lutram` needs 1.12 times the template's LUTs.
+- **Same map as for the networks.** The four mechanisms order themselves on this workload as on the LUT networks: compiled-in constants are smallest and need a build per change; the template keeps LUT speed and updates by rewriting INITs; LUTRAM updates in microseconds and loses clock at width; block RAM saves LUTs and loses clock and block RAM at width.
+
+Caveats: single placements; out-of-context, no packet framing; random signatures with equality tables only (no wildcard sets built); the template update was timed in Vivado, and no bitstream was written or loaded for it; LUTRAM and block RAM update times are cycle counts; nothing ran on the card.
+
 ## 5. RQ1: cost of updatability
 
 ### 5.1 Width sweep and real KANELE tables (R0, post-synthesis, xcvu9p)
@@ -743,6 +793,7 @@ All entries were looked up by fetching the page named in [`related/refs_checked.
 - The traffic study (section 6.1) uses one seed per training, 100 of the official 1,000 epochs, one sampled day per month and a closed world of the first day's top services; its intervals cover flow sampling only. No traffic model was run on the card.
 - `bitpatch.py` refuses the traffic models of section 6.2 as full bitstreams (a frame whose layout class changes in a section without a layout model, as for L V3); only difference files were written for them, checked by decoding but not against Vivado or on the card.
 - The partial-update study (section 6.2) uses one start model, one target day and one architecture; the heat-map row orientation and SLR assignment are inferred (section 4.13).
+- The signature-matching study (section 4.14) uses random signatures, single placements and out-of-context builds; its template update was timed in Vivado and no bitstream was written for it.
 - The template must be built dense; a template built from the trained contents loses timing.
 - The literature survey's claim of a gap (no prior work making LUT networks updatable without recompilation) rests on searches that were not stored as files.
 
@@ -947,6 +998,9 @@ Every hand-written source file outside the evidence directories (`results/`, `lo
 | `lutram_cfglut5/hw/card_kernel_prep.sh`, `hw/pack.sh`, `hw/pack.tcl`, `hw/link.sh`, `hw/link.cfg` | Wrapper simulation, packaging, host build; `v++` link with two `mm2s` movers (4.8) |
 | `lutram_cfglut5/host_rtw.cpp` | Host that writes tables A and B through the stream (timed), runs and compares each (4.8) |
 | `lutram_cfglut5/card_lutram_poly_w10/` | Card folder as submitted (`submit.sh`, `expect.txt`) (4.8) |
+| `strmatch/gen_strmatch.py` | Signature matcher RTL for the five variants, signature sets, traffic with planted matches, golden model and `--selftest` against a brute-force compare (4.14) |
+| `strmatch/build.tcl`, `patch.tcl`, `common.tcl`, `build_and_sim.sh`, `xsim.sh`, `deploy.sh`, `fetch.sh` | Out-of-context build, template INIT patch with route and placement check, cluster job, simulation, model copy and result fetch (4.14) |
+| `strmatch/collect.py`, `mktable.py` | `results/summary.csv`, `results_clk1/summary.csv` and the tables of `notes.md` (4.14) |
 
 ### D.6 `drift/cesnet/` (6.1)
 

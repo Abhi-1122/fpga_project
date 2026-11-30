@@ -1,0 +1,5 @@
+RESULT A_loaded_vs_goldenA compared=6000 mismatches=0
+RESULT A_loaded_vs_goldenB_negctl compared=6000 mismatches=2453
+RESULT B_loaded_vs_goldenB compared=6000 mismatches=0
+RESULT B_loaded_vs_goldenA_negctl compared=6000 mismatches=2453
+SIMTIME elaborate_s 63 run_s 395

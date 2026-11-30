@@ -121,6 +121,8 @@ python3.12 make_report.py          # results.csv, results_mean.csv, partial_upda
 
 **Heat maps (REPORT.md section 4.13).** `python3.12 bitpatch/heatmap/heatmap.py --base A.txt --new B.txt -o fig.png [--clean] [--xlim 0 215]` for two patch files of the L template (needs only `bitpatch/maps/L.npz` and `bitpatch/heatmap/L_lut_frames.csv`); `bitpatch/heatmap/make_figures.sh` redraws the L figures; `python3.12 slides/fig/make_partial_clean.py` draws the number-free slide figure.
 
+**Signature matching (REPORT.md section 4.14).** See [`baselines/strmatch/notes.md`](baselines/strmatch/notes.md): `python3.12 baselines/strmatch/gen_strmatch.py --selftest` runs locally; `./deploy.sh <variant> <P>` generates a model and copies it to `~/lutnn_r3/strmatch`, where `sbatch ... build_and_sim.sh <variant>_P<P>` builds and simulates it (Slurm only); `./fetch.sh results` and `python3.12 collect.py results` rebuild `summary.csv`.
+
 ## 8. Historical logs
 
 Raw logs under `results/` and `logs/` directories are unchanged records of the runs and still mention the phase names (`r1/`, `r2/`, `~/lutnn_r2/...`) and old file names from when they were written. The mapping to the current layout is the table in section 2 and the repository map in [README.md](README.md).
