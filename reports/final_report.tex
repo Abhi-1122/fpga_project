@@ -11,6 +11,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 \usepackage{graphicx}
+\usepackage{float}
 \urlstyle{tt}
 \usepackage[font=small,labelfont=bf]{caption}
 \setlist{nosep,leftmargin=1.6em}
@@ -38,13 +39,23 @@ A six-input lookup table (LUT6) is the basic logic cell of an AMD FPGA and store
 
 That regime matters where the latency budget is tens of nanoseconds: qubit readout (LUNA runs LogicNets at 22 to 25 ns), Level-1 triggers at the LHC, and in-network traffic classification \cite{motivation}.
 
-This project measured what keeping the tables in LUTs buys. The same four networks were built with their tables in block RAM and pushed to the highest clock each design reaches. Block RAM tables took 1.36 to 2.72 times the latency of LUT tables. A BRAM18 on this device cannot run faster than 637\,MHz, while the fastest LUT design closed at 0.775\,ns (1.29\,GHz), so a better tool flow would not close that gap. Block RAM use follows the number of tables: one DWN-style model fills 18.6\% of the device's block RAM with 32\,Kbit of tables that fit in 592 LUTs.
-
 \section{The update problem}
 
 Synthesis simplifies each trained table, so the trained values decide the LUT count and the timing paths. A retrained model is a different circuit. For the kernels in this project a full build took 50 minutes (781 table LUTs) to 89 minutes (45,632 table LUTs), and each build must close timing again. Lou et al.\ report 2.5 hours for one PolyLUT MNIST model \cite{lou2026}. A deployed accelerator then needs the full Vivado toolchain and an hour of compute for each new model.
 
 The KANELE authors name ``hot-swapping edge tables via partial reconfiguration or LUT updates'' as future work \cite{kanele}. The Ghent group's tunable-LUT work established the principle of rewriting configuration bits of a routed circuit on Virtex-II Pro, Virtex-5 and 7-series parts \cite{kulkarni2016}. No implementation on UltraScale+ and no application to LUT neural networks was found.
+
+\section{Why not keep the model in memory?}
+
+The obvious alternative is to keep the weights or tables in on-chip memory and write new values when the model changes. No rebuild is needed, and the update takes microseconds. This project built and measured each form of that alternative on the same networks. Each form costs inference speed, area or both.
+
+\textbf{A conventional network with weights in block RAM.} A quantised MLP of the hls4ml kind \cite{hls4ml} keeps its weights in memory and computes every neuron as a sum of products. Each inference reads the weights through clocked memory ports and runs a multiply-accumulate for every input of every neuron through DSP blocks, layer by layer. A LUT network precomputes the whole neuron into one table, so the same neuron costs one lookup with no memory read and no multiplier. The conventional network needs more clock cycles per layer, and its clock is bounded by the memory and the DSP chain.
+
+\textbf{The same LUT network with its tables in block RAM.} The same four networks were built with each neuron table in its own block RAM and pushed to the highest clock each design reaches. Inference took \textbf{1.36 to 2.72 times as long} as with the tables in LUTs, and 1.80 to 3.76 times with the RAM's output register. The gap comes from the silicon: a BRAM18 on this device cannot run faster than 637\,MHz, while the fastest LUT design closed at 1.29\,GHz, so no tool setting closes it. Block RAM also wastes space on many small tables, because each table takes a whole BRAM18: one DWN-style model fills 18.6\% of the device's block RAM with 32\,Kbit of tables that fit in 592 LUTs, and the device holds at most 2,688 tables.
+
+\textbf{The same LUT network with its tables in LUTRAM.} Writable LUTs (RAM64M8) keep lookups in the logic fabric but cost 1.21 to 1.33 times the template's LUTs and hold 2.3 times less table data per device (22.6 against 52.5\,Mbit), since only 46\% of the device's LUTs can act as memory. The write ports also add wiring, and the largest network, 45,632 table LUTs, missed the 300\,MHz kernel clock as LUTRAM while its template met it.
+
+These measurements set the goal of this project: keep the LUT network in its fastest form, with tables as plain LUT contents, and still update it without a rebuild.
 
 \section{The approach: route once, rewrite the contents}
 
@@ -128,7 +139,7 @@ Over three weeks the models held their accuracy; over the twelve months they dec
 
 If only some tables are retrained, the update touches fewer configuration frames. The January model of the 45,632-LUT network was fine-tuned on December traffic with only a chosen fraction of its 236 neurons trainable, over three seeds. Four selection rules were compared: random, by layer, by gradient importance, and a \emph{frame-aware} rule. The frame-aware rule uses the map from bitstream learning: it ranks neurons by importance divided by the number of new frames each one would add, so neurons whose tables share frames are picked together.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{../drift/partial/partial_update.png}
 \caption{Fine-tuning a drifted traffic model with only part of the network trainable (mean of three seeds).}
@@ -154,17 +165,15 @@ All neurons & 3,502 & 2.07 MB & 0.934 & 103\% \\
 
 Retraining a fifth of the neurons recovers 57 to 84\% of the lost accuracy depending on the rule. The tables of one neuron spread across the chip, so importance and random selection at 20\% still rewrite 73 to 82\% of the frames. Frame-aware selection gives the smallest update for each accuracy target. At 35\% of the neurons it recovers 93\% of the loss with 44\% of the frames.
 
-Configuration-memory heat maps make the difference visible (Figure~\ref{fig:heat}). At 20\% of the neurons, frame-aware and importance updates flip about the same number of bits (157,701 and 158,130). The frame-aware update stays in 60 columns and writes 924 distinct frame addresses; the importance update spreads over 94 columns and 2,449 frames.
+Figure~\ref{fig:heat} shows the two updates on a map of the chip's configuration memory: each bar is a column of frames, and coloured cells are frames the update rewrites. At 20\% of the neurons, frame-aware and importance updates flip about the same number of bits (157,701 and 158,130). The frame-aware update stays in 60 columns and writes 924 distinct frame addresses; the importance update spreads over 94 columns and 2,449 frames. The update size follows where the changed tables sit, not how many bits change, and frame-aware selection uses the bitstream map to keep them together.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.8\textwidth]{../bitpatch/heatmap/partial_frame_0.20.png}\\[2pt]
 \includegraphics[width=0.8\textwidth]{../bitpatch/heatmap/partial_importance_0.20.png}
 \caption{Configuration frames rewritten by a 20\% partial update, frame-aware (top) against gradient importance (bottom), on the U50 die.}
 \label{fig:heat}
 \end{figure}
-
-Frame-aware selection needs the bitstream map, so the training step draws on the configuration layout.
 
 \section{Beyond neural networks: updatable signature matching}
 
@@ -217,6 +226,7 @@ Full tables, evidence files and reproduction steps are in the repository (\textt
 \bibitem{logicnets} Y. Umuroglu, Y. Akhauri, N. J. Fraser, M. Blott. LogicNets: Co-designed neural networks and circuits for extreme-throughput applications. FPL 2020. arXiv:2004.03021.
 \bibitem{neuralut} M. Andronic, G. A. Constantinides. NeuraLUT: Hiding neural network density in Boolean synthesizable functions. FPL 2024. arXiv:2403.00849.
 \bibitem{kanele} D. Hoang, A. Gupta, P. Harris. KANELE: Kolmogorov-Arnold networks for efficient LUT-based evaluation. ACM/SIGDA FPGA 2026. arXiv:2512.12850.
+\bibitem{hls4ml} J. Duarte et al. Fast inference of deep neural networks in FPGAs for particle physics. JINST 13 P07027, 2018.
 \bibitem{lou2026} B. Lou, H. Wu, P. H. W. Leong. Enhancing LUT-based DNN inference through architecture and connectivity optimization. IEEE TCAD 2026. arXiv:2601.09773.
 \bibitem{kulkarni2016} A. Kulkarni et al. Dynamic circuit specialisation with tunable LUTs. Int. J. Reconfigurable Computing, 2016. doi:10.1155/2016/5340318.
 \bibitem{prjuray} Project U-Ray: open documentation of UltraScale+ bitstreams. \url{https://github.com/f4pga/prjuray}.
