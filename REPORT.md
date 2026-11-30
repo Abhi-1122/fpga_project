@@ -463,6 +463,69 @@ The sha256 is taken over the concatenation, for l = 0..3 of the pruned network, 
 
 The break-even of 4 models is the smallest N at which the template route (link plus map plus N updates) is no slower than N traditional links; at large N the cost per model tends to 6.64 s. For L the traditional link is 89.1 min and the map about 4 h of Vivado session, so the break-even is also a few models (arithmetic on the cited figures, not produced by the script). The LUTRAM row is not computed because no OpenML LUTRAM link exists (the D6 kernel was `poly_w10`, link 82.9 min). The comparison treats the template link as the first of the N builds and assumes the model architecture is unchanged between updates.
 
+### 4.13 Where an update lands in the configuration memory
+
+[`bitpatch/heatmap/`](bitpatch/heatmap/) draws the configuration frames of the L template on the device grid: x is the configuration column (FAR column index), y the clock-region row (FAR row index), one panel per SLR. Frame addresses are decoded as block [26:24], row [23:18], column [17:8], minor [7:0] (Appendix A). [`heatmap.py`](bitpatch/heatmap/heatmap.py) takes two patch files (through the learned map, no bitstream needed), two bitstreams, or a list of frame addresses; `--clean` drops all tick labels for slides. Notes and commands: [`heatmap/notes.md`](bitpatch/heatmap/notes.md).
+
+| Quantity (L template) | Value |
+|---|---|
+| Frame writes holding table-LUT INIT bits | 3,504, on 3,372 distinct addresses (132 SLICEM frames are written twice, in two stream sections, with the same data) |
+| Placement of those frames | 107 configuration columns (3 to 201), clock-region rows 0, 1, 2 (1,284, 1,104 and 984 frames), all in SLR0, block type 0, minors 0 to 11 |
+| Table INIT bits | 2,920,448 logical, 3,035,392 physical (SLICEM cells twice); at most 2,000 table bits in one frame of 2,976 data bits |
+| Full update Brand to trained T | 1,460,227 data bits flip (50.0%), in all 3,372 addresses; equals `logical_flips` of the `bitdiff.py` run |
+
+Checks: the frames that differ between the template bitstream and `L_T.bit` are exactly the 3,504 frame writes reported by `bitdiff.py`, all in CLB columns; the per-frame table computed from the two bitstreams is byte-identical to the one computed from the two patch files through the map. Two points are inferred, not verified: that the top-level frame stream is SLR0 (Vivado reports SLR0 as master and the second, nested stream holds no table bits), and the orientation of the row index (row 0 drawn at the bottom). A probe that settles the orientation (LUTs at known sites, difference bitstreams) is written ([`probe.tcl`](bitpatch/heatmap/probe.tcl)) but was not run. Figures: [`L_lut_frames_zoom.png`](bitpatch/heatmap/L_lut_frames_zoom.png), [`L_full_update_zoom.png`](bitpatch/heatmap/L_full_update_zoom.png); partial updates in section 6.2.
+
+### 4.14 A non-neural workload: fixed-string signature matching
+
+The template keeps any constants that live in LUTs rewritable, not only neural-network tables. Line-rate packet inspection compiles its signatures in as LUT constants, so each rule change needs a new bitstream. [`baselines/strmatch/`](baselines/strmatch/) builds the same matcher with the tables of section 4.8: 64 signatures of 16 bytes, P bytes per cycle (P = 8, 32, 64), one bit-sliced structure in which each 6-bit chunk of the 16-byte window at every byte position looks up a table that holds one bit per signature, followed by an AND over chunks and an OR over positions. Variants: `const` (plain `window == SIG` compare), `constbs` (constants in the same bit-sliced pipeline), `tmpl` (one pin-locked LUT6 per position, signature and chunk, built with dense random INITs), `lutram` (RAM64M8, written through a port), `bram` (`xpm_memory_sdpram`, 9-bit chunks). Out-of-context builds on xcu50, Vivado 2025.1, 3.333 ns target, single placement; notes and commands in [`strmatch/notes.md`](baselines/strmatch/notes.md).
+
+**Table 4.14a: area, clock and exactness at 3.333 ns** ([`results/summary.csv`](baselines/strmatch/results/summary.csv); A/B: post-route funcsim against the golden model after loading or patching to signature set A, then B; negative control: mismatching cycles against the other set's golden, expected value in brackets)
+
+| P | Variant | LUT | BRAM18 | WNS (ns) | MHz | Gbit/s | Mismatches A / B | Negative control |
+|---|---|---|---|---|---|---|---|---|
+| 8 | `const` | 22,144 | 0 | +0.315 | 331 | 21.2 | 0 / - | 2,453 (2,453) |
+| 8 | `constbs` | 7,155 | 0 | +0.335 | 334 | 21.3 | 0 / - | 2,453 (2,453) |
+| 8 | `tmpl` | 13,952 | 0 | +0.367 | 337 | 21.6 | 0 / 0 | 2,453 (2,453) |
+| 8 | `lutram` | 15,668 | 0 | +0.167 | 316 | 20.2 | 0 / 0 | 2,453 (2,453) |
+| 8 | `bram` | 1,669 | 240 | +0.292 | 329 | 21.0 | 0 / 0 | 2,453 (2,453) |
+| 32 | `const` | 88,640 | 0 | +0.132 | 312 | 80.0 | 0 / - | 2,642 (2,642) |
+| 32 | `constbs` | 22,742 | 0 | +0.475 | 350 | 89.6 | 0 / - | 2,642 (2,642) |
+| 32 | `tmpl` | 55,872 | 0 | +0.099 | 309 | 79.2 | 0 / 0 | 2,642 (2,642) |
+| 32 | `lutram` | 62,579 | 0 | -0.118 | 290 | 74.2 | 0 / 0 | 2,642 (2,642) |
+| 32 | `bram` | 6,725 | 960 | +0.109 | 310 | 79.4 | 0 / 0 | 2,642 (2,642) |
+| 64 | `const` | 177,280 | 0 | +0.039 | 304 | 155.4 | 0 / - | 2,387 (2,387) |
+| 64 | `constbs` | 43,406 | 0 | +0.264 | 326 | 166.8 | 0 / - | 2,387 (2,387) |
+| 64 | `tmpl` | 111,744 | 0 | +0.034 | 303 | 155.2 | 0 / 0 | 2,387 (2,387) |
+| 64 | `lutram` | 125,107 | 0 | -0.245 | 279 | 143.1 | 0 / 0 | 2,387 (2,387) |
+| 64 | `bram` | 13,449 | 1,920 | -0.173 | 285 | 146.0 | 0 / 0 | 2,387 (2,387) |
+
+**Table 4.14b: highest clock at a 1.0 ns target** (build only, no simulation; period = max(target - WNS, target - WPWS); [`results_clk1/summary.csv`](baselines/strmatch/results_clk1/summary.csv))
+
+| P | `const` | `constbs` | `tmpl` | `bram` |
+|---|---|---|---|---|
+| 8 | 1.584 ns (631 MHz) | 1.149 ns (870 MHz) | 1.398 ns (715 MHz) | 1.923 ns (520 MHz) |
+| 32 | 2.625 ns (381 MHz) | 1.364 ns (733 MHz) | 1.899 ns (527 MHz) | 2.905 ns (344 MHz) |
+
+The 1.0 ns `lutram` builds were stopped unfinished after 3.2 and 4.5 hours.
+
+**Table 4.14c: update cost**
+
+| Variant | One changed signature | All 64 signatures | Measured |
+|---|---|---|---|
+| `const`, `constbs` | new build | new build | synthesis to phys_opt 4.0 to 15.0 min (P = 8 to 64), no bitstream, a lower bound |
+| `tmpl` | 22 x P LUT INITs (176 / 704 / 1,408) | 1,408 x P INITs | Vivado `set_property INIT` on all cells 3.4 s, 16.9 s, 24.0 s after opening the checkpoint (29 to 39 s); no bitstream map was learned for this template |
+| `lutram` | at most 256 cycles (0.85 us at 300 MHz) | 12,928 cycles (43.1 us) | cycle counts, independent of P (writes broadcast to all positions) |
+| `bram` | 30 word writes with equality tables and a shadow copy; 7,680 cycles for general tables | 7,680 cycles (25.6 us) | cycle counts, independent of P |
+
+**Findings.**
+- **Exact.** Every simulated build gave 0 mismatches against a table-based golden model that was itself checked against a brute-force window compare. The template was patched from its random contents to A and then to B with routes, cell locations, `LOCK_PINS` and WNS unchanged (`check_patch.txt`, all three P). Negative controls mismatch on exactly the cycles whose A and B outputs differ.
+- **Clock.** The template meets 300 MHz at every P and reaches 715 MHz at P = 8 against 520 MHz for block RAM, whose BRAM18 minimum period (1.569 ns) caps it as in section 4.8. `lutram` misses 300 MHz from P = 32 and routed slowest (108 min at P = 32, 3.4 h at P = 64); `bram` misses it at P = 64 and then needs 71.4% of the device's block RAM.
+- **Area.** The template needs one LUT6 per position, signature and chunk (1,744 LUTs per byte position with the AND tree, linear in P), 0.63 times the plain compiled-in compare (`const`) and 2.0 to 2.6 times a compiled-in bit-sliced matcher (`constbs`), in which Vivado shares chunk comparators across signatures with equal chunk values. `lutram` needs 1.12 times the template's LUTs.
+- **Same map as for the networks.** The four mechanisms order themselves on this workload as on the LUT networks: compiled-in constants are smallest and need a build per change; the template keeps LUT speed and updates by rewriting INITs; LUTRAM updates in microseconds and loses clock at width; block RAM saves LUTs and loses clock and block RAM at width.
+
+Caveats: single placements; out-of-context, no packet framing; random signatures with equality tables only (no wildcard sets built); the template update was timed in Vivado, and no bitstream was written or loaded for it; LUTRAM and block RAM update times are cycle counts; nothing ran on the card.
+
 ## 5. RQ1: cost of updatability
 
 ### 5.1 Width sweep and real KANELE tables (R0, post-synthesis, xcvu9p)
@@ -607,7 +670,7 @@ Code and results are in [`drift/cesnet/`](drift/cesnet/): [`results_quic22/`](dr
 
 **Features and classes** ([`prep.py`](drift/cesnet/prep.py)). Variant `early10`: signed payload size and log1p inter-packet time of the first 10 packets (20 features), classes the 10 most frequent services of the first day. Variant `Lcompat`: the same two values for the first 8 packets (16 features) and the 5 most frequent services, which is the interface of the large template L (16 inputs of 3 bits, 5 outputs). The task is closed world: flows of other services and the background label are dropped. Features are standardised with the mean and standard deviation of the first day's training split on every day; each day is split 80/10/10 (train, validation, test) before the closed-world drop. Flows shorter than the window are zero padded: 1.3 to 2.2% of the `early10` flows of CESNET-QUIC22 and 27 to 35% of those of CESNET-TLS-Year22 ([`class_shares.csv`](drift/cesnet/results_tls/class_shares.csv), column `frac_padded`). Classes of CESNET-TLS-Year22: google-ads, appnexus, google-www, facebook-graph, snapchat (both variants), plus office365, microsoft-update, rubiconproject, teams and outlook (`early10` only). Classes of CESNET-QUIC22: instagram, facebook-media, facebook-graph, facebook-web, google-services (both), plus youtube, google-www, google-play, discord and google-gstatic.
 
-**Models** ([`train.py`](drift/cesnet/train.py)). `poly_s` uses the PolyLUT JSC-M Lite recipe of section 5.4 (hidden 64/32, 3-bit activations, fan-in 4, degree 6) on `early10`: 14,592 table LUT6 after pruning to 45/21/10 neurons ([`luts.csv`](drift/cesnet/results_tls/luts.csv)). `poly_L` is `polylut_L` (hidden 256/128/64, wiring seed 11) on `Lcompat`: 45,632 table LUT6, pruned to 156/57/18/5 neurons. `train.py` asserts that the wiring hash of every `poly_L` model equals that of [`bitpatch/L/arch.json`](bitpatch/L/arch.json), and the check passed for all 16 `poly_L` models (4 + 12), so their tables fit the routed L template and could be written by `bitpatch.py` without a new build. No traffic model was written into a bitstream or run on the card. A float ReLU MLP (256/128) on both variants serves as an accuracy reference. Recipe: AdamW (lr 1e-3, betas 0.5/0.999), cosine warm restarts with T0 = 10 epochs, batch 1024, 100 epochs (the official recipe runs 1,000), seed 1697, checkpoint at the best validation accuracy. One model per variant, model type and day: 16 trainings for CESNET-QUIC22 and 48 for CESNET-TLS-Year22. LUT models are scored through the integer golden model; float and integer predictions agree on 100% of the validation flows in all 32 LUT-model runs.
+**Models** ([`train.py`](drift/cesnet/train.py)). `poly_s` uses the PolyLUT JSC-M Lite recipe of section 5.4 (hidden 64/32, 3-bit activations, fan-in 4, degree 6) on `early10`: 14,592 table LUT6 after pruning to 45/21/10 neurons ([`luts.csv`](drift/cesnet/results_tls/luts.csv)). `poly_L` is `polylut_L` (hidden 256/128/64, wiring seed 11) on `Lcompat`: 45,632 table LUT6, pruned to 156/57/18/5 neurons. `train.py` asserts that the wiring hash of every `poly_L` model equals that of [`bitpatch/L/arch.json`](bitpatch/L/arch.json), and the check passed for all 16 `poly_L` models (4 + 12), so their tables fit the routed L template and could be written by `bitpatch.py` without a new build. No traffic model was run on the card; difference bitstreams of the traffic models were written for section 6.2, and `bitpatch.py` refuses them as full bitstreams (section 6.2, caveats). A float ReLU MLP (256/128) on both variants serves as an accuracy reference. Recipe: AdamW (lr 1e-3, betas 0.5/0.999), cosine warm restarts with T0 = 10 epochs, batch 1024, 100 epochs (the official recipe runs 1,000), seed 1697, checkpoint at the best validation accuracy. One model per variant, model type and day: 16 trainings for CESNET-QUIC22 and 48 for CESNET-TLS-Year22. LUT models are scored through the integer golden model; float and integer predictions agree on 100% of the validation flows in all 32 LUT-model runs.
 
 **Metric and decision rule** ([`evaluate.py`](drift/cesnet/evaluate.py); the rule was fixed before any full result was seen). The score is balanced accuracy (mean per-class recall). Both datasets store a per-service sample of the traffic (the CESNET-QUIC22 statistics list seen and saved flows per service; the CESNET-TLS-Year22 paper describes per-service sampling ratios), so class shares differ between days by construction, and plain accuracy would mix that sampling into the drift; in CESNET-TLS-Year22 `early10`, google-ads makes up 12 to 24% of a day. Plain accuracy is in [`acc_matrix.csv`](drift/cesnet/results_tls/acc_matrix.csv) alongside. A model trained on day i is scored on its own 10% test split (j = i) and on the whole of every later day j. Confidence intervals come from 1,000 bootstrap resamples within each class (paired when two models are scored on the same flows, unpaired otherwise). Criteria: **useful** if the LUT model's same-day score is at least the float MLP's minus 0.10 and at least chance plus 0.20; **drifts** if the first-day model loses at least 0.02 between its test split and the last day with a CI excluding 0; **recovers** if, on the last day, the model of the previous sampled day beats the first-day model by at least 0.01 with a CI excluding 0.
 
@@ -651,6 +714,44 @@ Reading:
 
 **Interpretation.** A traffic classifier deployed on this data needs new models over a year, and LUT networks reach 0.016 (`poly_L`) to 0.089 (`poly_s`) below a float MLP on it. The drift is visible at monthly sampling; the data do not show that an update must reach the device within seconds rather than through an overnight rebuild, and no application requirement for update time follows from it.
 
+### 6.2 Partial updates after drift
+
+Code, data and figure are in [`drift/partial/`](drift/partial/) ([`notes.md`](drift/partial/notes.md) holds the commands). The question: after the drift of section 6.1, does fine-tuning only some of the network's tables recover the accuracy, and does such an update change less of the bitstream than a full model change?
+
+**Setup.** Start: the January `poly_L` model of CESNET-TLS-Year22, which scores 0.8247 balanced accuracy on the December test split (5,071 flows); the December model trained from scratch scores 0.9311. The January model was fine-tuned on the December training split for 30 epochs (AdamW, checkpoint at the best validation accuracy), with only a chosen set of the 236 live neurons trainable: their polynomial weights, bias and BatchNorm affine parameters. Everything else was frozen, including the per-layer quantiser scales and the BatchNorm statistics, because a change in a shared scale would change the tables of unchosen neurons too. [`finetune.py`](drift/partial/finetune.py) asserts after export that every LUT cell whose INIT differs from the January patch file belongs to a chosen neuron; the assertion passed for every model. Fractions: 1, 2, 5, 10, 20, 35, 50, 75 and 100% of the neurons. Selection rules: random; layer-wise (output layer first); gradient importance (norm of the gradient of the December training loss with respect to the neuron's parameters, computed once on the January model); frame-aware (greedy: importance divided by one plus the number of configuration frames the neuron adds to those already touched, frames taken from the L map). Three seeds (1697 to 1699; batch order and the random orders change). Accuracy is that of the integer golden model.
+
+**Update size.** Measured as an update from the January model already on the device: LUT cells whose INIT changes, configuration frames that differ, and the size of a real difference bitstream holding exactly those frames ([`update_size.py`](drift/partial/update_size.py), built with the functions of `bitdiff.py` and the address anchors of the other two maps; every one of the 114 non-empty diffs was decoded back and matched frame count, frame contents, CRC words and header). Frame counts here are frame writes (3,504 for every L table frame); the heat maps count distinct addresses (3,372).
+
+**Table 6.3: partial updates, mean of three seeds** ([`results_mean.csv`](drift/partial/results_mean.csv); every run in [`results.csv`](drift/partial/results.csv); recovered = (accuracy - 0.8247) / (0.9311 - 0.8247))
+
+| Selection rule | Neurons retrained | LUT cells changed | Frames changed (of 3,504) | Difference file | Balanced accuracy | Recovered |
+|---|---|---|---|---|---|---|
+| none (January model) | 0% | 0 | 0 | 656 KB (fixed part) | 0.825 | 0.00 |
+| frame-aware | 10% | 4,406 | 660 | 923 KB | 0.873 | 0.45 |
+| frame-aware | 20% | 8,194 | 972 | 1,050 KB | 0.901 | 0.72 |
+| frame-aware | 35% | 14,312 | 1,532 | 1,278 KB | 0.924 | 0.93 |
+| frame-aware | 50% | 20,085 | 2,055 | 1,489 KB | 0.929 | 0.98 |
+| gradient importance | 5% | 2,333 | 1,116 | 1,112 KB | 0.869 | 0.42 |
+| gradient importance | 10% | 4,558 | 1,782 | 1,379 KB | 0.892 | 0.63 |
+| gradient importance | 20% | 8,458 | 2,550 | 1,695 KB | 0.914 | 0.84 |
+| gradient importance | 50% | 20,538 | 3,235 | 1,969 KB | 0.932 | 1.01 |
+| layer-wise | 20% | 8,629 | 2,550 | 1,693 KB | 0.900 | 0.71 |
+| random | 20% | 8,234 | 2,854 | 1,817 KB | 0.886 | 0.57 |
+| random | 50% | 20,215 | 3,397 | 2,034 KB | 0.920 | 0.89 |
+| all parameters fine-tuned | 100% | 40,224 | 3,502 | 2,075 KB | 0.934 | 1.03 |
+| December model from scratch | 100% | 43,376 | 3,493 | 2,071 KB | 0.931 | 1.00 |
+
+Figure: [`partial_update.png`](drift/partial/partial_update.png) (accuracy against neurons retrained; frames against neurons retrained; accuracy against difference-file size).
+
+Reading:
+
+- **A part of the network recovers most of the accuracy.** Retraining 20% of the neurons recovers 57% (random) to 84% (gradient importance) of the lost balanced accuracy; 50% recovers 89 to 101% with every rule. Gradient importance is the best ranking for accuracy from 2 to 20%; random is the worst. At 1% (two neurons) no rule is above the noise.
+- **Cells scale with neurons, frames do not.** About 170 to 190 cells change per retrained neuron, but the 64 INIT bits of one LUT lie in several frames and one neuron's cells are spread over the die, so 5% of the neurons chosen by importance, layer or at random already touch 31 to 37% of the frames, and 20% touch 73 to 82%.
+- **Frame-aware selection is the only rule that shrinks the update.** At 20% of the neurons it changes 972 frames (28% of a full update) against 2,550 for importance, at 0.901 against 0.914 balanced accuracy. At equal accuracy it gives the smallest difference file up to about 0.93 (third panel). The heat maps show the reason: with the same number of flipped bits (about 158,000, seed 1697), the frame-aware 20% update touches 924 distinct frames in 60 columns and two rows ([`partial_frame_0.20.png`](bitpatch/heatmap/partial_frame_0.20.png)), the importance 20% update 2,449 frames in 94 columns ([`partial_importance_0.20.png`](bitpatch/heatmap/partial_importance_0.20.png)), and the from-scratch December model 3,361 frames ([`partial_scratch.png`](bitpatch/heatmap/partial_scratch.png)).
+- **The difference file has a fixed part.** About 656 KB of every difference file (header, command skeleton and the padding blocks taken from Vivado's own difference stream) does not shrink with the update; it is 32% of the full 2.07 MB file. The variable part of the frame-aware 50% update is 833 KB against 1,415 KB for the from-scratch model.
+
+**Caveats.** One start model (January), one target day (December), one architecture; three seeds; the bootstrap interval of one accuracy is about ±0.008, so differences below 0.01 at one fraction are within the seed spread. Fine-tuning all neurons from the January start ends above the from-scratch model (0.937 to 0.941 restricted), because it gets 30 more epochs from a good start; recovery above 1.0 is therefore not a gain from adaptation alone. The full-bitstream writer `bitpatch.py` refuses the January, December and partial traffic models (`FAR of rank 34967 unknown` and `patched frame may change class in section 1`, the layout gap behind the L V3 refusal of section 4.4), so the difference files were built from the template with the `bitdiff.py` functions; they were checked by decoding, but none was compared with a Vivado write or loaded on the card.
+
 ## 7. Related work
 
 All entries were looked up by fetching the page named in [`related/refs_checked.csv`](related/refs_checked.csv) (arXiv abstract page, Crossref record of the DOI, publisher or AMD documentation page, or the official repository) on 2026-11-01; [`related/refs.bib`](related/refs.bib) holds the same entries. The two CESNET dataset papers of section 6.1 were added on 2026-11-13 after checking title, authors, venue, year and DOI on their PubMed Central pages. Of the 32 entries checked on 2026-11-01, 30 have a fetched primary or record page and 2 (`xapp290`, `goren2013`) only a record (title, authors, venue). Statements about other works rest on the fetched abstract, README or text.
@@ -689,7 +790,10 @@ All entries were looked up by fetching the page named in [`related/refs_checked.
 - The card checks use 65,536 random vectors per run, one run per configuration; card runs go through the cluster's card submission gate and its host program.
 - Maps and the FFFF-related layout rule are learned from a limited number of streams; the layout model was tested on 23 + 9 (t3) and 26 + 8 (cbt1) streams.
 - All numbers refer to one board model (U50) and Vivado 2025.1.
-- The traffic study (section 6.1) uses one seed per training, 100 of the official 1,000 epochs, one sampled day per month and a closed world of the first day's top services; its intervals cover flow sampling only. No traffic model was written into a bitstream or run on the card.
+- The traffic study (section 6.1) uses one seed per training, 100 of the official 1,000 epochs, one sampled day per month and a closed world of the first day's top services; its intervals cover flow sampling only. No traffic model was run on the card.
+- `bitpatch.py` refuses the traffic models of section 6.2 as full bitstreams (a frame whose layout class changes in a section without a layout model, as for L V3); only difference files were written for them, checked by decoding but not against Vivado or on the card.
+- The partial-update study (section 6.2) uses one start model, one target day and one architecture; the heat-map row orientation and SLR assignment are inferred (section 4.13).
+- The signature-matching study (section 4.14) uses random signatures, single placements and out-of-context builds; its template update was timed in Vivado and no bitstream was written for it.
 - The template must be built dense; a template built from the trained contents loses timing.
 - The literature survey's claim of a gap (no prior work making LUT networks updatable without recompilation) rests on searches that were not stored as files.
 
@@ -894,6 +998,9 @@ Every hand-written source file outside the evidence directories (`results/`, `lo
 | `lutram_cfglut5/hw/card_kernel_prep.sh`, `hw/pack.sh`, `hw/pack.tcl`, `hw/link.sh`, `hw/link.cfg` | Wrapper simulation, packaging, host build; `v++` link with two `mm2s` movers (4.8) |
 | `lutram_cfglut5/host_rtw.cpp` | Host that writes tables A and B through the stream (timed), runs and compares each (4.8) |
 | `lutram_cfglut5/card_lutram_poly_w10/` | Card folder as submitted (`submit.sh`, `expect.txt`) (4.8) |
+| `strmatch/gen_strmatch.py` | Signature matcher RTL for the five variants, signature sets, traffic with planted matches, golden model and `--selftest` against a brute-force compare (4.14) |
+| `strmatch/build.tcl`, `patch.tcl`, `common.tcl`, `build_and_sim.sh`, `xsim.sh`, `deploy.sh`, `fetch.sh` | Out-of-context build, template INIT patch with route and placement check, cluster job, simulation, model copy and result fetch (4.14) |
+| `strmatch/collect.py`, `mktable.py` | `results/summary.csv`, `results_clk1/summary.csv` and the tables of `notes.md` (4.14) |
 
 ### D.6 `drift/cesnet/` (6.1)
 
@@ -904,6 +1011,10 @@ Every hand-written source file outside the evidence directories (`results/`, `lo
 | `train.py` | Trains `poly_s`, `poly_L` or the float MLP on one day and scores every prepared day; checks the L wiring hash |
 | `evaluate.py` | Accuracy matrix, bootstrap intervals, LUT counts and the pre-registered decision |
 | `run_all.sh` | Prep, all trainings and evaluation for one dataset; smoke mode |
+
+**`drift/partial/` (6.2).** `finetune.py` fine-tunes the January `poly_L` model with only chosen neurons trainable (four selection rules, nine fractions) and exports patch files with the changed-cell assertion; `update_size.py` counts changed cells and frames and writes and decodes back the difference bitstream from the January model; `make_report.py` writes `results.csv`, `results_mean.csv` and `partial_update.png`.
+
+**`bitpatch/heatmap/` (4.13).** `heatmap.py` draws changed or occupied configuration frames on the device grid from two patch files, two bitstreams or a frame list; `lutframes.py` builds the per-frame table of the L template; `make_figures.sh` redraws the figures; `geom.tcl`/`geom.sh` dump the device geometry; `probe.tcl`/`probe.sh`/`probe.py` are the unrun row-orientation probe.
 
 ### D.7 Renamed scripts
 

@@ -1,0 +1,5 @@
+A NET ROUTES: IDENTICAL before/after patch
+A CELL LOC/BEL: IDENTICAL before/after patch
+B NET ROUTES: IDENTICAL before/after patch
+B CELL LOC/BEL: IDENTICAL before/after patch
+54018 pa_before.txt

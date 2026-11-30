@@ -110,6 +110,19 @@ cd drift/cesnet && python3.12 evaluate.py --dataset tlsy22 --work ~/cesnet_work/
 
 `fetch.py` reads the Zenodo archives by HTTP range requests and needs no disk space for the archives; Zenodo may refuse connections from some networks; the fetch for the reported results ran on a cluster node. A day whose three output files agree is skipped, so an interrupted job can be resubmitted. Approximate times: the CESNET-TLS-Year22 fetch about 1.5 h on four jobs; `run_all.sh` about 36 min for CESNET-TLS-Year22 and about 11 min for CESNET-QUIC22 on the RTX 3070 Ti. `run_all.sh` skips models whose `.json` exists, and rerunning `evaluate.py` on the stored predictions reproduces the committed CSVs byte for byte. Not in the repository: the raw samples (`~/cesnet_work/raw`), the feature files (`<variant>_<day>.npz`) and the trained models and predictions (`~/cesnet_work/models`, `~/cesnet_work/tls/models`).
 
+**Partial updates (REPORT.md section 6.2).** Code and notes in `drift/partial/` (`notes.md`); needs the CESNET-TLS work directory above and the L template bitstream (`~/lutnn_r3/bitmap/work/tmpl_L.bit` on the cluster, copied to the GPU machine).
+
+```
+cd drift/partial
+for s in 0 1 2; do python3.12 finetune.py --out ~/cesnet_work/tls/partial_s$s --seed $((1697+s)) --order-seed $s --epochs 30 --template-cells <patch_Brand.txt of the L template>; done   # about 4 min per seed
+for s in 0 1 2; do python3.12 update_size.py <tmpl_L.bit> --patches ~/cesnet_work/tls/partial_s$s/patches --out ~/cesnet_work/tls/partial_s$s/sizes.csv --workdir /tmp/partial_bits$s --check 100; done
+python3.12 make_report.py          # results.csv, results_mean.csv, partial_update.png
+```
+
+**Heat maps (REPORT.md section 4.13).** `python3.12 bitpatch/heatmap/heatmap.py --base A.txt --new B.txt -o fig.png [--clean] [--xlim 0 215]` for two patch files of the L template (needs only `bitpatch/maps/L.npz` and `bitpatch/heatmap/L_lut_frames.csv`); `bitpatch/heatmap/make_figures.sh` redraws the L figures; `python3.12 slides/fig/make_partial_clean.py` draws the number-free slide figure.
+
+**Signature matching (REPORT.md section 4.14).** See [`baselines/strmatch/notes.md`](baselines/strmatch/notes.md): `python3.12 baselines/strmatch/gen_strmatch.py --selftest` runs locally; `./deploy.sh <variant> <P>` generates a model and copies it to `~/lutnn_r3/strmatch`, where `sbatch ... build_and_sim.sh <variant>_P<P>` builds and simulates it (Slurm only); `./fetch.sh results` and `python3.12 collect.py results` rebuild `summary.csv`.
+
 ## 8. Historical logs
 
 Raw logs under `results/` and `logs/` directories are unchanged records of the runs and still mention the phase names (`r1/`, `r2/`, `~/lutnn_r2/...`) and old file names from when they were written. The mapping to the current layout is the table in section 2 and the repository map in [README.md](README.md).

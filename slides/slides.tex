@@ -4,6 +4,7 @@
 \usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
 \usepackage[sfdefault]{FiraSans}
 \usepackage{FiraMono}
+\usepackage{graphicx}
 \usepackage{booktabs,tikz,tcolorbox,fontawesome5,multicol,array}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit,backgrounds,shadows}
 \tcbuselibrary{skins}
@@ -345,6 +346,30 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \end{frame}
 
 % =========================================================
+\begin{frame}{After drift: retrain only part of the network}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\includegraphics[width=\textwidth]{fig/partial_clean.png}
+\column{0.42\textwidth}
+\card{teal}{\faSlidersH}{Setting}{The stale January model is fine-tuned on December data; only chosen neurons may change.}
+\card{navy}{\faCheck}{Accuracy}{A minority of neurons recovers most of the lost accuracy.}
+\card{amber}{\faCompress}{Update size}{A neuron's tables are spread over the chip. Choosing neurons by the frames they share gives the smallest update for the same accuracy.}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{Where an update lands on the chip}
+\centering
+{\small\muted{Configuration frames rewritten by a partial update that retrains the same share of neurons}}\par\smallskip
+\begin{tikzpicture}
+\node[anchor=north west,inner sep=0] (a) at (0,0) {\includegraphics[width=0.78\textwidth,trim=0 0 0 120,clip]{fig/partial_frame_0.20_clean.png}};
+\node[anchor=north west,inner sep=0] (b) at (0,-3.15) {\includegraphics[width=0.78\textwidth,trim=0 0 0 120,clip]{fig/partial_importance_0.20_clean.png}};
+\node[anchor=west,text width=2.6cm,font=\small,align=flush left] at (a.east) {\hl{Frame-aware}\\ few columns, two rows};
+\node[anchor=west,text width=2.6cm,font=\small,align=flush left] at (b.east) {\amb{Gradient importance}\\ spread over most of the design};
+\end{tikzpicture}
+\end{frame}
+
+% =========================================================
 \begin{frame}{Why not keep the tables in block RAM?}
 \begin{columns}[T,onlytextwidth]
 \column{0.48\textwidth}
@@ -355,6 +380,20 @@ Fine-tuning with the \textbf{same architecture} keeps connectivity fixed; only t
 \card{amber}{\faTachometer*}{Latency}{At the kernel clock the latency is the same. Pushed to its highest clock, a block RAM network is slower than the LUT network: the RAM read is clocked and the RAM has its own speed ceiling.}
 \smallskip
 \card{rose}{\faLayerGroup}{Scaling}{One block RAM per table, however small the table. Networks with many small tables use a large share of the device's block RAMs for little data.}
+\end{columns}
+\end{frame}
+
+% =========================================================
+\begin{frame}{Beyond neural networks: updatable signature matching}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\card{teal}{\faSearch}{Setting}{Line-rate packet inspection keeps its signatures as LUT constants, so every rule change means a new bitstream. The same matcher was built five ways: compiled in (two styles), as a template, with LUTRAM and with block RAM.}
+\smallskip
+\card{navy}{\faCheck}{Template}{Patched from one signature set to another with routing untouched; exact in simulation at every width, and it keeps the kernel clock as the matcher widens.}
+\column{0.48\textwidth}
+\card{amber}{\faTachometer*}{Writable tables}{LUTRAM and block RAM rewrite a signature in microseconds but lose the clock at the widest matchers; block RAM also runs out of RAMs.}
+\smallskip
+\card{rose}{\faBalanceScale}{Price}{Compiled-in signatures that share pieces are smaller, but need a rebuild per change. The same trade-offs as for the networks.}
 \end{columns}
 \end{frame}
 
